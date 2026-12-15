@@ -216,6 +216,322 @@ final class KashirWordsTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: file.appendingPathExtension("bad").path))
     }
 
+    func testEconomyBonusesDecodeAndReplaysDoNotFarmXP() throws {
+        let content = try ContentRepository().load(bundle: try lessonBundle())
+        XCTAssertEqual(content.economy.perfectLessonBonus, 15)
+        XCTAssertEqual(content.economy.reviewBonus, 5)
+        XCTAssertEqual(content.economy.replayXpScale, 0)
+        XCTAssertEqual(content.economy.quickChallengeSeconds, 12)
+        XCTAssertEqual(content.economy.explorerWordCount, 15)
+        XCTAssertEqual(content.economy.lessonMilestone, 5)
+        XCTAssertEqual(content.economy.stars(forAccuracy: 0.85), 3)
+        XCTAssertEqual(content.economy.stars(forAccuracy: 0.6), 2)
+
+        let directory = try temporaryDirectory()
+        let store = try ProgressStore(directory: directory)
+        let economy = content.economy
+        let first = try store.recordSession(
+            lessonId: "lesson-1",
+            answers: [
+                LessonAnswer(wordId: "a", correct: true),
+                LessonAnswer(wordId: "b", correct: true, isReview: true)
+            ],
+            economy: economy,
+            now: Date(timeIntervalSince1970: 1_700_000_000)
+        )
+        XCTAssertEqual(first.stars, 3)
+        XCTAssertEqual(first.xpEarned, 20 + 15 + 5)
+        XCTAssertFalse(first.replayed)
+
+        let replay = try store.recordSession(
+            lessonId: "lesson-1",
+            answers: [LessonAnswer(wordId: "a", correct: true)],
+            economy: economy,
+            now: Date(timeIntervalSince1970: 1_700_000_000)
+        )
+        XCTAssertEqual(replay.xpEarned, 0)
+        XCTAssertTrue(replay.replayed)
+        XCTAssertEqual(store.profile.xp, first.xpEarned)
+    }
+
+    func testSavedProgressFromThePreviousProfileShapeStillLoads() throws {
+        let directory = try temporaryDirectory()
+        let file = directory.appendingPathComponent("learner-profile.json")
+        let legacy = """
+        {
+          "lessonStats": {
+            "lesson-1": {
+              "bestAccuracy": 1,
+              "completedAt": "2023-11-14T22:13:20Z",
+              "stars": 3,
+              "xpAwarded": 10
+            }
+          },
+          "mode": "picture",
+          "wordStats": {
+            "a": { "correct": 1, "incorrect": 0 }
+          },
+          "xp": 10
+        }
+        """
+        try legacy.write(to: file, atomically: true, encoding: .utf8)
+        let store = try ProgressStore(directory: directory)
+        XCTAssertEqual(store.profile.mode, .picture)
+        XCTAssertEqual(store.profile.xp, 10)
+        XCTAssertEqual(store.profile.lessonStats["lesson-1"]?.stars, 3)
+        XCTAssertEqual(store.profile.lessonStats["lesson-1"]?.attempts, 0)
+        XCTAssertEqual(store.profile.wordStats["a"]?.correct, 1)
+        XCTAssertEqual(store.profile.nickname, "")
+        XCTAssertEqual(store.profile.achievementIds, [])
+        XCTAssertEqual(store.profile.streakCount, 0)
+        XCTAssertEqual(store.profile.memoryPerfects, 0)
+    }
+
+    func testAchievementsStreaksAndDailyGoalsFollowFeatureFlags() throws {
+        let directory = try temporaryDirectory()
+        let store = try ProgressStore(directory: directory)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let economy = EconomyConfig(
+            xpPerCorrect: 10,
+            starThresholds: [
+                StarThreshold(minimumAccuracy: 0, stars: 1),
+                StarThreshold(minimumAccuracy: 0.6, stars: 2),
+                StarThreshold(minimumAccuracy: 0.85, stars: 3)
+            ],
+            dailyGoalOptions: [20],
+            perfectLessonBonus: 15,
+            reviewBonus: 5,
+            replayXpScale: 0,
+            explorerWordCount: 15,
+            lessonMilestone: 5
+        )
+        var flags = FeatureFlags()
+        flags.badges = true
+        flags.streaks = true
+        flags.dailyGoal = true
+        let day = Date(timeIntervalSince1970: 1_700_000_000)
+        let outcome = try store.recordSession(
+            lessonId: "one",
+            answers: [LessonAnswer(wordId: "a", correct: true)],
+            economy: economy,
+            features: flags,
+            memoryPerfect: true,
+            totalLessons: 2,
+            now: day,
+            calendar: calendar
+        )
+        XCTAssertEqual(outcome.stars, 3)
+        XCTAssertTrue(outcome.newAchievements.contains("first-word"))
+        XCTAssertTrue(outcome.newAchievements.contains("first-lesson"))
+        XCTAssertTrue(outcome.newAchievements.contains("perfect-lesson"))
+        XCTAssertTrue(outcome.newAchievements.contains("memory-master"))
+        XCTAssertFalse(outcome.newAchievements.contains("kashmiri-champion"))
+        XCTAssertEqual(store.profile.streakCount, 1)
+        XCTAssertEqual(store.profile.dailyXP, outcome.xpEarned)
+
+        let nextDay = calendar.date(byAdding: .day, value: 1, to: day)!
+        _ = try store.recordSession(
+            lessonId: "two",
+            answers: [LessonAnswer(wordId: "b", correct: true)],
+            economy: economy,
+            features: flags,
+            totalLessons: 2,
+            now: nextDay,
+            calendar: calendar
+        )
+        XCTAssertEqual(store.profile.streakCount, 2)
+        XCTAssertTrue(store.profile.achievementIds.contains("kashmiri-champion"))
+
+        let later = calendar.date(byAdding: .day, value: 3, to: nextDay)!
+        _ = try store.recordSession(
+            lessonId: "two",
+            answers: [LessonAnswer(wordId: "b", correct: false)],
+            economy: economy,
+            features: flags,
+            totalLessons: 2,
+            now: later,
+            calendar: calendar
+        )
+        XCTAssertEqual(store.profile.streakCount, 1)
+        XCTAssertEqual(store.profile.dailyXPDay, DayStamp.key(later, calendar: calendar))
+
+        let quiet = try ProgressStore(directory: try temporaryDirectory())
+        _ = try quiet.recordSession(
+            lessonId: "one",
+            answers: [LessonAnswer(wordId: "a", correct: true)],
+            economy: economy,
+            features: FeatureFlags(),
+            memoryPerfect: true,
+            now: day
+        )
+        XCTAssertTrue(quiet.profile.achievementIds.isEmpty)
+        XCTAssertEqual(quiet.profile.streakCount, 0)
+        XCTAssertEqual(quiet.profile.dailyXP, 0)
+        XCTAssertEqual(quiet.profile.memoryPerfects, 1)
+    }
+
+    func testRomanTilesOnlyUseReliableSingleWords() {
+        XCTAssertEqual(RomanTiles.solution(for: "Boi"), ["B", "o", "i"])
+        XCTAssertEqual(RomanTiles.solution(for: "Vaangan"), ["Va", "an", "gan"])
+        XCTAssertNil(RomanTiles.solution(for: "Zi"))
+        XCTAssertNil(RomanTiles.solution(for: "Shimla Marchivangun"))
+        XCTAssertFalse(AnswerCheck.choice(selectedId: "nope", exercise: sampleExercise()))
+        XCTAssertTrue(AnswerCheck.build(placed: ["B", "o", "i"], solution: ["B", "o", "i"]))
+        XCTAssertFalse(AnswerCheck.build(placed: ["o", "B", "i"], solution: ["B", "o", "i"]))
+    }
+
+    func testPictureModeMixesListeningPicturesAndMemory() {
+        let lesson = CurriculumLesson(
+            id: "garden",
+            title: "Garden",
+            wordIds: ["a", "b", "c", "d", "e"],
+            exerciseCount: 6
+        )
+        let words = pictureWords()
+        let activities = LessonComposer().makeActivities(
+            lesson: lesson,
+            wordsById: words,
+            distractorPool: Array(words.values),
+            mode: .picture,
+            reviewWords: [],
+            seed: 42,
+            quickSeconds: 12
+        )
+        let again = LessonComposer().makeActivities(
+            lesson: lesson,
+            wordsById: words,
+            distractorPool: Array(words.values),
+            mode: .picture,
+            reviewWords: [],
+            seed: 42,
+            quickSeconds: 12
+        )
+        XCTAssertEqual(activities, again)
+        XCTAssertEqual(activities.count, 6)
+        XCTAssertEqual(activities.filter { if case .memory = $0 { return true }; return false }.count, 1)
+        let choices = activities.compactMap { activity -> Exercise? in
+            if case .choice(let exercise, let review) = activity {
+                XCTAssertFalse(review)
+                return exercise
+            }
+            return nil
+        }
+        XCTAssertTrue(choices.contains { $0.kind == .listenChooseVisual })
+        XCTAssertTrue(choices.contains { $0.kind == .visualChooseRoman })
+        for exercise in choices {
+            XCTAssertEqual(exercise.choices.count, 3)
+            XCTAssertTrue(exercise.choices.contains { $0.id == exercise.correctWordId })
+            XCTAssertTrue(AnswerCheck.choice(selectedId: exercise.correctWordId, exercise: exercise))
+        }
+    }
+
+    func testReaderModeUsesWordsMemoryBuildAndQuickRounds() {
+        let lesson = CurriculumLesson(
+            id: "family",
+            title: "Family",
+            wordIds: ["boi", "moul", "beni", "moaj"],
+            exerciseCount: 6
+        )
+        let words = readerWords()
+        let activities = LessonComposer().makeActivities(
+            lesson: lesson,
+            wordsById: words,
+            distractorPool: Array(words.values),
+            mode: .reader,
+            reviewWords: [words["extra"]!],
+            seed: 9,
+            quickSeconds: 12
+        )
+        XCTAssertTrue(activities.contains { if case .build = $0 { return true }; return false })
+        XCTAssertTrue(activities.contains { if case .quick(let quick) = $0 { return quick.rounds.count == 3 && quick.seconds == 12 }; return false })
+        let kinds = activities.compactMap { activity -> ExerciseKind? in
+            if case .choice(let exercise, _) = activity { return exercise.kind }
+            return nil
+        }
+        XCTAssertTrue(kinds.contains(.listenChooseRoman))
+        XCTAssertTrue(kinds.contains(.romanChooseEnglish))
+        if case .choice(_, let review) = activities.last {
+            XCTAssertTrue(review)
+        } else {
+            XCTFail("Expected a review choice")
+        }
+        if case .build(let challenge) = activities.first(where: { if case .build = $0 { return true }; return false }) {
+            XCTAssertEqual(challenge.solution, RomanTiles.solution(for: challenge.word.kashmiriRoman))
+            XCTAssertTrue(challenge.tiles.count >= challenge.solution.count)
+        } else {
+            XCTFail("Expected a word build")
+        }
+    }
+
+    func testComposerStaysInsideTheRealLexiconForBothModes() throws {
+        let bundle = try lessonBundle()
+        let content = try ContentRepository().load(bundle: bundle)
+        let known = Set(content.words.map(\.id))
+        for unit in content.courses[0].units {
+            for lesson in unit.lessons {
+                for mode in LearnerMode.allCases {
+                    let activities = LessonComposer().makeActivities(
+                        lesson: lesson,
+                        wordsById: content.wordsById,
+                        distractorPool: content.words(in: unit),
+                        mode: mode,
+                        reviewWords: [],
+                        seed: ExerciseGenerator.stableSeed(for: lesson.id),
+                        quickSeconds: content.economy.quickChallengeSeconds
+                    )
+                    XCTAssertFalse(activities.isEmpty, lesson.id)
+                    for id in activities.flatMap(\.referencedWordIds) {
+                        XCTAssertTrue(known.contains(id), id)
+                        XCTAssertNotNil(WordAudioPlayer.url(for: content.wordsById[id]!.audio, in: bundle))
+                    }
+                }
+            }
+        }
+    }
+
+    func testParentGateAnswerMatchesTheSum() {
+        let puzzle = ParentGate.puzzle(seed: 99)
+        XCTAssertEqual(puzzle.answer, puzzle.left + puzzle.right)
+        XCTAssertGreaterThanOrEqual(puzzle.left, 4)
+        XCTAssertGreaterThanOrEqual(puzzle.right, 3)
+        XCTAssertEqual(ParentGate.puzzle(seed: 99).left, puzzle.left)
+    }
+
+    private func sampleExercise() -> Exercise {
+        let word = pictureWords()["a"]!
+        return Exercise(id: "x", kind: .listenChooseVisual, prompt: word, choices: [word], correctWordId: word.id)
+    }
+
+    private func pictureWords() -> [String: LexiconWord] {
+        Dictionary(uniqueKeysWithValues: ["a", "b", "c", "d", "e"].map { id in
+            (id, LexiconWord(
+                id: id,
+                category: "sample",
+                english: id.uppercased(),
+                kashmiriRoman: "Word\(id)",
+                kashmiriScript: nil,
+                audio: "\(id).mp3",
+                visual: WordVisual(kind: .emoji, value: id)
+            ))
+        })
+    }
+
+    private func readerWords() -> [String: LexiconWord] {
+        let romans = ["boi": "Boi", "moul": "Moul", "beni": "Beni", "moaj": "Moaj", "extra": "Akh"]
+        return Dictionary(uniqueKeysWithValues: romans.map { id, roman in
+            (id, LexiconWord(
+                id: id,
+                category: "sample",
+                english: id.capitalized,
+                kashmiriRoman: roman,
+                kashmiriScript: nil,
+                audio: "\(id).mp3",
+                visual: WordVisual(kind: .emoji, value: "A")
+            ))
+        })
+    }
+
     private func lessonBundle() throws -> Bundle {
         let candidates = [Bundle.main, Bundle(identifier: "com.KashmiriWords")].compactMap { $0 }
         for bundle in candidates {

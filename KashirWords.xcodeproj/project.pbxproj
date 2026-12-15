@@ -50,6 +50,15 @@
 		A10000000000000000000015 /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* ProgressStore.swift */; };
 		A10000000000000000000016 /* LearningScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* LearningScreens.swift */; };
 		A10000000000000000000017 /* Content in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* Content */; };
+		A10000000000000000000041 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000031 /* DesignSystem.swift */; };
+		A10000000000000000000042 /* MascotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000032 /* MascotView.swift */; };
+		A10000000000000000000043 /* SceneryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000033 /* SceneryViews.swift */; };
+		A10000000000000000000044 /* MotionEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000034 /* MotionEffects.swift */; };
+		A10000000000000000000045 /* WordIllustration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000035 /* WordIllustration.swift */; };
+		A10000000000000000000046 /* GameplayEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000036 /* GameplayEngine.swift */; };
+		A10000000000000000000047 /* JourneyHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000037 /* JourneyHomeView.swift */; };
+		A10000000000000000000048 /* PlayLessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000038 /* PlayLessonView.swift */; };
+		A10000000000000000000049 /* RewardScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000039 /* RewardScreens.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -103,6 +112,15 @@
 		A10000000000000000000005 /* ProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressStore.swift; sourceTree = "<group>"; };
 		A10000000000000000000006 /* LearningScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningScreens.swift; sourceTree = "<group>"; };
 		A10000000000000000000007 /* Content */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Content; sourceTree = "<group>"; };
+		A10000000000000000000031 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		A10000000000000000000032 /* MascotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MascotView.swift; sourceTree = "<group>"; };
+		A10000000000000000000033 /* SceneryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneryViews.swift; sourceTree = "<group>"; };
+		A10000000000000000000034 /* MotionEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionEffects.swift; sourceTree = "<group>"; };
+		A10000000000000000000035 /* WordIllustration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordIllustration.swift; sourceTree = "<group>"; };
+		A10000000000000000000036 /* GameplayEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameplayEngine.swift; sourceTree = "<group>"; };
+		A10000000000000000000037 /* JourneyHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyHomeView.swift; sourceTree = "<group>"; };
+		A10000000000000000000038 /* PlayLessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayLessonView.swift; sourceTree = "<group>"; };
+		A10000000000000000000039 /* RewardScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardScreens.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -236,6 +254,15 @@
 				A10000000000000000000004 /* LessonEngine.swift */,
 				A10000000000000000000005 /* ProgressStore.swift */,
 				A10000000000000000000006 /* LearningScreens.swift */,
+				A10000000000000000000031 /* DesignSystem.swift */,
+				A10000000000000000000032 /* MascotView.swift */,
+				A10000000000000000000033 /* SceneryViews.swift */,
+				A10000000000000000000034 /* MotionEffects.swift */,
+				A10000000000000000000035 /* WordIllustration.swift */,
+				A10000000000000000000036 /* GameplayEngine.swift */,
+				A10000000000000000000037 /* JourneyHomeView.swift */,
+				A10000000000000000000038 /* PlayLessonView.swift */,
+				A10000000000000000000039 /* RewardScreens.swift */,
 				A10000000000000000000007 /* Content */,
 			);
 			path = Learning;
@@ -392,6 +419,15 @@
 				A10000000000000000000014 /* LessonEngine.swift in Sources */,
 				A10000000000000000000015 /* ProgressStore.swift in Sources */,
 				A10000000000000000000016 /* LearningScreens.swift in Sources */,
+				A10000000000000000000041 /* DesignSystem.swift in Sources */,
+				A10000000000000000000042 /* MascotView.swift in Sources */,
+				A10000000000000000000043 /* SceneryViews.swift in Sources */,
+				A10000000000000000000044 /* MotionEffects.swift in Sources */,
+				A10000000000000000000045 /* WordIllustration.swift in Sources */,
+				A10000000000000000000046 /* GameplayEngine.swift in Sources */,
+				A10000000000000000000047 /* JourneyHomeView.swift in Sources */,
+				A10000000000000000000048 /* PlayLessonView.swift in Sources */,
+				A10000000000000000000049 /* RewardScreens.swift in Sources */,
 				547D384923E2D7BB00CA589E /* CategoryListItem.swift in Sources */,
 				13DCE55623AF35BA00915D58 /* MainViewController.swift in Sources */,
 				1396E268240592FA00D05B6A /* Constant.swift in Sources */,
@@ -683,6 +719,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = EX4A386PXY;
 				INFOPLIST_FILE = KashirWordsUITests/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -703,6 +740,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = EX4A386PXY;
 				INFOPLIST_FILE = KashirWordsUITests/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

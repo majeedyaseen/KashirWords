@@ -129,10 +129,38 @@ struct StarThreshold: Codable, Equatable, Hashable {
     var stars: Int
 }
 
-struct EconomyConfig: Codable, Equatable {
+struct EconomyConfig: Equatable {
     var xpPerCorrect: Int
     var starThresholds: [StarThreshold]
     var dailyGoalOptions: [Int]
+    var perfectLessonBonus: Int
+    var reviewBonus: Int
+    var replayXpScale: Double
+    var quickChallengeSeconds: Int
+    var explorerWordCount: Int
+    var lessonMilestone: Int
+
+    init(
+        xpPerCorrect: Int,
+        starThresholds: [StarThreshold],
+        dailyGoalOptions: [Int],
+        perfectLessonBonus: Int = 0,
+        reviewBonus: Int = 0,
+        replayXpScale: Double = 1,
+        quickChallengeSeconds: Int = 12,
+        explorerWordCount: Int = 15,
+        lessonMilestone: Int = 5
+    ) {
+        self.xpPerCorrect = xpPerCorrect
+        self.starThresholds = starThresholds
+        self.dailyGoalOptions = dailyGoalOptions
+        self.perfectLessonBonus = perfectLessonBonus
+        self.reviewBonus = reviewBonus
+        self.replayXpScale = replayXpScale
+        self.quickChallengeSeconds = quickChallengeSeconds
+        self.explorerWordCount = explorerWordCount
+        self.lessonMilestone = lessonMilestone
+    }
 
     func stars(forAccuracy accuracy: Double) -> Int {
         let clamped = min(max(accuracy, 0), 1)
@@ -147,6 +175,46 @@ struct EconomyConfig: Codable, Equatable {
             awarded = max(awarded, threshold.stars)
         }
         return awarded
+    }
+}
+
+extension EconomyConfig: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case xpPerCorrect
+        case starThresholds
+        case dailyGoalOptions
+        case perfectLessonBonus
+        case reviewBonus
+        case replayXpScale
+        case quickChallengeSeconds
+        case explorerWordCount
+        case lessonMilestone
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        xpPerCorrect = try container.decode(Int.self, forKey: .xpPerCorrect)
+        starThresholds = try container.decode([StarThreshold].self, forKey: .starThresholds)
+        dailyGoalOptions = try container.decode([Int].self, forKey: .dailyGoalOptions)
+        perfectLessonBonus = try container.decodeIfPresent(Int.self, forKey: .perfectLessonBonus) ?? 0
+        reviewBonus = try container.decodeIfPresent(Int.self, forKey: .reviewBonus) ?? 0
+        replayXpScale = try container.decodeIfPresent(Double.self, forKey: .replayXpScale) ?? 1
+        quickChallengeSeconds = try container.decodeIfPresent(Int.self, forKey: .quickChallengeSeconds) ?? 12
+        explorerWordCount = try container.decodeIfPresent(Int.self, forKey: .explorerWordCount) ?? 15
+        lessonMilestone = try container.decodeIfPresent(Int.self, forKey: .lessonMilestone) ?? 5
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(xpPerCorrect, forKey: .xpPerCorrect)
+        try container.encode(starThresholds, forKey: .starThresholds)
+        try container.encode(dailyGoalOptions, forKey: .dailyGoalOptions)
+        try container.encode(perfectLessonBonus, forKey: .perfectLessonBonus)
+        try container.encode(reviewBonus, forKey: .reviewBonus)
+        try container.encode(replayXpScale, forKey: .replayXpScale)
+        try container.encode(quickChallengeSeconds, forKey: .quickChallengeSeconds)
+        try container.encode(explorerWordCount, forKey: .explorerWordCount)
+        try container.encode(lessonMilestone, forKey: .lessonMilestone)
     }
 }
 

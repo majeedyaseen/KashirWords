@@ -6,25 +6,156 @@ struct WordStat: Codable, Equatable {
     var dueDate: Date?
 }
 
-struct LessonStat: Codable, Equatable {
+struct LessonStat: Equatable {
     var stars: Int
     var bestAccuracy: Double
     var xpAwarded: Int
     var completedAt: Date?
+    var attempts: Int
+
+    init(stars: Int, bestAccuracy: Double, xpAwarded: Int, completedAt: Date?, attempts: Int = 0) {
+        self.stars = stars
+        self.bestAccuracy = bestAccuracy
+        self.xpAwarded = xpAwarded
+        self.completedAt = completedAt
+        self.attempts = attempts
+    }
 }
 
-struct LearnerProfile: Codable, Equatable {
+extension LessonStat: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case stars
+        case bestAccuracy
+        case xpAwarded
+        case completedAt
+        case attempts
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        stars = try container.decode(Int.self, forKey: .stars)
+        bestAccuracy = try container.decode(Double.self, forKey: .bestAccuracy)
+        xpAwarded = try container.decode(Int.self, forKey: .xpAwarded)
+        completedAt = try container.decodeIfPresent(Date.self, forKey: .completedAt)
+        attempts = try container.decodeIfPresent(Int.self, forKey: .attempts) ?? 0
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(stars, forKey: .stars)
+        try container.encode(bestAccuracy, forKey: .bestAccuracy)
+        try container.encode(xpAwarded, forKey: .xpAwarded)
+        try container.encodeIfPresent(completedAt, forKey: .completedAt)
+        try container.encode(attempts, forKey: .attempts)
+    }
+}
+
+struct LearnerProfile: Equatable {
     var mode: LearnerMode?
     var xp: Int
     var wordStats: [String: WordStat]
     var lessonStats: [String: LessonStat]
+    var nickname: String
+    var achievementIds: [String]
+    var streakCount: Int
+    var lastActiveDay: String?
+    var dailyGoal: Int?
+    var dailyXP: Int
+    var dailyXPDay: String?
+    var memoryPerfects: Int
+    var avatarId: String
 
-    static let empty = LearnerProfile(mode: nil, xp: 0, wordStats: [:], lessonStats: [:])
+    var totalStars: Int {
+        lessonStats.values.reduce(0) { $0 + $1.stars }
+    }
+
+    var lessonsCompleted: Int {
+        lessonStats.values.filter { $0.completedAt != nil }.count
+    }
+
+    var wordsLearned: Int {
+        wordStats.values.filter { $0.correct > 0 }.count
+    }
+
+    static let empty = LearnerProfile(
+        mode: nil,
+        xp: 0,
+        wordStats: [:],
+        lessonStats: [:],
+        nickname: "",
+        achievementIds: [],
+        streakCount: 0,
+        lastActiveDay: nil,
+        dailyGoal: nil,
+        dailyXP: 0,
+        dailyXPDay: nil,
+        memoryPerfects: 0,
+        avatarId: "sheen"
+    )
+}
+
+extension LearnerProfile: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case mode
+        case xp
+        case wordStats
+        case lessonStats
+        case nickname
+        case achievementIds
+        case streakCount
+        case lastActiveDay
+        case dailyGoal
+        case dailyXP
+        case dailyXPDay
+        case memoryPerfects
+        case avatarId
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        mode = try container.decodeIfPresent(LearnerMode.self, forKey: .mode)
+        xp = try container.decodeIfPresent(Int.self, forKey: .xp) ?? 0
+        wordStats = try container.decodeIfPresent([String: WordStat].self, forKey: .wordStats) ?? [:]
+        lessonStats = try container.decodeIfPresent([String: LessonStat].self, forKey: .lessonStats) ?? [:]
+        nickname = try container.decodeIfPresent(String.self, forKey: .nickname) ?? ""
+        achievementIds = try container.decodeIfPresent([String].self, forKey: .achievementIds) ?? []
+        streakCount = try container.decodeIfPresent(Int.self, forKey: .streakCount) ?? 0
+        lastActiveDay = try container.decodeIfPresent(String.self, forKey: .lastActiveDay)
+        dailyGoal = try container.decodeIfPresent(Int.self, forKey: .dailyGoal)
+        dailyXP = try container.decodeIfPresent(Int.self, forKey: .dailyXP) ?? 0
+        dailyXPDay = try container.decodeIfPresent(String.self, forKey: .dailyXPDay)
+        memoryPerfects = try container.decodeIfPresent(Int.self, forKey: .memoryPerfects) ?? 0
+        avatarId = try container.decodeIfPresent(String.self, forKey: .avatarId) ?? "sheen"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(mode, forKey: .mode)
+        try container.encode(xp, forKey: .xp)
+        try container.encode(wordStats, forKey: .wordStats)
+        try container.encode(lessonStats, forKey: .lessonStats)
+        try container.encode(nickname, forKey: .nickname)
+        try container.encode(achievementIds, forKey: .achievementIds)
+        try container.encode(streakCount, forKey: .streakCount)
+        try container.encodeIfPresent(lastActiveDay, forKey: .lastActiveDay)
+        try container.encodeIfPresent(dailyGoal, forKey: .dailyGoal)
+        try container.encode(dailyXP, forKey: .dailyXP)
+        try container.encodeIfPresent(dailyXPDay, forKey: .dailyXPDay)
+        try container.encode(memoryPerfects, forKey: .memoryPerfects)
+        try container.encode(avatarId, forKey: .avatarId)
+    }
 }
 
 struct LessonAnswer: Equatable {
     var wordId: String
     var correct: Bool
+    var isReview: Bool
+
+    init(wordId: String, correct: Bool, isReview: Bool = false) {
+        self.wordId = wordId
+        self.correct = correct
+        self.isReview = isReview
+    }
 }
 
 struct LessonOutcome: Equatable {
@@ -33,6 +164,9 @@ struct LessonOutcome: Equatable {
     var accuracy: Double
     var stars: Int
     var xpEarned: Int
+    var newAchievements: [String]
+    var replayed: Bool
+    var streak: Int
 }
 
 final class ProgressStore {
@@ -81,18 +215,49 @@ final class ProgressStore {
         try save()
     }
 
+    func setNickname(_ name: String) throws {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        profile.nickname = String(trimmed.prefix(18))
+        try save()
+    }
+
+    func setAvatar(_ avatarId: String) throws {
+        profile.avatarId = avatarId
+        try save()
+    }
+
+    func setDailyGoal(_ goal: Int?) throws {
+        profile.dailyGoal = goal
+        try save()
+    }
+
     @discardableResult
     func recordSession(
         lessonId: String,
         answers: [LessonAnswer],
         economy: EconomyConfig,
-        now: Date = Date()
+        features: FeatureFlags = FeatureFlags(),
+        memoryPerfect: Bool = false,
+        totalLessons: Int = 12,
+        now: Date = Date(),
+        calendar: Calendar = .current
     ) throws -> LessonOutcome {
         let total = answers.count
         let correct = answers.filter(\.correct).count
         let accuracy = total == 0 ? 0 : Double(correct) / Double(total)
         let stars = economy.stars(forAccuracy: accuracy)
-        let xpEarned = correct * max(economy.xpPerCorrect, 0)
+        let already = profile.lessonStats[lessonId]?.completedAt != nil
+        let scale = already ? min(max(economy.replayXpScale, 0), 1) : 1
+        let base = correct * max(economy.xpPerCorrect, 0)
+        var xpEarned = Int((Double(base) * scale).rounded(.toNearestOrAwayFromZero))
+        if !already && accuracy + 0.000_001 >= 1 {
+            xpEarned += max(economy.perfectLessonBonus, 0)
+        }
+        let reviewHits = answers.filter { $0.correct && $0.isReview }.count
+        if !already {
+            xpEarned += reviewHits * max(economy.reviewBonus, 0)
+        }
+        xpEarned = max(0, xpEarned)
 
         profile.xp += xpEarned
         for answer in answers {
@@ -112,7 +277,28 @@ final class ProgressStore {
         lesson.bestAccuracy = max(lesson.bestAccuracy, accuracy)
         lesson.xpAwarded += xpEarned
         lesson.completedAt = now
+        lesson.attempts += 1
         profile.lessonStats[lessonId] = lesson
+
+        if memoryPerfect {
+            profile.memoryPerfects += 1
+        }
+        if features.streaks {
+            registerStreak(on: now, calendar: calendar)
+        }
+        if features.dailyGoal {
+            registerDailyXP(xpEarned, on: now, calendar: calendar)
+        }
+
+        var unlocked: [String] = []
+        if features.badges {
+            unlocked = AchievementEvaluator.newlyEarned(
+                profile: profile,
+                economy: economy,
+                totalLessons: totalLessons
+            )
+            profile.achievementIds.append(contentsOf: unlocked)
+        }
         try save()
 
         return LessonOutcome(
@@ -120,12 +306,60 @@ final class ProgressStore {
             totalCount: total,
             accuracy: accuracy,
             stars: stars,
-            xpEarned: xpEarned
+            xpEarned: xpEarned,
+            newAchievements: unlocked,
+            replayed: already,
+            streak: profile.streakCount
         )
+    }
+
+    private func registerStreak(on now: Date, calendar: Calendar) {
+        let today = DayStamp.key(now, calendar: calendar)
+        if profile.lastActiveDay == today {
+            if profile.streakCount < 1 {
+                profile.streakCount = 1
+            }
+            return
+        }
+        if let last = profile.lastActiveDay,
+           let lastDate = DayStamp.date(last, calendar: calendar),
+           let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)),
+           calendar.isDate(lastDate, inSameDayAs: yesterday) {
+            profile.streakCount = max(profile.streakCount, 1) + 1
+        } else {
+            profile.streakCount = 1
+        }
+        profile.lastActiveDay = today
+    }
+
+    private func registerDailyXP(_ xp: Int, on now: Date, calendar: Calendar) {
+        let today = DayStamp.key(now, calendar: calendar)
+        if profile.dailyXPDay != today {
+            profile.dailyXP = 0
+            profile.dailyXPDay = today
+        }
+        profile.dailyXP += xp
     }
 
     private func save() throws {
         let data = try encoder.encode(profile)
         try data.write(to: fileURL, options: .atomic)
+    }
+}
+
+enum DayStamp {
+    static func key(_ date: Date, calendar: Calendar) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    static func date(_ key: String, calendar: Calendar) -> Date? {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        var components = DateComponents()
+        components.year = parts[0]
+        components.month = parts[1]
+        components.day = parts[2]
+        return calendar.date(from: components)
     }
 }

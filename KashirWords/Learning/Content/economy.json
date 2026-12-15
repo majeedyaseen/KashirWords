@@ -1,5 +1,11 @@
 {
   "xpPerCorrect": 10,
+  "perfectLessonBonus": 15,
+  "reviewBonus": 5,
+  "replayXpScale": 0,
+  "quickChallengeSeconds": 12,
+  "explorerWordCount": 15,
+  "lessonMilestone": 5,
   "starThresholds": [
     {
       "minimumAccuracy": 0.0,

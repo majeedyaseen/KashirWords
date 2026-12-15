@@ -39,6 +39,8 @@ enum ExerciseKind: String, Equatable {
     case listenChooseVisual
     case listenChooseRoman
     case romanChooseEnglish
+    case visualChooseRoman
+    case romanChooseVisual
 }
 
 struct Exercise: Identifiable, Equatable {

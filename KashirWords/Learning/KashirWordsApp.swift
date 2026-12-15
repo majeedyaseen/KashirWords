@@ -33,9 +33,49 @@ final class LearningSession: ObservableObject {
         }
     }
 
-    func record(lessonId: String, answers: [LessonAnswer], economy: EconomyConfig) -> LessonOutcome? {
+    func setNickname(_ name: String) {
         do {
-            let outcome = try store.recordSession(lessonId: lessonId, answers: answers, economy: economy)
+            try store.setNickname(name)
+            profile = store.profile
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    func setAvatar(_ avatarId: String) {
+        do {
+            try store.setAvatar(avatarId)
+            profile = store.profile
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    func setDailyGoal(_ goal: Int?) {
+        do {
+            try store.setDailyGoal(goal)
+            profile = store.profile
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    func record(
+        lessonId: String,
+        answers: [LessonAnswer],
+        economy: EconomyConfig,
+        memoryPerfect: Bool = false
+    ) -> LessonOutcome? {
+        let totalLessons = content.courses.flatMap(\.units).flatMap(\.lessons).count
+        do {
+            let outcome = try store.recordSession(
+                lessonId: lessonId,
+                answers: answers,
+                economy: economy,
+                features: content.features,
+                memoryPerfect: memoryPerfect,
+                totalLessons: totalLessons
+            )
             profile = store.profile
             return outcome
         } catch {
