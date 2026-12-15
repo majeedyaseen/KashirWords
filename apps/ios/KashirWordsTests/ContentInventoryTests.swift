@@ -29,24 +29,26 @@ final class ContentInventoryTests: XCTestCase {
     }
 
     func testInventoryHasSixtyOneWordsSixUnitsAndTwelveLessons() throws {
-        let content = try ContentRepository().load(bundle: try appBundle())
+        let content = try LegacyContentSource().load(bundle: try appBundle())
 
         XCTAssertEqual(content.words.count, 61)
         XCTAssertEqual(Set(content.words.map(\.id)).count, 61, "Word IDs must be unique")
-        XCTAssertEqual(content.words.map(\.id).sorted(), Self.expectedWords.map(\.id).sorted())
+        XCTAssertEqual(content.words.compactMap(\.legacyKey).sorted(), Self.expectedWords.map(\.id).sorted())
 
-        XCTAssertEqual(content.courses.map(\.id), ["kashmiri-basics"])
+        XCTAssertEqual(content.courses.map(\.legacyKey), ["kashmiri-basics"])
         let units = content.courses[0].units
         XCTAssertEqual(units.count, 6)
-        XCTAssertEqual(units.map(\.id), ["vegetables", "relations", "numbers", "fruits", "colors", "animals"])
+        XCTAssertEqual(units.map(\.legacyKey), ["vegetables", "relations", "numbers", "fruits", "colors", "animals"])
 
         let lessons = units.flatMap { unit in unit.lessons.map { (unit, $0) } }
         XCTAssertEqual(lessons.count, 12)
         XCTAssertEqual(lessons.count, Self.expectedLessons.count)
         for (actual, expected) in zip(lessons, Self.expectedLessons) {
-            XCTAssertEqual(actual.0.id, expected.unit)
+            XCTAssertEqual(actual.0.legacyKey, expected.unit)
+            XCTAssertEqual(actual.0.id, SeedIdentity.id(.category, expected.unit))
             XCTAssertEqual(actual.0.title, expected.unitTitle)
-            XCTAssertEqual(actual.1.id, expected.id)
+            XCTAssertEqual(actual.1.legacyKey, expected.id)
+            XCTAssertEqual(actual.1.id, SeedIdentity.id(.lesson, expected.id))
             XCTAssertEqual(actual.1.title, expected.title)
             XCTAssertEqual(actual.1.wordIds.count, expected.wordCount, "\(expected.id) word count")
             XCTAssertEqual(actual.1.exerciseCount, expected.exerciseCount, "\(expected.id) exerciseCount")
@@ -54,30 +56,36 @@ final class ContentInventoryTests: XCTestCase {
     }
 
     func testEveryWordMatchesTheInventoryRow() throws {
-        let content = try ContentRepository().load(bundle: try appBundle())
+        let content = try LegacyContentSource().load(bundle: try appBundle())
         let lessonByWord = Dictionary(
             uniqueKeysWithValues: content.courses.flatMap(\.units).flatMap(\.lessons)
-                .flatMap { lesson in lesson.wordIds.map { ($0, lesson.id) } }
+                .flatMap { lesson in lesson.wordIds.map { ($0, lesson.legacyKey) } }
         )
 
         for expected in Self.expectedWords {
-            guard let word = content.wordsById[expected.id] else {
+            guard let word = content.wordsById[SeedIdentity.id(.word, expected.id)] else {
                 XCTFail("Missing word \(expected.id)")
                 continue
             }
+            XCTAssertEqual(word.legacyKey, expected.id)
             XCTAssertEqual(word.english, expected.english, expected.id)
             XCTAssertEqual(word.kashmiriRoman, expected.roman, expected.id)
-            XCTAssertNil(word.kashmiriScript, "\(expected.id): no legacy word has a Kashmiri-script form")
+            XCTAssertEqual(
+                word.writtenForms,
+                [Contract.WrittenForm(script: .latin, value: expected.roman, verificationStatus: .legacy)],
+                "\(expected.id): legacy words carry only their legacy romanisation (no Kashmiri script)"
+            )
             XCTAssertEqual("\(word.visual.kind.rawValue):\(word.visual.value)", expected.visual, expected.id)
-            XCTAssertEqual(word.audio, expected.audio, expected.id)
-            XCTAssertEqual(lessonByWord[expected.id], expected.lesson, expected.id)
+            XCTAssertEqual(word.audioAssetId, SeedIdentity.id(.asset, expected.audio), expected.id)
+            XCTAssertEqual(word.audioAssetId.flatMap { content.assets[$0]?.bundlePath }, expected.audio, expected.id)
+            XCTAssertEqual(lessonByWord[word.id] ?? nil, expected.lesson, expected.id)
         }
     }
 
     func testEveryRecordingIsBundledByteIdentical() throws {
         let bundle = try appBundle()
         for expected in Self.expectedWords {
-            guard let url = WordAudioPlayer.url(for: expected.audio, in: bundle) else {
+            guard let url = BundleAssetLocator.url(forBundlePath: expected.audio, in: bundle) else {
                 XCTFail("Missing MP3 \(expected.audio)")
                 continue
             }

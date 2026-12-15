@@ -1,6 +1,6 @@
 import Foundation
 
-enum LearnerMode: String, Codable, CaseIterable, Identifiable {
+enum LearnerMode: String, Codable, CaseIterable, Identifiable, Sendable {
     case picture
     case reader
 
@@ -21,50 +21,156 @@ enum LearnerMode: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum VisualKind: String, Codable, Hashable {
+enum VisualKind: String, Codable, Hashable, Sendable {
     case emoji
     case color
     case numeral
     case symbol
 }
 
-struct WordVisual: Codable, Equatable, Hashable {
+struct WordVisual: Codable, Equatable, Hashable, Sendable {
     var kind: VisualKind
     var value: String
 }
 
-struct LexiconWord: Codable, Equatable, Hashable, Identifiable {
-    var id: String
-    var category: String
+/// A word as the learner experiences it. Built from a content package (or the bundled legacy
+/// seed) by the Content layer; only words with everything a lesson needs are included.
+struct LexiconWord: Equatable, Hashable, Identifiable, Sendable {
+    var id: UUID
+    /// Legacy slug such as `vegetables.brinjal` (ADR-0003). Metadata only, never an identity.
+    var legacyKey: String?
+    /// Category key used to pick illustration styling (legacy category slug or theme key).
+    var categoryKey: String
     var english: String
-    var kashmiriRoman: String
-    var kashmiriScript: String?
-    var audio: String
+    var writtenForms: [Contract.WrittenForm]
+    var audioAssetId: UUID?
     var visual: WordVisual
+
+    init(
+        id: UUID,
+        legacyKey: String? = nil,
+        categoryKey: String,
+        english: String,
+        writtenForms: [Contract.WrittenForm],
+        audioAssetId: UUID?,
+        visual: WordVisual
+    ) {
+        self.id = id
+        self.legacyKey = legacyKey
+        self.categoryKey = categoryKey
+        self.english = english
+        self.writtenForms = writtenForms
+        self.audioAssetId = audioAssetId
+        self.visual = visual
+    }
+
+    /// The learner-visible written form in `script`, if the word has one (ADR-0004).
+    func writtenForm(_ script: Contract.Script) -> String? {
+        writtenForms.first { $0.script == script && $0.verificationStatus.isLearnerVisible }?.value
+    }
+
+    /// Romanised Kashmiri shown in lessons today (legacy `Latn` forms).
+    var kashmiriRoman: String { writtenForm(.latin) ?? "" }
+
+    /// Key for the hand-drawn illustrations of legacy words; empty for newer words.
+    var illustrationKey: String { legacyKey ?? "" }
 }
 
-struct CurriculumLesson: Codable, Equatable, Hashable, Identifiable {
-    var id: String
+struct CurriculumLesson: Equatable, Hashable, Identifiable, Sendable {
+    var id: UUID
+    var legacyKey: String?
     var title: String
-    var wordIds: [String]
+    var wordIds: [UUID]
     var exerciseCount: Int
-}
-
-struct CurriculumUnit: Codable, Equatable, Hashable, Identifiable {
-    var id: String
-    var title: String
     var entitlement: String
-    var symbolName: String
-    var lessons: [CurriculumLesson]
+    /// Server-provided exercise configuration (supported types only). Empty for legacy lessons,
+    /// which compose exercises from `exerciseCount` and the learner mode.
+    var exerciseSequence: [Contract.ExerciseStep]
+
+    init(
+        id: UUID,
+        legacyKey: String? = nil,
+        title: String,
+        wordIds: [UUID],
+        exerciseCount: Int,
+        entitlement: String = "free",
+        exerciseSequence: [Contract.ExerciseStep] = []
+    ) {
+        self.id = id
+        self.legacyKey = legacyKey
+        self.title = title
+        self.wordIds = wordIds
+        self.exerciseCount = exerciseCount
+        self.entitlement = entitlement
+        self.exerciseSequence = exerciseSequence
+    }
+
+    /// Stable seed input for exercise shuffling. Uses the legacy key when present so sessions
+    /// are identical to the ones learners saw before content moved to UUIDs.
+    var seedKey: String { legacyKey ?? id.uuidString }
 }
 
-struct CurriculumCourse: Codable, Equatable, Hashable, Identifiable {
-    var id: String
+struct CurriculumUnit: Equatable, Hashable, Identifiable, Sendable {
+    var id: UUID
+    var legacyKey: String?
+    var categoryId: UUID
+    var title: String
+    var symbolName: String
+    /// Which illustrated region the map draws for this unit (e.g. `vegetables`).
+    var sceneKey: String
+    var lessons: [CurriculumLesson]
+
+    init(
+        id: UUID,
+        legacyKey: String? = nil,
+        categoryId: UUID? = nil,
+        title: String,
+        symbolName: String,
+        sceneKey: String = "",
+        lessons: [CurriculumLesson]
+    ) {
+        self.id = id
+        self.legacyKey = legacyKey
+        self.categoryId = categoryId ?? id
+        self.title = title
+        self.symbolName = symbolName
+        self.sceneKey = sceneKey
+        self.lessons = lessons
+    }
+}
+
+struct CurriculumCourse: Equatable, Hashable, Identifiable, Sendable {
+    var id: UUID
+    var legacyKey: String?
     var title: String
     var units: [CurriculumUnit]
+
+    init(id: UUID, legacyKey: String? = nil, title: String, units: [CurriculumUnit]) {
+        self.id = id
+        self.legacyKey = legacyKey
+        self.title = title
+        self.units = units
+    }
 }
 
-struct FeatureFlags: Codable, Equatable {
+/// A file the app can play or show, keyed by asset ID (never by URL).
+struct ContentAsset: Equatable, Hashable, Sendable {
+    var id: UUID
+    var kind: Contract.AssetKind
+    var byteSize: Int?
+    var sha256: String?
+    /// Path inside the app bundle for bundled seed assets (legacy MP3s).
+    var bundlePath: String?
+}
+
+/// Something in the content that this build skipped instead of failing (reported, not fatal).
+struct ContentIssue: Equatable, Hashable, Sendable {
+    var code: String
+    var entityId: UUID?
+    var message: String
+}
+
+struct FeatureFlags: Codable, Equatable, Sendable {
     var learnerModePicker: Bool
     var streaks: Bool
     var badges: Bool
@@ -124,12 +230,12 @@ struct FeatureFlags: Codable, Equatable {
     }
 }
 
-struct StarThreshold: Codable, Equatable, Hashable {
+struct StarThreshold: Codable, Equatable, Hashable, Sendable {
     var minimumAccuracy: Double
     var stars: Int
 }
 
-struct EconomyConfig: Equatable {
+struct EconomyConfig: Equatable, Sendable {
     var xpPerCorrect: Int
     var starThresholds: [StarThreshold]
     var dailyGoalOptions: [Int]
@@ -218,26 +324,56 @@ extension EconomyConfig: Codable {
     }
 }
 
-struct EntitlementProduct: Codable, Equatable, Hashable, Identifiable {
+struct EntitlementProduct: Codable, Equatable, Hashable, Identifiable, Sendable {
     var id: String
     var entitlement: String
     var displayName: String
 }
 
-struct EntitlementsConfig: Codable, Equatable {
+struct EntitlementsConfig: Codable, Equatable, Sendable {
     var products: [EntitlementProduct]
 }
 
-struct LearningContent: Equatable {
+struct LearningContent: Equatable, Sendable {
+    /// Published content version; `0` for the bundled legacy content.
+    var contentVersion: Int
     var words: [LexiconWord]
-    var wordsById: [String: LexiconWord]
+    var wordsById: [UUID: LexiconWord]
     var courses: [CurriculumCourse]
+    var assets: [UUID: ContentAsset]
     var features: FeatureFlags
     var economy: EconomyConfig
     var entitlements: EntitlementsConfig
+    var issues: [ContentIssue]
+
+    init(
+        contentVersion: Int = 0,
+        words: [LexiconWord],
+        wordsById: [UUID: LexiconWord]? = nil,
+        courses: [CurriculumCourse],
+        assets: [UUID: ContentAsset] = [:],
+        features: FeatureFlags,
+        economy: EconomyConfig,
+        entitlements: EntitlementsConfig,
+        issues: [ContentIssue] = []
+    ) {
+        self.contentVersion = contentVersion
+        self.words = words
+        self.wordsById = wordsById ?? Dictionary(words.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        self.courses = courses
+        self.assets = assets
+        self.features = features
+        self.economy = economy
+        self.entitlements = entitlements
+        self.issues = issues
+    }
+
+    var allLessons: [CurriculumLesson] {
+        courses.flatMap(\.units).flatMap(\.lessons)
+    }
 
     func words(in unit: CurriculumUnit) -> [LexiconWord] {
-        var seen = Set<String>()
+        var seen = Set<UUID>()
         var result: [LexiconWord] = []
         for id in unit.lessons.flatMap(\.wordIds) {
             guard seen.insert(id).inserted, let word = wordsById[id] else { continue }
@@ -245,14 +381,6 @@ struct LearningContent: Equatable {
         }
         return result
     }
-}
-
-struct LexiconFile: Codable {
-    var words: [LexiconWord]
-}
-
-struct CurriculumFile: Codable {
-    var courses: [CurriculumCourse]
 }
 
 enum ContentError: Error, Equatable, LocalizedError {
@@ -265,6 +393,9 @@ enum ContentError: Error, Equatable, LocalizedError {
     case invalidLesson(String)
     case invalidEntitlement(String)
     case emptyCurriculum
+    case unknownLesson(String)
+    case duplicateEntity(String)
+    case unsupportedSchemaVersion(Int)
 
     var errorDescription: String? {
         switch self {
@@ -286,6 +417,12 @@ enum ContentError: Error, Equatable, LocalizedError {
             return "The unit \(id) has an unknown access level."
         case .emptyCurriculum:
             return "There are no lessons to play."
+        case .duplicateEntity(let id):
+            return "The content lists \(id) more than once."
+        case .unknownLesson(let id):
+            return "The learning path points at an unknown lesson, \(id)."
+        case .unsupportedSchemaVersion(let version):
+            return "This content needs a newer version of the app (schema \(version))."
         }
     }
 }

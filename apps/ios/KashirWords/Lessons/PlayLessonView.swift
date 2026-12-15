@@ -18,7 +18,7 @@ struct PlayLessonView: View {
     @State private var prepared = false
     @State private var confirmExit = false
     @State private var roundSettled = false
-    @State private var selectedId: String?
+    @State private var selectedId: UUID?
     @State private var shake: CGFloat = 0
     @State private var mood: MascotMood = .happy
     @State private var hearts = 5
@@ -26,7 +26,7 @@ struct PlayLessonView: View {
     @State private var placed: [BuildTile] = []
     @State private var buildMisses = 0
     @State private var faceUp: [String] = []
-    @State private var matched: Set<String> = []
+    @State private var matched: Set<UUID> = []
     @State private var mismatches = 0
     @State private var memoryLock = false
     @State private var quickIndex = 0
@@ -266,7 +266,7 @@ struct PlayLessonView: View {
 
     private func speaker(_ word: LexiconWord) -> some View {
         Button {
-            audio.play(resourcePath: word.audio)
+            audio.play(url: session.audioURL(for: word))
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "speaker.wave.2.fill")
@@ -310,7 +310,7 @@ struct PlayLessonView: View {
         .overlay(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .stroke(tone.border, lineWidth: word.id == selectedId ? 4 : 2)
-                .matchedGeometryEffect(id: word.id == selectedId ? "selected-choice" : word.id, in: choiceSpace, isSource: word.id == selectedId)
+                .matchedGeometryEffect(id: word.id == selectedId ? "selected-choice" : word.id.uuidString, in: choiceSpace, isSource: word.id == selectedId)
         )
     }
 
@@ -487,7 +487,7 @@ struct PlayLessonView: View {
             distractorPool: session.content.words(in: pathLesson.unit),
             mode: mode,
             reviewWords: review,
-            seed: ExerciseGenerator.stableSeed(for: lesson.id) &+ UInt64(attempts),
+            seed: ExerciseGenerator.stableSeed(for: lesson.seedKey) &+ UInt64(attempts),
             quickSeconds: session.content.economy.quickChallengeSeconds
         )
         beginRound(autoplay: true)
@@ -506,11 +506,11 @@ struct PlayLessonView: View {
         switch activity {
         case .choice(let exercise, _):
             if exercise.kind == .listenChooseVisual || exercise.kind == .listenChooseRoman {
-                audio.play(resourcePath: exercise.prompt.audio)
+                audio.play(url: session.audioURL(for: exercise.prompt))
             }
         case .quick(let challenge):
             if challenge.rounds.indices.contains(quickIndex) {
-                audio.play(resourcePath: challenge.rounds[quickIndex].prompt.audio)
+                audio.play(url: session.audioURL(for: challenge.rounds[quickIndex].prompt))
             }
         case .memory, .build:
             break

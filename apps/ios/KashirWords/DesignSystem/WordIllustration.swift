@@ -21,7 +21,7 @@ struct WordIllustration: View {
     }
 
     private var backdrop: Color {
-        switch word.category {
+        switch word.categoryKey {
         case "vegetables": return Color(red: 0.86, green: 0.94, blue: 0.84)
         case "fruits": return Color(red: 1.0, green: 0.90, blue: 0.82)
         case "animals": return Color(red: 0.98, green: 0.90, blue: 0.78)
@@ -38,12 +38,12 @@ struct WordIllustration: View {
             ColorOrb(hex: word.visual.value)
         } else if word.visual.kind == .numeral {
             NumeralTile(value: word.visual.value)
-        } else if word.category == "relations" {
-            PersonGlyph(role: word.id)
-        } else if word.category == "animals" {
-            AnimalGlyph(kind: word.id)
+        } else if word.categoryKey == "relations" {
+            PersonGlyph(role: word.illustrationKey)
+        } else if word.categoryKey == "animals" {
+            AnimalGlyph(kind: word.illustrationKey)
         } else {
-            ProduceGlyph(id: word.id)
+            ProduceGlyph(id: word.illustrationKey)
         }
     }
 }

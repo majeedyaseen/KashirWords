@@ -1,6 +1,6 @@
 import Foundation
 
-protocol EntitlementProviding {
+protocol EntitlementProviding: Sendable {
     func canAccess(entitlement: String) -> Bool
 }
 
@@ -48,13 +48,13 @@ struct Exercise: Identifiable, Equatable {
     var kind: ExerciseKind
     var prompt: LexiconWord
     var choices: [LexiconWord]
-    var correctWordId: String
+    var correctWordId: UUID
 }
 
 struct ExerciseGenerator {
     func makeSession(
         lesson: CurriculumLesson,
-        wordsById: [String: LexiconWord],
+        wordsById: [UUID: LexiconWord],
         distractorPool: [LexiconWord],
         mode: LearnerMode,
         seed: UInt64
@@ -91,7 +91,7 @@ struct ExerciseGenerator {
 
             exercises.append(
                 Exercise(
-                    id: "\(lesson.id)#\(index)#\(kind.rawValue)#\(prompt.id)",
+                    id: "\(lesson.seedKey)#\(index)#\(kind.rawValue)#\(prompt.id)",
                     kind: kind,
                     prompt: prompt,
                     choices: choices,
@@ -120,7 +120,7 @@ enum LessonAvailability: Equatable, Hashable {
 }
 
 struct PathLesson: Identifiable, Hashable {
-    var id: String { lesson.id }
+    var id: UUID { lesson.id }
     var unit: CurriculumUnit
     var lesson: CurriculumLesson
     var availability: LessonAvailability
@@ -128,7 +128,7 @@ struct PathLesson: Identifiable, Hashable {
 }
 
 struct PathUnit: Identifiable, Equatable {
-    var id: String
+    var id: UUID
     var title: String
     var symbolName: String
     var lessons: [PathLesson]
@@ -145,9 +145,9 @@ struct LessonPlanner {
 
         for course in content.courses {
             for unit in course.units {
-                let entitled = entitlements.canAccess(entitlement: unit.entitlement)
                 var pathLessons: [PathLesson] = []
                 for lesson in unit.lessons {
+                    let entitled = entitlements.canAccess(entitlement: lesson.entitlement)
                     let record = profile.lessonStats[lesson.id]
                     let completed = record?.completedAt != nil
                     let availability: LessonAvailability

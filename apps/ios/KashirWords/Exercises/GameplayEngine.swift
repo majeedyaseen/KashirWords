@@ -21,7 +21,7 @@ struct MemoryCard: Identifiable, Equatable, Hashable {
     var word: LexiconWord
     var showsPicture: Bool
 
-    var wordId: String { word.id }
+    var wordId: UUID { word.id }
 }
 
 struct MemoryChallenge: Identifiable, Equatable {
@@ -61,7 +61,7 @@ enum PlayActivity: Identifiable, Equatable {
         }
     }
 
-    var referencedWordIds: [String] {
+    var referencedWordIds: [UUID] {
         switch self {
         case .choice(let exercise, _):
             return [exercise.prompt.id] + exercise.choices.map(\.id)
@@ -103,7 +103,7 @@ enum RomanTiles {
 }
 
 enum AnswerCheck {
-    static func choice(selectedId: String, exercise: Exercise) -> Bool {
+    static func choice(selectedId: UUID, exercise: Exercise) -> Bool {
         selectedId == exercise.correctWordId
     }
 
@@ -115,7 +115,7 @@ enum AnswerCheck {
 struct LessonComposer {
     func makeActivities(
         lesson: CurriculumLesson,
-        wordsById: [String: LexiconWord],
+        wordsById: [UUID: LexiconWord],
         distractorPool: [LexiconWord],
         mode: LearnerMode,
         reviewWords: [LexiconWord],
@@ -142,7 +142,7 @@ struct LessonComposer {
             let prompt = order[index % order.count]
             let kind = kind(for: mode, index: index)
             let exercise = makeExercise(
-                lessonID: lesson.id,
+                lessonID: lesson.seedKey,
                 index: index,
                 kind: kind,
                 prompt: prompt,
@@ -154,11 +154,11 @@ struct LessonComposer {
 
         if useMemory {
             let memoryWords = Array(order.prefix(3))
-            activities.append(.memory(makeMemory(lessonID: lesson.id, words: memoryWords, rng: &rng)))
+            activities.append(.memory(makeMemory(lessonID: lesson.seedKey, words: memoryWords, rng: &rng)))
         }
         if let buildWord, useBuild, let solution = RomanTiles.solution(for: buildWord.kashmiriRoman) {
             activities.append(.build(makeBuild(
-                lessonID: lesson.id,
+                lessonID: lesson.seedKey,
                 word: buildWord,
                 solution: solution,
                 pool: distractorPool,
@@ -167,7 +167,7 @@ struct LessonComposer {
         }
         if useQuick {
             activities.append(.quick(makeQuick(
-                lessonID: lesson.id,
+                lessonID: lesson.seedKey,
                 order: order,
                 pool: distractorPool,
                 seconds: max(quickSeconds, 8),
@@ -176,7 +176,7 @@ struct LessonComposer {
         }
         if count >= 4, let review = reviewWords.shuffled(using: &rng).first {
             let exercise = makeExercise(
-                lessonID: lesson.id,
+                lessonID: lesson.seedKey,
                 index: 10_000,
                 kind: mode == .picture ? .listenChooseVisual : .romanChooseEnglish,
                 prompt: review,

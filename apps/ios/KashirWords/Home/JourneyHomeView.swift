@@ -5,7 +5,7 @@ struct JourneyHomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedLesson: PathLesson?
     @State private var showProfile = false
-    @State private var burstID: String?
+    @State private var burstID: UUID?
 
     private var units: [PathUnit] {
         LessonPlanner().units(
@@ -166,7 +166,7 @@ struct JourneyHomeView: View {
         } label: {
             HStack(spacing: 14) {
                 WordIllustration(
-                    word: session.content.wordsById[lesson.lesson.wordIds.first ?? ""] ?? session.content.words[0],
+                    word: lesson.lesson.wordIds.first.flatMap { session.content.wordsById[$0] } ?? session.content.words[0],
                     size: 64
                 )
                 VStack(alignment: .leading, spacing: 4) {
@@ -218,12 +218,12 @@ struct JourneyHomeView: View {
                             Text(stop.lesson.unit.title)
                                 .font(.headline)
                                 .foregroundStyle(KW.pineDeep)
-                            RegionScenery(unitID: stop.lesson.unit.id)
+                            RegionScenery(unitID: stop.lesson.unit.sceneKey)
                                 .frame(height: 70)
                         }
                         .frame(width: min(geo.size.width * 0.46, 180), alignment: .leading)
                         .position(regionPoint(for: stop, width: geo.size.width))
-                        .modifier(FloatY(active: !reduceMotion && stop.lesson.unit.id == "vegetables", distance: 4))
+                        .modifier(FloatY(active: !reduceMotion && stop.lesson.unit.sceneKey == "vegetables", distance: 4))
                     }
                     LessonNode(
                         lesson: stop.lesson,
@@ -244,7 +244,7 @@ struct JourneyHomeView: View {
     private func layout(width: CGFloat) -> [JourneyStop] {
         var result: [JourneyStop] = []
         var y: CGFloat = 78
-        var lastUnit: String?
+        var lastUnit: UUID?
         for lesson in lessons {
             let isNew = lesson.unit.id != lastUnit
             if isNew {
@@ -269,7 +269,7 @@ struct JourneyHomeView: View {
 }
 
 private struct JourneyStop: Identifiable {
-    var id: String { lesson.id }
+    var id: UUID { lesson.id }
     var lesson: PathLesson
     var point: CGPoint
     var showsRegion: Bool

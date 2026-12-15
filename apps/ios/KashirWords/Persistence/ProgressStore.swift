@@ -1,12 +1,12 @@
 import Foundation
 
-struct WordStat: Codable, Equatable {
+struct WordStat: Codable, Equatable, Sendable {
     var correct: Int
     var incorrect: Int
     var dueDate: Date?
 }
 
-struct LessonStat: Equatable {
+struct LessonStat: Equatable, Sendable {
     var stars: Int
     var bestAccuracy: Double
     var xpAwarded: Int
@@ -50,11 +50,13 @@ extension LessonStat: Codable {
     }
 }
 
-struct LearnerProfile: Equatable {
+struct LearnerProfile: Equatable, Sendable {
     var mode: LearnerMode?
     var xp: Int
-    var wordStats: [String: WordStat]
-    var lessonStats: [String: LessonStat]
+    /// Keyed by word ID (UUID). See `LearnerProfile.init(from:)` for legacy slug keys.
+    var wordStats: [UUID: WordStat]
+    /// Keyed by lesson ID (UUID).
+    var lessonStats: [UUID: LessonStat]
     var nickname: String
     var achievementIds: [String]
     var streakCount: Int
@@ -115,8 +117,8 @@ extension LearnerProfile: Codable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         mode = try container.decodeIfPresent(LearnerMode.self, forKey: .mode)
         xp = try container.decodeIfPresent(Int.self, forKey: .xp) ?? 0
-        wordStats = try container.decodeIfPresent([String: WordStat].self, forKey: .wordStats) ?? [:]
-        lessonStats = try container.decodeIfPresent([String: LessonStat].self, forKey: .lessonStats) ?? [:]
+        wordStats = Self.identified(try container.decodeIfPresent([String: WordStat].self, forKey: .wordStats), kind: .word)
+        lessonStats = Self.identified(try container.decodeIfPresent([String: LessonStat].self, forKey: .lessonStats), kind: .lesson)
         nickname = try container.decodeIfPresent(String.self, forKey: .nickname) ?? ""
         achievementIds = try container.decodeIfPresent([String].self, forKey: .achievementIds) ?? []
         streakCount = try container.decodeIfPresent(Int.self, forKey: .streakCount) ?? 0
@@ -132,8 +134,8 @@ extension LearnerProfile: Codable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(mode, forKey: .mode)
         try container.encode(xp, forKey: .xp)
-        try container.encode(wordStats, forKey: .wordStats)
-        try container.encode(lessonStats, forKey: .lessonStats)
+        try container.encode(Self.keyed(wordStats), forKey: .wordStats)
+        try container.encode(Self.keyed(lessonStats), forKey: .lessonStats)
         try container.encode(nickname, forKey: .nickname)
         try container.encode(achievementIds, forKey: .achievementIds)
         try container.encode(streakCount, forKey: .streakCount)
@@ -144,21 +146,42 @@ extension LearnerProfile: Codable {
         try container.encode(memoryPerfects, forKey: .memoryPerfects)
         try container.encode(avatarId, forKey: .avatarId)
     }
+
+    /// Profiles saved before M1 key stats by legacy slug (`vegetables.brinjal`, `vegetables-1`).
+    /// They are converted to the deterministic seed IDs of ADR-0003, so no progress is lost.
+    /// When a UUID key and its legacy slug both exist, the UUID entry wins.
+    static func identified<Value>(_ stats: [String: Value]?, kind: SeedIdentity.Kind) -> [UUID: Value] {
+        var result: [UUID: Value] = [:]
+        let entries = stats ?? [:]
+        for (key, value) in entries where UUID(uuidString: key) == nil {
+            result[SeedIdentity.id(kind, key)] = value
+        }
+        for (key, value) in entries {
+            if let id = UUID(uuidString: key) {
+                result[id] = value
+            }
+        }
+        return result
+    }
+
+    static func keyed<Value>(_ stats: [UUID: Value]) -> [String: Value] {
+        Dictionary(uniqueKeysWithValues: stats.map { ($0.key.uuidString.lowercased(), $0.value) })
+    }
 }
 
-struct LessonAnswer: Equatable {
-    var wordId: String
+struct LessonAnswer: Equatable, Sendable {
+    var wordId: UUID
     var correct: Bool
     var isReview: Bool
 
-    init(wordId: String, correct: Bool, isReview: Bool = false) {
+    init(wordId: UUID, correct: Bool, isReview: Bool = false) {
         self.wordId = wordId
         self.correct = correct
         self.isReview = isReview
     }
 }
 
-struct LessonOutcome: Equatable {
+struct LessonOutcome: Equatable, Sendable {
     var correctCount: Int
     var totalCount: Int
     var accuracy: Double
@@ -233,7 +256,7 @@ final class ProgressStore {
 
     @discardableResult
     func recordSession(
-        lessonId: String,
+        lessonId: UUID,
         answers: [LessonAnswer],
         economy: EconomyConfig,
         features: FeatureFlags = FeatureFlags(),

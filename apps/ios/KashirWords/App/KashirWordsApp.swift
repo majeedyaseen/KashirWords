@@ -13,13 +13,15 @@ struct KashirWordsApp: App {
 final class LearningSession: ObservableObject {
     let content: LearningContent
     let entitlements: EntitlementProviding
+    let assets: AssetLocating
     private let store: ProgressStore
 
     @Published private(set) var profile: LearnerProfile
     @Published var lastError: String?
 
-    init(content: LearningContent, store: ProgressStore, entitlements: EntitlementProviding) {
+    init(content: LearningContent, store: ProgressStore, entitlements: EntitlementProviding, assets: AssetLocating) {
         self.content = content
+        self.assets = assets
         self.store = store
         self.entitlements = entitlements
         profile = store.profile
@@ -61,8 +63,13 @@ final class LearningSession: ObservableObject {
         }
     }
 
+    /// Local file for a word's pronunciation, if its audio asset is available on this device.
+    func audioURL(for word: LexiconWord) -> URL? {
+        word.audioAssetId.flatMap(assets.localURL(for:))
+    }
+
     func record(
-        lessonId: String,
+        lessonId: UUID,
         answers: [LessonAnswer],
         economy: EconomyConfig,
         memoryPerfect: Bool = false
@@ -103,12 +110,13 @@ final class AppModel: ObservableObject {
     func load() {
         phase = .loading
         do {
-            let content = try ContentRepository().load()
+            let content = try BundledContentRepository().loadActiveContent()
             let store = try ProgressStore(directory: try ProgressStore.applicationSupportDirectory())
             let session = LearningSession(
                 content: content,
                 store: store,
-                entitlements: ConfigEntitlementService()
+                entitlements: ConfigEntitlementService(),
+                assets: BundleAssetLocator(content: content)
             )
             phase = .ready(session)
         } catch {
