@@ -104,13 +104,14 @@ struct WordVisualView: View {
     }
 }
 
+@MainActor
 final class WordAudioPlayer: ObservableObject {
     @Published private(set) var isPlaying = false
     private var player: AVAudioPlayer?
-    private var endTimer: Timer?
+    private var endTask: Task<Void, Never>?
 
     func play(resourcePath: String, bundle: Bundle = .main) {
-        endTimer?.invalidate()
+        endTask?.cancel()
         guard let fileURL = Self.url(for: resourcePath, in: bundle) else {
             isPlaying = false
             return
@@ -123,7 +124,9 @@ final class WordAudioPlayer: ObservableObject {
             player?.play()
             isPlaying = true
             let duration = max(player?.duration ?? 0.6, 0.3)
-            endTimer = Timer.scheduledTimer(withTimeInterval: duration, repeats: false) { [weak self] _ in
+            endTask = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(duration))
+                guard !Task.isCancelled else { return }
                 self?.isPlaying = false
             }
         } catch {
@@ -132,7 +135,7 @@ final class WordAudioPlayer: ObservableObject {
         }
     }
 
-    static func url(for resourcePath: String, in bundle: Bundle) -> URL? {
+    nonisolated static func url(for resourcePath: String, in bundle: Bundle) -> URL? {
         if let direct = bundle.url(forResource: resourcePath, withExtension: nil) {
             return direct
         }

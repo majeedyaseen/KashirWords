@@ -9,6 +9,7 @@ struct KashirWordsApp: App {
     }
 }
 
+@MainActor
 final class LearningSession: ObservableObject {
     let content: LearningContent
     let entitlements: EntitlementProviding
@@ -85,6 +86,7 @@ final class LearningSession: ObservableObject {
     }
 }
 
+@MainActor
 final class AppModel: ObservableObject {
     enum Phase {
         case loading
