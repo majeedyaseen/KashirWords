@@ -7,24 +7,30 @@ Native SwiftUI learning game for children learning Kashmiri. Owned by the **iOS 
 ## Requirements
 
 - Xcode with an iOS 17+ Simulator runtime (verified with Xcode 27.2, iOS 26.5 Simulator).
+- Swift 6 language mode, zero warnings.
 - No backend, accounts or secrets are needed: the app runs fully offline from bundled content.
 
 ## Layout
 
 ```text
 apps/ios/
+├── Config/                      # Shared/Debug/Release.xcconfig (KW_API_BASE_URL)
 ├── KashirWords.xcodeproj        # single scheme: KashirWords
 ├── KashirWords/
-│   ├── Learning/                # current SwiftUI app (entry point: KashirWordsApp.swift)
-│   │   └── Content/             # bundled legacy content: lexicon, curriculum, features, economy, entitlements
-│   ├── SoundResource/           # the 61 legacy MP3 recordings (bundled as a folder reference)
-│   ├── Assets.xcassets
-│   └── *.swift, *.xib, Base.lproj/   # legacy UIKit app — kept until proven unused
-├── KashirWordsTests/            # unit tests, incl. ContentInventoryTests
+│   ├── App/                     # entry point, AppContainer (DI), AppModel, LearningSession
+│   ├── Configuration/           # AppConfiguration (reads Info.plist KWAPIBaseURL)
+│   ├── Content/                 # domain models, ContentRepository, legacy source, SeedIdentity
+│   │   └── Contract/            # Codable models matching contracts/openapi.yaml
+│   ├── Persistence/             # SwiftData progress schema + repository, V2 JSON import
+│   ├── Exercises/  Lessons/  Home/  Rewards/  Audio/
+│   ├── DesignSystem/  Mascot/  Environments/  Motion/
+│   ├── Learning/Content/        # bundled legacy JSON (lexicon, curriculum, features, economy, entitlements)
+│   ├── SoundResource/           # the 61 legacy MP3 recordings (folder reference)
+│   ├── Legacy/                  # old UIKit app, kept for reference, not compiled or bundled
+│   └── Assets.xcassets
+├── KashirWordsTests/
 └── KashirWordsUITests/
 ```
-
-The folders listed in the iOS brief §4 (DesignSystem, Content, Networking, …) arrive in M1.
 
 ## Build, test, run
 
@@ -38,6 +44,22 @@ xcodebuild -project apps/ios/KashirWords.xcodeproj -scheme KashirWords \
 
 Run only the unit tests with `-only-testing:KashirWordsTests`. To run the app, open
 `apps/ios/KashirWords.xcodeproj` in Xcode and run the `KashirWords` scheme on a simulator.
+
+## Configuration
+
+`KW_API_BASE_URL` is set per build configuration in `Config/` and read at runtime as
+`AppConfiguration.apiBaseURL`. Debug uses the local dev API (`http://localhost:8080/v1`);
+Release is empty, which turns remote content off. Never put secrets in these files.
+
+## Content and progress
+
+See [ADR-0009](../../docs/DECISIONS/ADR-0009-ios-local-content-and-progress.md).
+
+- Content: `BundledContentRepository` loads a bundled contract package if one is present,
+  otherwise the legacy JSON, with ADR-0003 UUIDv5 IDs. `ContentContractTests` decodes every file in
+  `contracts/examples/` once it exists; until then that test is skipped.
+- Progress: SwiftData at `Application Support/KashirWords/Progress.store`. On first launch after
+  an upgrade, the V2 `learner-profile.json` is imported once and left untouched.
 
 ## Content preservation
 
