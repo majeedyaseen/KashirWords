@@ -87,6 +87,11 @@ struct PlayLessonView: View {
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear(perform: prepareIfNeeded)
+        .task {
+            // Lesson-on-demand: fetch this lesson's audio (and the next lesson's) if a downloaded
+            // package needs it. Bundled content returns at once.
+            await session.prepareAssets(for: lesson.id)
+        }
         .onChange(of: index) { _, _ in
             beginRound(autoplay: true)
         }

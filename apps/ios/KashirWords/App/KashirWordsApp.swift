@@ -15,12 +15,20 @@ final class LearningSession: ObservableObject {
     let entitlements: EntitlementProviding
     let assets: AssetLocating
     private let store: any ProgressRepository
+    private let contentSync: ContentSyncService?
 
     @Published private(set) var profile: LearnerProfile
     @Published var lastError: String?
 
-    init(content: LearningContent, store: any ProgressRepository, entitlements: EntitlementProviding, assets: AssetLocating) {
+    init(
+        content: LearningContent,
+        store: any ProgressRepository,
+        entitlements: EntitlementProviding,
+        assets: AssetLocating,
+        contentSync: ContentSyncService? = nil
+    ) {
         self.content = content
+        self.contentSync = contentSync
         self.assets = assets
         self.store = store
         self.entitlements = entitlements
@@ -63,6 +71,13 @@ final class LearningSession: ObservableObject {
         }
     }
 
+    /// Downloads a lesson's missing audio when the active content is a downloaded package.
+    /// Offline, the lesson still plays; words without local audio are silent.
+    func prepareAssets(for lessonId: UUID) async {
+        guard let contentSync, case .downloaded = content.origin else { return }
+        _ = try? await contentSync.prepareLesson(lessonId, completedLessonIds: Set(profile.lessonStats.keys))
+    }
+
     /// Local file for a word's pronunciation, if its audio asset is available on this device.
     func audioURL(for word: LexiconWord) -> URL? {
         word.audioAssetId.flatMap(assets.localURL(for:))
@@ -102,7 +117,10 @@ final class AppModel: ObservableObject {
     }
 
     @Published private(set) var phase: Phase = .loading
+    /// Outcome of the last background content sync (nil until one finishes or when sync is off).
+    @Published private(set) var lastSync: ContentSyncResult?
     private let container: AppContainer
+    private var syncTask: Task<Void, Never>?
 
     init(container: AppContainer = .live()) {
         self.container = container
@@ -117,11 +135,28 @@ final class AppModel: ObservableObject {
                 content: content,
                 store: try container.makeProgress(),
                 entitlements: container.entitlements,
-                assets: container.makeAssetLocator(content)
+                assets: container.makeAssetLocator(content),
+                contentSync: container.contentSync
             )
             phase = .ready(session)
+            startContentSync(completed: Set(session.profile.lessonStats.keys))
         } catch {
             phase = .failed(error.localizedDescription)
         }
+    }
+
+    /// Checks for new content in the background. A newly activated package is used from the next
+    /// launch, so a lesson in progress never changes underneath the learner.
+    private func startContentSync(completed: Set<UUID>) {
+        guard let sync = container.contentSync, syncTask == nil else { return }
+        syncTask = Task { [weak self] in
+            let result = await sync.sync(completedLessonIds: completed)
+            self?.lastSync = result
+        }
+    }
+
+    /// Waits for the launch sync (tests and diagnostics).
+    func waitForContentSync() async {
+        await syncTask?.value
     }
 }

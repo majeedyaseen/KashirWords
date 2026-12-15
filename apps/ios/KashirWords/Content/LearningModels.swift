@@ -334,9 +334,18 @@ struct EntitlementsConfig: Codable, Equatable, Sendable {
     var products: [EntitlementProduct]
 }
 
+/// Where the running content came from.
+enum ContentOrigin: Equatable, Sendable {
+    /// Shipped inside the app (seed package or legacy JSON).
+    case bundled
+    /// A downloaded package, activated after verification.
+    case downloaded(version: Int)
+}
+
 struct LearningContent: Equatable, Sendable {
     /// Published content version; `0` for the bundled legacy content.
     var contentVersion: Int
+    var origin: ContentOrigin = .bundled
     var words: [LexiconWord]
     var wordsById: [UUID: LexiconWord]
     var courses: [CurriculumCourse]

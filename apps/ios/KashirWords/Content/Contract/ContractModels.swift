@@ -213,6 +213,13 @@ enum Contract {
         var dailyGoalOptions: [Int]?
     }
 
+    /// The contract's `Error` response body.
+    struct ErrorBody: Codable, Hashable, Sendable {
+        var code: String
+        var message: String
+        var requestId: String?
+    }
+
     struct ManifestAsset: Codable, Hashable, Sendable {
         var id: UUID
         var kind: AssetKind
