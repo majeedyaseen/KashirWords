@@ -2,38 +2,48 @@ import { describe, expect, it } from "vitest";
 
 import { EnvError, parseServerEnv } from "@/lib/env-schema";
 
+const SECRET = "x".repeat(32);
+const base = { STUDIO_API_BASE_URL: "http://localhost:8080/v1", STUDIO_SESSION_SECRET: SECRET };
+
+function issuesOf(raw: Record<string, string | undefined>): string[] {
+  try {
+    parseServerEnv(raw);
+    return [];
+  } catch (error) {
+    return (error as EnvError).issues;
+  }
+}
+
 describe("parseServerEnv", () => {
-  it("accepts the documented local default and strips trailing slashes", () => {
-    const env = parseServerEnv({ STUDIO_API_BASE_URL: "http://localhost:8080/v1/" });
+  it("accepts the documented defaults, strips trailing slashes and defaults to live mode", () => {
+    const env = parseServerEnv({ ...base, STUDIO_API_BASE_URL: "http://localhost:8080/v1/" });
     expect(env.STUDIO_API_BASE_URL).toBe("http://localhost:8080/v1");
-    expect(env.STUDIO_SESSION_SECRET).toBeUndefined();
+    expect(env.STUDIO_API_MODE).toBe("live");
+    expect(env.STUDIO_MOCK_ACCESS_TTL_SECONDS).toBe(900);
   });
 
-  it("requires STUDIO_API_BASE_URL", () => {
+  it("lists every missing required variable, treating empty strings as unset", () => {
     expect(() => parseServerEnv({})).toThrow(EnvError);
-    try {
-      parseServerEnv({});
-    } catch (error) {
-      expect((error as EnvError).issues).toEqual(["STUDIO_API_BASE_URL is required"]);
-    }
+    expect(issuesOf({ STUDIO_SESSION_SECRET: "" })).toEqual([
+      "STUDIO_API_BASE_URL is required",
+      "STUDIO_SESSION_SECRET is required",
+    ]);
   });
 
-  it("rejects non-http URLs and URLs without the /v1 prefix", () => {
-    expect(() => parseServerEnv({ STUDIO_API_BASE_URL: "ftp://example.test/v1" })).toThrow(
+  it("rejects non-http URLs, URLs without /v1 and short secrets", () => {
+    expect(issuesOf({ ...base, STUDIO_API_BASE_URL: "ftp://example.test/v1" })[0]).toMatch(
       /http\(s\) URL/,
     );
-    expect(() => parseServerEnv({ STUDIO_API_BASE_URL: "http://localhost:8080" })).toThrow(
+    expect(issuesOf({ ...base, STUDIO_API_BASE_URL: "http://localhost:8080" })[0]).toMatch(
       /end with \/v1/,
+    );
+    expect(issuesOf({ ...base, STUDIO_SESSION_SECRET: "short" })[0]).toMatch(
+      /at least 32 characters/,
     );
   });
 
-  it("treats an empty session secret as unset but rejects a short one", () => {
-    const base = { STUDIO_API_BASE_URL: "http://localhost:8080/v1" };
-    expect(parseServerEnv({ ...base, STUDIO_SESSION_SECRET: "" }).STUDIO_SESSION_SECRET).toBe(
-      undefined,
-    );
-    expect(() => parseServerEnv({ ...base, STUDIO_SESSION_SECRET: "short" })).toThrow(
-      /at least 32 characters/,
-    );
+  it("accepts mock mode explicitly and rejects unknown modes", () => {
+    expect(parseServerEnv({ ...base, STUDIO_API_MODE: "mock" }).STUDIO_API_MODE).toBe("mock");
+    expect(issuesOf({ ...base, STUDIO_API_MODE: "fake" })[0]).toMatch(/'live' or 'mock'/);
   });
 });

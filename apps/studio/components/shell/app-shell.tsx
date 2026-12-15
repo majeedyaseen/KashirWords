@@ -1,9 +1,8 @@
 import { Suspense, type ReactNode } from "react";
 
-import { NAV_ITEMS } from "@/features/navigation/nav-items";
-
 import { ApiConfigStatus } from "./api-config-status";
-import { SideNav } from "./side-nav";
+import { NavSkeleton, RoleAwareNav } from "./role-aware-nav";
+import { UserMenu } from "./user-menu";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -21,9 +20,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           </p>
           <p className="text-lg font-semibold text-white">Studio</p>
         </div>
-        <SideNav items={NAV_ITEMS} />
-        <div className="mt-auto px-3">
-          <Suspense fallback={<p className="text-xs text-ink-500">Checking configuration…</p>}>
+        <Suspense fallback={<NavSkeleton />}>
+          <RoleAwareNav />
+        </Suspense>
+        <div className="mt-auto flex flex-col gap-4 px-3">
+          <Suspense fallback={null}>
+            <UserMenu />
+          </Suspense>
+          <Suspense fallback={<p className="text-xs text-ink-400">Checking configuration…</p>}>
             <ApiConfigStatus />
           </Suspense>
         </div>

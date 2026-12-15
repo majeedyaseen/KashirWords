@@ -16,10 +16,7 @@ function readConfig(): ConfigResult {
   }
 }
 
-/**
- * Shows which API the Studio is configured to talk to. Read per request so the value
- * comes from the runtime environment, not from build time. Does not call the API.
- */
+/** Which API the Studio's server layer talks to. Read per request; does not call the API. */
 export async function ApiConfigStatus() {
   await connection();
   const config = readConfig();
@@ -32,11 +29,13 @@ export async function ApiConfigStatus() {
     );
   }
 
+  if (config.env.STUDIO_API_MODE === "mock") {
+    return <p className="text-xs font-medium text-mock-400">Mock API — no backend connected</p>;
+  }
+
   return (
     <p className="text-xs text-ink-400">
       API: <code className="font-mono text-ink-300">{config.env.STUDIO_API_BASE_URL}</code>
-      <br />
-      <span>Not connected yet — sign-in arrives in S1.</span>
     </p>
   );
 }
