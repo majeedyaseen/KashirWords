@@ -14,7 +14,9 @@ import { Input, Select, Textarea } from "@/components/ui/input";
 import { SCRIPT_LABELS, scriptAttributes } from "@/components/ui/script-text";
 import { useToast } from "@/components/ui/toast";
 import { VerificationBadge } from "@/components/ui/verification-badge";
-import type { Category, Word } from "@/lib/api/types";
+import { AudioPanel } from "@/features/assets/audio-panel";
+import { ImagesPanel } from "@/features/assets/images-panel";
+import type { Asset, Category, Word } from "@/lib/api/types";
 
 import { findDuplicatesAction, saveWordAction, type DuplicateCandidate } from "./actions";
 import { WordPreview } from "./word-preview";
@@ -30,10 +32,13 @@ export function WordForm({
   word,
   categories,
   canVerify,
+  assets: initialAssets,
 }: {
   word?: Word;
   categories: Category[];
   canVerify: boolean;
+  /** Metadata of assets the API already knows (uploads made here are added). */
+  assets: Record<string, Asset>;
 }) {
   const router = useRouter();
   const notify = useToast();
@@ -41,6 +46,9 @@ export function WordForm({
   const [serverError, setServerError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
   const [duplicates, setDuplicates] = useState<DuplicateCandidate[]>([]);
+  const [uploaded, setUploaded] = useState<Record<string, Asset>>({});
+  const assets = { ...initialAssets, ...uploaded };
+  const rememberAsset = (asset: Asset) => setUploaded((prev) => ({ ...prev, [asset.id]: asset }));
 
   const form = useForm<WordFormValues>({
     resolver: zodResolver(wordFormSchema),
@@ -60,7 +68,13 @@ export function WordForm({
   const values = useWatch({ control }) as WordFormValues;
 
   // Re-sync when the server sends a newer revision (after save or "load latest").
-  useEffect(() => reset(formValuesFrom(word)), [word, reset]);
+  // Keyed on id + revision, so a refetch of the same revision never discards unsaved edits.
+  const revisionKey = word ? `${word.id}@${word.revision}` : "new";
+  useEffect(
+    () => reset(formValuesFrom(word)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- revisionKey identifies `word`
+    [revisionKey, reset],
+  );
 
   const usedScripts = new Set(values.writtenForms?.map((f) => f.script));
   const nextScript = SCRIPTS.find((script) => !usedScripts.has(script));
@@ -326,22 +340,30 @@ export function WordForm({
 
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-3 text-base font-semibold">Audio and images</legend>
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-ink-50 px-3 py-2 text-sm text-ink-700">
-            <span>
-              {word?.audioAssetId ? "Pronunciation audio attached" : "No pronunciation audio"}
-            </span>
-            <Button size="sm" variant="secondary" notImplemented>
-              {word?.audioAssetId ? "Replace audio" : "Attach audio"}
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-ink-50 px-3 py-2 text-sm text-ink-700">
-            <span>
-              {word?.imageAssetIds.length ? `${word.imageAssetIds.length} image(s)` : "No images"}
-            </span>
-            <Button size="sm" variant="secondary" notImplemented>
-              Attach image
-            </Button>
-          </div>
+          <AudioPanel
+            value={values.audioAssetId ?? null}
+            savedValue={word?.audioAssetId ?? null}
+            assets={assets}
+            onUploaded={rememberAsset}
+            onChange={(id) => setValue("audioAssetId", id, { shouldDirty: true })}
+          />
+          <ImagesPanel
+            ids={values.imageAssetIds ?? []}
+            primaryId={values.primaryImageAssetId ?? null}
+            assets={assets}
+            onUploaded={rememberAsset}
+            dirty={
+              JSON.stringify([values.imageAssetIds, values.primaryImageAssetId]) !==
+              JSON.stringify([word?.imageAssetIds ?? [], word?.primaryImageAssetId ?? null])
+            }
+            onChange={(ids, primary) => {
+              setValue("imageAssetIds", ids, { shouldDirty: true });
+              setValue("primaryImageAssetId", primary, { shouldDirty: true });
+            }}
+          />
+          {errors.primaryImageAssetId?.message && (
+            <Alert tone="danger">{errors.primaryImageAssetId.message}</Alert>
+          )}
         </fieldset>
 
         <div className="flex items-center gap-3 border-t border-ink-200 pt-6">
@@ -364,10 +386,13 @@ export function WordForm({
             translations: values.translations ?? [],
             categoryIds: values.categoryIds ?? [],
             notes: values.notes ?? "",
+            audioAssetId: values.audioAssetId ?? null,
+            imageAssetIds: values.imageAssetIds ?? [],
+            primaryImageAssetId: values.primaryImageAssetId ?? null,
           }}
           categories={categories}
           visual={word?.visual}
-          hasAudio={Boolean(word?.audioAssetId)}
+          primaryImage={values.primaryImageAssetId ? assets[values.primaryImageAssetId] : undefined}
         />
       </aside>
 

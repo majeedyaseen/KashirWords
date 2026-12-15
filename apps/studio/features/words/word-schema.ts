@@ -25,8 +25,21 @@ export const wordFormSchema = z
       .min(1, "Add at least one translation."),
     categoryIds: z.array(z.string()),
     notes: z.string().trim().max(2000, "Keep notes under 2000 characters."),
+    audioAssetId: z.string().nullable(),
+    imageAssetIds: z.array(z.string()),
+    primaryImageAssetId: z.string().nullable(),
   })
   .superRefine((values, ctx) => {
+    if (
+      values.primaryImageAssetId !== null &&
+      !values.imageAssetIds.includes(values.primaryImageAssetId)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["primaryImageAssetId"],
+        message: "The primary image must be one of the word's images.",
+      });
+    }
     const seen = new Set<string>();
     values.writtenForms.forEach((form, index) => {
       if (seen.has(form.script)) {
@@ -48,19 +61,22 @@ export function formValuesFrom(word?: Word): WordFormValues {
     translations: word?.translations.map((t) => ({ ...t })) ?? [{ language: "en", value: "" }],
     categoryIds: word?.categoryIds ?? [],
     notes: word?.notes ?? "",
+    audioAssetId: word?.audioAssetId ?? null,
+    imageAssetIds: word?.imageAssetIds ?? [],
+    primaryImageAssetId: word?.primaryImageAssetId ?? null,
   };
 }
 
-/** Builds the PATCH/POST body, preserving fields this editor does not manage (assets, visual). */
+/** Builds the PATCH/POST body, preserving the field this editor does not manage (visual). */
 export function wordInputFrom(values: WordFormValues, original?: Word): WordInput {
   return {
     writtenForms: values.writtenForms,
     translations: values.translations,
     categoryIds: values.categoryIds,
     notes: values.notes || null,
-    audioAssetId: original?.audioAssetId ?? null,
-    imageAssetIds: original?.imageAssetIds ?? [],
-    primaryImageAssetId: original?.primaryImageAssetId ?? null,
+    audioAssetId: values.audioAssetId,
+    imageAssetIds: values.imageAssetIds,
+    primaryImageAssetId: values.primaryImageAssetId,
     visual: original?.visual ?? null,
   };
 }

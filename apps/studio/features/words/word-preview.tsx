@@ -1,6 +1,6 @@
 import { SCRIPT_LABELS, ScriptText } from "@/components/ui/script-text";
 import { VerificationBadge } from "@/components/ui/verification-badge";
-import type { Category, Visual } from "@/lib/api/types";
+import type { Asset, Category, Visual } from "@/lib/api/types";
 
 import type { WordFormValues } from "./word-schema";
 
@@ -29,12 +29,12 @@ export function WordPreview({
   values,
   categories,
   visual,
-  hasAudio,
+  primaryImage,
 }: {
   values: WordFormValues;
   categories: Category[];
   visual: Visual | null | undefined;
-  hasAudio: boolean;
+  primaryImage?: Asset;
 }) {
   const english = values.translations.find((t) => t.language === "en")?.value.trim();
   const categoryTitles = categories
@@ -52,6 +52,14 @@ export function WordPreview({
       >
         Preview
       </h2>
+      {primaryImage?.deliveryUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- API delivery URLs are not known to next/image
+        <img
+          src={primaryImage.deliveryUrl}
+          alt={primaryImage.altText ?? ""}
+          className="mt-3 max-h-40 w-full rounded-md bg-ink-50 object-contain"
+        />
+      )}
       <div className="mt-3 flex items-start gap-4">
         {visual && <VisualPreview visual={visual} />}
         <div className="min-w-0">
@@ -93,7 +101,7 @@ export function WordPreview({
       </dl>
 
       <p className="mt-4 text-xs text-ink-600">
-        {hasAudio ? "Pronunciation audio attached" : "No pronunciation audio"}
+        {values.audioAssetId ? "Pronunciation audio attached" : "No pronunciation audio"}
       </p>
     </section>
   );

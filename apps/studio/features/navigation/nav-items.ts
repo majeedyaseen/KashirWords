@@ -31,7 +31,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     implemented: true,
     roles: EDITORIAL,
   },
-  { label: "Assets", href: "/assets", milestone: "S3", implemented: false, roles: EDITORIAL },
+  { label: "Assets", href: "/assets", milestone: "S3", implemented: true, roles: EDITORIAL },
   { label: "Lessons", href: "/lessons", milestone: "S4", implemented: false, roles: EDITORIAL },
   {
     label: "Learning paths",
