@@ -1,0 +1,4 @@
+#include "Shared.xcconfig"
+
+// No production API exists yet. Empty disables remote content; the app runs on bundled content.
+KW_API_BASE_URL =

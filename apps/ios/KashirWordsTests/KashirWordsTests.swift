@@ -1,6 +1,7 @@
 import XCTest
 @testable import KashirWords
 
+@MainActor
 final class KashirWordsTests: XCTestCase {
 
     func testBundledContentDecodesTheFullCourse() throws {
@@ -163,8 +164,8 @@ final class KashirWordsTests: XCTestCase {
     }
 
     func testProgressRecordsStarsXpAndDueDates() throws {
-        let directory = try temporaryDirectory()
-        let store = try ProgressStore(directory: directory)
+        let storeURL = try temporaryDirectory().appendingPathComponent("Progress.store")
+        let store = try SwiftDataProgressRepository(storeURL: storeURL, legacyProfile: nil)
         try store.setMode(.picture)
         let now = Date(timeIntervalSince1970: 1_700_000_000)
         let economy = EconomyConfig(
@@ -194,7 +195,7 @@ final class KashirWordsTests: XCTestCase {
         XCTAssertEqual(store.profile.lessonStats[l("lesson-1")]?.stars, 2)
         XCTAssertNotNil(store.profile.lessonStats[l("lesson-1")]?.completedAt)
 
-        let reloaded = try ProgressStore(directory: directory)
+        let reloaded = try SwiftDataProgressRepository(storeURL: storeURL, legacyProfile: nil)
         XCTAssertEqual(reloaded.profile, store.profile)
 
         let perfect = try reloaded.recordSession(
@@ -208,13 +209,16 @@ final class KashirWordsTests: XCTestCase {
         XCTAssertEqual(reloaded.profile.lessonStats[l("lesson-1")]?.stars, 3)
     }
 
-    func testCorruptProgressStartsFresh() throws {
+    func testCorruptLegacyProgressStartsFreshAndLeavesTheFileAlone() throws {
         let directory = try temporaryDirectory()
         let file = directory.appendingPathComponent("learner-profile.json")
         try Data("not json".utf8).write(to: file)
-        let store = try ProgressStore(directory: directory)
+        let store = try SwiftDataProgressRepository(storeURL: nil, legacyProfile: LegacyProfileFile(directory: directory))
         XCTAssertEqual(store.profile, .empty)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: file.appendingPathExtension("bad").path))
+        guard case .skippedUnreadable = store.legacyImport else {
+            return XCTFail("Expected the unreadable legacy file to be reported, got \(store.legacyImport)")
+        }
+        XCTAssertEqual(try Data(contentsOf: file), Data("not json".utf8))
     }
 
     func testEconomyBonusesDecodeAndReplaysDoNotFarmXP() throws {
@@ -228,8 +232,7 @@ final class KashirWordsTests: XCTestCase {
         XCTAssertEqual(content.economy.stars(forAccuracy: 0.85), 3)
         XCTAssertEqual(content.economy.stars(forAccuracy: 0.6), 2)
 
-        let directory = try temporaryDirectory()
-        let store = try ProgressStore(directory: directory)
+        let store = try SwiftDataProgressRepository(storeURL: nil, legacyProfile: nil)
         let economy = content.economy
         let first = try store.recordSession(
             lessonId: l("lesson-1"),
@@ -255,7 +258,7 @@ final class KashirWordsTests: XCTestCase {
         XCTAssertEqual(store.profile.xp, first.xpEarned)
     }
 
-    func testSavedProgressFromThePreviousProfileShapeStillLoads() throws {
+    func testV2ProgressFileIsImportedOnceIntoSwiftData() throws {
         let directory = try temporaryDirectory()
         let file = directory.appendingPathComponent("learner-profile.json")
         let legacy = """
@@ -276,7 +279,11 @@ final class KashirWordsTests: XCTestCase {
         }
         """
         try legacy.write(to: file, atomically: true, encoding: .utf8)
-        let store = try ProgressStore(directory: directory)
+        let original = try Data(contentsOf: file)
+        let storeURL = directory.appendingPathComponent("Progress.store")
+        let store = try SwiftDataProgressRepository(storeURL: storeURL, legacyProfile: LegacyProfileFile(directory: directory))
+        XCTAssertEqual(store.legacyImport, .imported)
+        XCTAssertEqual(try Data(contentsOf: file), original, "The V2 file is kept untouched after import")
         XCTAssertEqual(store.profile.mode, .picture)
         XCTAssertEqual(store.profile.xp, 10)
         XCTAssertEqual(store.profile.lessonStats[l("lesson-1")]?.stars, 3)
@@ -286,6 +293,12 @@ final class KashirWordsTests: XCTestCase {
         XCTAssertEqual(store.profile.achievementIds, [])
         XCTAssertEqual(store.profile.streakCount, 0)
         XCTAssertEqual(store.profile.memoryPerfects, 0)
+
+        // Imported once: reopening reads SwiftData and ignores later changes to the old file.
+        try #"{"xp": 999}"#.write(to: file, atomically: true, encoding: .utf8)
+        let reopened = try SwiftDataProgressRepository(storeURL: storeURL, legacyProfile: LegacyProfileFile(directory: directory))
+        XCTAssertEqual(reopened.legacyImport, .notNeeded)
+        XCTAssertEqual(reopened.profile, store.profile)
     }
 
     func testLegacySlugKeyedProgressConvertsToSeedIDsAndUUIDKeysWin() throws {
@@ -306,8 +319,7 @@ final class KashirWordsTests: XCTestCase {
     }
 
     func testAchievementsStreaksAndDailyGoalsFollowFeatureFlags() throws {
-        let directory = try temporaryDirectory()
-        let store = try ProgressStore(directory: directory)
+        let store = try SwiftDataProgressRepository(storeURL: nil, legacyProfile: nil)
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
         let economy = EconomyConfig(
@@ -374,7 +386,7 @@ final class KashirWordsTests: XCTestCase {
         XCTAssertEqual(store.profile.streakCount, 1)
         XCTAssertEqual(store.profile.dailyXPDay, DayStamp.key(later, calendar: calendar))
 
-        let quiet = try ProgressStore(directory: try temporaryDirectory())
+        let quiet = try SwiftDataProgressRepository(storeURL: nil, legacyProfile: nil)
         _ = try quiet.recordSession(
             lessonId: l("one"),
             answers: [LessonAnswer(wordId: w("a"), correct: true)],

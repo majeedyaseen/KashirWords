@@ -14,12 +14,12 @@ final class LearningSession: ObservableObject {
     let content: LearningContent
     let entitlements: EntitlementProviding
     let assets: AssetLocating
-    private let store: ProgressStore
+    private let store: any ProgressRepository
 
     @Published private(set) var profile: LearnerProfile
     @Published var lastError: String?
 
-    init(content: LearningContent, store: ProgressStore, entitlements: EntitlementProviding, assets: AssetLocating) {
+    init(content: LearningContent, store: any ProgressRepository, entitlements: EntitlementProviding, assets: AssetLocating) {
         self.content = content
         self.assets = assets
         self.store = store
@@ -102,21 +102,22 @@ final class AppModel: ObservableObject {
     }
 
     @Published private(set) var phase: Phase = .loading
+    private let container: AppContainer
 
-    init() {
+    init(container: AppContainer = .live()) {
+        self.container = container
         load()
     }
 
     func load() {
         phase = .loading
         do {
-            let content = try BundledContentRepository().loadActiveContent()
-            let store = try ProgressStore(directory: try ProgressStore.applicationSupportDirectory())
+            let content = try container.content.loadActiveContent()
             let session = LearningSession(
                 content: content,
-                store: store,
-                entitlements: ConfigEntitlementService(),
-                assets: BundleAssetLocator(content: content)
+                store: try container.makeProgress(),
+                entitlements: container.entitlements,
+                assets: container.makeAssetLocator(content)
             )
             phase = .ready(session)
         } catch {
