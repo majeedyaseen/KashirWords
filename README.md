@@ -32,4 +32,17 @@ _To be written by the Backend stream (M0)._
 
 ## Studio
 
-_To be written by the Studio stream (M0)._
+Next.js admin app in [`apps/studio/`](apps/studio/README.md) — a standalone pnpm project
+([ADR-0006](docs/DECISIONS/ADR-0006-studio-standalone-package-and-toolchain.md)).
+Status: S0 skeleton (app shell + tooling, not yet connected to the API). Requires Node.js ≥ 24.15
+and pnpm 10.
+
+```bash
+cd apps/studio
+pnpm install
+cp .env.example .env.local
+pnpm dev            # http://localhost:3000
+```
+
+Checks: `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e`.
+Regenerate API types after a contract change: `pnpm gen:api`.
