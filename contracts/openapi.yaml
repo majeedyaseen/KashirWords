@@ -1,0 +1,917 @@
+openapi: 3.1.0
+info:
+  title: Kashir Words API
+  version: 0.1.0-draft
+  description: |
+    DRAFT written in Phase 0 to let three streams start in parallel. Not implemented yet.
+    The Backend stream finalises this to v1.0 (checkpoint I-1). See contracts/README.md.
+    Authoritative product source: docs/MASTER_BUILD_PLAN.md (§5.6, §7).
+servers:
+  - url: http://localhost:8080/v1
+    description: Local development
+tags:
+  - name: health
+  - name: auth
+  - name: installations
+  - name: content
+  - name: config
+  - name: progress
+  - name: admin-content
+  - name: admin-assets
+  - name: admin-publishing
+
+security:
+  - bearerAuth: []
+
+paths:
+  /health/live:
+    get:
+      tags: [health]
+      security: []
+      summary: Liveness probe
+      responses:
+        '200': { description: Process is running }
+  /health/ready:
+    get:
+      tags: [health]
+      security: []
+      summary: Readiness probe (database and storage reachable)
+      responses:
+        '200': { description: Ready }
+        '503': { $ref: '#/components/responses/Error' }
+
+  # ---------- Admin authentication (Studio) ----------
+  /auth/login:
+    post:
+      tags: [auth]
+      security: []
+      summary: Admin login (email + password)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Tokens issued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /auth/refresh:
+    post:
+      tags: [auth]
+      security: []
+      summary: Rotate refresh token (old token is revoked; reuse revokes the family)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200':
+          description: New token pair
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Revoke the current refresh token
+      responses:
+        '204': { description: Logged out }
+  /auth/me:
+    get:
+      tags: [auth]
+      summary: Current admin user and roles
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUser' }
+
+  # ---------- Learner installation identity (iOS, ADR-0005 proposed) ----------
+  /installations:
+    post:
+      tags: [installations]
+      security: []
+      summary: Register an anonymous app installation; returns an installation token for progress sync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [installationId, platform, appVersion]
+              properties:
+                installationId: { type: string, format: uuid }
+                platform: { type: string, enum: [ios] }
+                appVersion: { type: string }
+      responses:
+        '201':
+          description: Registered
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+
+  # ---------- Published content (public, read-only, cacheable) ----------
+  /content/manifest:
+    get:
+      tags: [content]
+      security: []
+      summary: Manifest of the currently active published content version
+      parameters:
+        - name: If-None-Match
+          in: header
+          schema: { type: string }
+      responses:
+        '200':
+          description: Manifest
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContentManifest' }
+        '304': { description: Unchanged }
+  /content/versions/{version}:
+    get:
+      tags: [content]
+      security: []
+      summary: Immutable published content package for a version
+      parameters:
+        - $ref: '#/components/parameters/Version'
+      responses:
+        '200':
+          description: Full package (lexicon, categories, learning paths, lessons, asset metadata)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContentPackage' }
+        '404': { $ref: '#/components/responses/Error' }
+  /content/lexicon:
+    get:
+      tags: [content]
+      security: []
+      summary: Words of the active version (paginated)
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of words
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Word' } }
+                  nextCursor: { type: [string, 'null'] }
+  /content/categories:
+    get:
+      tags: [content]
+      security: []
+      responses:
+        '200':
+          description: Categories of the active version
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Category' } }
+  /content/learning-paths:
+    get:
+      tags: [content]
+      security: []
+      responses:
+        '200':
+          description: Learning paths of the active version
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/LearningPath' } }
+  /content/lessons/{id}:
+    get:
+      tags: [content]
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Lesson
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Lesson' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  # ---------- Configuration ----------
+  /config/features:
+    get:
+      tags: [config]
+      security: []
+      responses:
+        '200':
+          description: Feature flags
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: { type: boolean } }
+  /config/rewards:
+    get:
+      tags: [config]
+      security: []
+      responses:
+        '200':
+          description: Active reward configuration
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RewardConfiguration' }
+  /config/entitlements:
+    get:
+      tags: [config]
+      security: []
+      responses:
+        '200':
+          description: Entitlement configuration
+          content:
+            application/json:
+              schema: { type: object }
+
+  # ---------- Progress (installation token) ----------
+  /progress:
+    get:
+      tags: [progress]
+      summary: Server-reconciled progress for the calling installation
+      responses:
+        '200':
+          description: Progress snapshot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProgressSnapshot' }
+  /progress/sync:
+    post:
+      tags: [progress]
+      summary: Submit progress events; idempotent per eventId
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [events]
+              properties:
+                events:
+                  type: array
+                  maxItems: 500
+                  items: { $ref: '#/components/schemas/ProgressEvent' }
+      responses:
+        '200':
+          description: Per-event results plus reconciled snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results, snapshot]
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      required: [eventId, status]
+                      properties:
+                        eventId: { type: string, format: uuid }
+                        status: { type: string, enum: [accepted, duplicate, rejected] }
+                        reason: { type: string }
+                  snapshot: { $ref: '#/components/schemas/ProgressSnapshot' }
+
+  # ---------- Admin content (Studio, RBAC enforced server-side) ----------
+  /admin/words:
+    get:
+      tags: [admin-content]
+      summary: Search/filter draft words
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: categoryId, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ContentStatus' } }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of words
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Word' } }
+                  nextCursor: { type: [string, 'null'] }
+    post:
+      tags: [admin-content]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WordInput' }
+      responses:
+        '201':
+          description: Created (draft)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Word' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /admin/words/{id}:
+    get:
+      tags: [admin-content]
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200':
+          description: Word
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Word' }
+    patch:
+      tags: [admin-content]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - { name: If-Match, in: header, required: true, schema: { type: string }, description: Optimistic concurrency (revision) }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WordInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Word' }
+        '412': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /admin/categories:
+    get:
+      tags: [admin-content]
+      responses:
+        '200':
+          description: Categories
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Category' } }
+    post:
+      tags: [admin-content]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Category' }
+  /admin/categories/{id}:
+    patch:
+      tags: [admin-content]
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Category' }
+  /admin/lessons:
+    get:
+      tags: [admin-content]
+      responses:
+        '200':
+          description: Lessons
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Lesson' } }
+    post:
+      tags: [admin-content]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LessonInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Lesson' }
+  /admin/lessons/{id}:
+    patch:
+      tags: [admin-content]
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LessonInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Lesson' }
+  /admin/learning-paths:
+    get:
+      tags: [admin-content]
+      responses:
+        '200':
+          description: Learning paths
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/LearningPath' } }
+    put:
+      tags: [admin-content]
+      summary: Replace the draft learning-path structure (units and lesson order)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: array, items: { $ref: '#/components/schemas/LearningPath' } }
+      responses:
+        '200': { description: Saved }
+
+  # ---------- Admin assets ----------
+  /admin/assets:
+    get:
+      tags: [admin-assets]
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [audio, image] } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/AssetStatus' } }
+      responses:
+        '200':
+          description: Assets
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Asset' } }
+  /admin/assets/upload-intents:
+    post:
+      tags: [admin-assets]
+      summary: Create an asset record and a presigned upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, mimeType, byteSize, sha256]
+              properties:
+                kind: { type: string, enum: [audio, image] }
+                mimeType: { type: string, enum: [audio/mpeg, image/png, image/jpeg, image/webp] }
+                byteSize: { type: integer, minimum: 1 }
+                sha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+                replacesAssetId: { type: [string, 'null'], format: uuid }
+      responses:
+        '201':
+          description: Upload intent
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [asset, uploadUrl, uploadMethod, uploadHeaders, expiresAt]
+                properties:
+                  asset: { $ref: '#/components/schemas/Asset' }
+                  uploadUrl: { type: string, format: uri }
+                  uploadMethod: { type: string, enum: [PUT] }
+                  uploadHeaders: { type: object, additionalProperties: { type: string } }
+                  expiresAt: { type: string, format: date-time }
+        '422': { $ref: '#/components/responses/Error' }
+  /admin/assets/{id}/complete:
+    post:
+      tags: [admin-assets]
+      summary: Server verifies object exists, size, checksum and real MIME type (magic bytes)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200':
+          description: Asset ready (or failed with reasons)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Asset' }
+
+  # ---------- Admin publishing ----------
+  /admin/content/validate:
+    post:
+      tags: [admin-publishing]
+      responses:
+        '200':
+          description: Validation report for the current draft
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationReport' }
+  /admin/content/publish:
+    post:
+      tags: [admin-publishing]
+      summary: Publish the current draft as a new immutable version (Publisher role)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [notes]
+              properties:
+                notes: { type: string, maxLength: 2000 }
+                expectedDraftRevision: { type: integer }
+      responses:
+        '201':
+          description: Published
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Publication' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422':
+          description: Draft is not valid; nothing was published
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationReport' }
+  /admin/content/publications:
+    get:
+      tags: [admin-publishing]
+      responses:
+        '200':
+          description: Published version history
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Publication' } }
+  /admin/content/publications/{version}/rollback:
+    post:
+      tags: [admin-publishing]
+      summary: Republish an earlier snapshot as a NEW version number
+      parameters: [ { $ref: '#/components/parameters/Version' } ]
+      responses:
+        '201':
+          description: New publication
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Publication' }
+  /admin/audit-log:
+    get:
+      tags: [admin-publishing]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { description: Audit entries }
+  /admin/dashboard:
+    get:
+      tags: [admin-content]
+      summary: Real counts only (no fabricated analytics)
+      responses:
+        '200':
+          description: Counts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  wordCount: { type: integer }
+                  categoryCount: { type: integer }
+                  lessonCount: { type: integer }
+                  draftChangeCount: { type: integer }
+                  activeVersion: { type: [integer, 'null'] }
+                  assetsPendingCount: { type: integer }
+                  recentPublications: { type: array, items: { $ref: '#/components/schemas/Publication' } }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived access token. Admin tokens carry roles; installation tokens carry only progress scope.
+
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    Version: { name: version, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    Cursor: { name: cursor, in: query, schema: { type: string } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, examples: [validation_failed, not_found, forbidden, conflict, rate_limited] }
+        message: { type: string }
+        details: { type: array, items: { $ref: '#/components/schemas/ValidationIssue' } }
+        requestId: { type: string }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 1 }
+    TokenPair:
+      type: object
+      required: [accessToken, accessTokenExpiresAt, refreshToken]
+      properties:
+        accessToken: { type: string }
+        accessTokenExpiresAt: { type: string, format: date-time }
+        refreshToken: { type: string }
+    Role:
+      type: string
+      enum: [superAdmin, contentEditor, publisher]
+    AdminUser:
+      type: object
+      required: [id, email, roles]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        roles: { type: array, items: { $ref: '#/components/schemas/Role' } }
+
+    ContentStatus:
+      type: string
+      enum: [draft, published, archived]
+    VerificationStatus:
+      type: string
+      enum: [legacy, unverified, verified]
+      description: See ADR-0004. Learners only receive legacy or verified forms.
+    WrittenForm:
+      type: object
+      required: [script, value, verificationStatus]
+      properties:
+        script: { type: string, enum: [Arab, Deva, Latn], description: ISO 15924 }
+        value: { type: string, minLength: 1 }
+        verificationStatus: { $ref: '#/components/schemas/VerificationStatus' }
+    Translation:
+      type: object
+      required: [language, value]
+      properties:
+        language: { type: string, description: BCP 47, examples: [en] }
+        value: { type: string }
+    Visual:
+      type: object
+      description: Non-image visual used by legacy content.
+      required: [kind, value]
+      properties:
+        kind: { type: string, enum: [emoji, numeral, color] }
+        value: { type: string }
+    Word:
+      type: object
+      required: [id, schemaVersion, status, writtenForms, translations, categoryIds, imageAssetIds, revision]
+      properties:
+        id: { type: string, format: uuid }
+        legacyKey: { type: [string, 'null'], description: ADR-0003, read-only }
+        schemaVersion: { type: integer, const: 1 }
+        status: { $ref: '#/components/schemas/ContentStatus' }
+        writtenForms: { type: array, items: { $ref: '#/components/schemas/WrittenForm' } }
+        translations: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Translation' } }
+        notes: { type: [string, 'null'] }
+        categoryIds: { type: array, items: { type: string, format: uuid } }
+        audioAssetId: { type: [string, 'null'], format: uuid }
+        imageAssetIds: { type: array, items: { type: string, format: uuid } }
+        primaryImageAssetId: { type: [string, 'null'], format: uuid }
+        visual: { oneOf: [ { $ref: '#/components/schemas/Visual' }, { type: 'null' } ] }
+        revision: { type: integer, description: Optimistic concurrency counter }
+        updatedAt: { type: string, format: date-time }
+    WordInput:
+      type: object
+      required: [writtenForms, translations, categoryIds]
+      properties:
+        writtenForms: { type: array, items: { $ref: '#/components/schemas/WrittenForm' } }
+        translations: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Translation' } }
+        notes: { type: [string, 'null'] }
+        categoryIds: { type: array, items: { type: string, format: uuid } }
+        audioAssetId: { type: [string, 'null'], format: uuid }
+        imageAssetIds: { type: array, items: { type: string, format: uuid } }
+        primaryImageAssetId: { type: [string, 'null'], format: uuid }
+        visual: { oneOf: [ { $ref: '#/components/schemas/Visual' }, { type: 'null' } ] }
+
+    Category:
+      type: object
+      required: [id, title, sortOrder, status]
+      properties:
+        id: { type: string, format: uuid }
+        legacyKey: { type: [string, 'null'] }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        themeKey: { type: [string, 'null'], description: 'Visual theme id understood by iOS, e.g. dalLake, chinarGarden' }
+        illustrationAssetId: { type: [string, 'null'], format: uuid }
+        sortOrder: { type: integer }
+        status: { $ref: '#/components/schemas/ContentStatus' }
+    CategoryInput:
+      type: object
+      required: [title, sortOrder]
+      properties:
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        themeKey: { type: [string, 'null'] }
+        illustrationAssetId: { type: [string, 'null'], format: uuid }
+        sortOrder: { type: integer }
+        status: { $ref: '#/components/schemas/ContentStatus' }
+
+    ExerciseType:
+      type: string
+      description: Clients must tolerate unknown values (skip and report).
+      enum: [pictureRecognition, listenAndIdentify, wordRecognition, audioMatching, memoryMatching, dragDropMatching, wordDiscovery, quickChallenge, reviewChallenge]
+    ExerciseStep:
+      type: object
+      required: [type, questionCount, difficulty]
+      properties:
+        type: { $ref: '#/components/schemas/ExerciseType' }
+        questionCount: { type: integer, minimum: 1, maximum: 20 }
+        difficulty: { type: string, enum: [beginner, intermediate, advanced] }
+        answerChoiceCount: { type: integer, minimum: 2, maximum: 6 }
+        modes: { type: array, items: { type: string, enum: [pictures, words] } }
+        config: { type: object, description: 'Type-specific; validated against contracts/schemas/exercise-<type>.schema.json' }
+    Lesson:
+      type: object
+      required: [id, title, wordIds, exerciseSequence, status]
+      properties:
+        id: { type: string, format: uuid }
+        legacyKey: { type: [string, 'null'] }
+        title: { type: string }
+        categoryId: { type: [string, 'null'], format: uuid }
+        wordIds: { type: array, minItems: 1, items: { type: string, format: uuid } }
+        exerciseSequence: { type: array, items: { $ref: '#/components/schemas/ExerciseStep' } }
+        rewardConfigurationId: { type: [string, 'null'], format: uuid }
+        entitlement: { type: string, enum: [free, plus], default: free }
+        status: { $ref: '#/components/schemas/ContentStatus' }
+        revision: { type: integer }
+    LessonInput:
+      type: object
+      required: [title, wordIds, exerciseSequence]
+      properties:
+        title: { type: string }
+        categoryId: { type: [string, 'null'], format: uuid }
+        wordIds: { type: array, minItems: 1, items: { type: string, format: uuid } }
+        exerciseSequence: { type: array, items: { $ref: '#/components/schemas/ExerciseStep' } }
+        rewardConfigurationId: { type: [string, 'null'], format: uuid }
+        entitlement: { type: string, enum: [free, plus] }
+    LearningPath:
+      type: object
+      required: [id, title, units]
+      properties:
+        id: { type: string, format: uuid }
+        legacyKey: { type: [string, 'null'] }
+        title: { type: string }
+        units:
+          type: array
+          items:
+            type: object
+            required: [id, title, categoryId, lessonIds, sortOrder]
+            properties:
+              id: { type: string, format: uuid }
+              title: { type: string }
+              categoryId: { type: string, format: uuid }
+              locationKey: { type: [string, 'null'], description: 'Map location understood by iOS' }
+              lessonIds: { type: array, items: { type: string, format: uuid } }
+              sortOrder: { type: integer }
+
+    AssetStatus:
+      type: string
+      enum: [pendingUpload, processing, ready, failed, archived]
+    Asset:
+      type: object
+      required: [id, kind, mimeType, byteSize, sha256, version, status]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [audio, image] }
+        mimeType: { type: string }
+        byteSize: { type: integer }
+        sha256: { type: string }
+        version: { type: integer }
+        replacesAssetId: { type: [string, 'null'], format: uuid }
+        durationMs: { type: [integer, 'null'] }
+        width: { type: [integer, 'null'] }
+        height: { type: [integer, 'null'] }
+        altText: { type: [string, 'null'] }
+        status: { $ref: '#/components/schemas/AssetStatus' }
+        deliveryUrl: { type: [string, 'null'], format: uri, description: CDN/controlled URL; never an identity }
+        failureReasons: { type: array, items: { type: string } }
+
+    RewardConfiguration:
+      type: object
+      required: [id, xpPerCorrect, perfectLessonBonus, starThresholds]
+      properties:
+        id: { type: string, format: uuid }
+        xpPerCorrect: { type: integer }
+        perfectLessonBonus: { type: integer }
+        reviewBonus: { type: integer }
+        replayXpScale: { type: number }
+        starThresholds:
+          type: array
+          items:
+            type: object
+            required: [minimumAccuracy, stars]
+            properties:
+              minimumAccuracy: { type: number, minimum: 0, maximum: 1 }
+              stars: { type: integer, minimum: 1, maximum: 3 }
+        dailyGoalOptions: { type: array, items: { type: integer } }
+
+    ManifestAsset:
+      type: object
+      required: [id, kind, byteSize, sha256, url]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [audio, image] }
+        byteSize: { type: integer }
+        sha256: { type: string }
+        url: { type: string, format: uri }
+        lessonIds: { type: array, items: { type: string, format: uuid }, description: For on-demand / preloading }
+    ContentManifest:
+      type: object
+      required: [version, schemaVersion, publishedAt, packageUrl, packageSha256, assets, minimumClientSchemaVersion]
+      properties:
+        version: { type: integer, minimum: 1 }
+        schemaVersion: { type: integer }
+        minimumClientSchemaVersion: { type: integer }
+        publishedAt: { type: string, format: date-time }
+        packageUrl: { type: string, format: uri }
+        packageSha256: { type: string }
+        assets: { type: array, items: { $ref: '#/components/schemas/ManifestAsset' } }
+    ContentPackage:
+      type: object
+      required: [version, schemaVersion, words, categories, learningPaths, lessons, rewardConfigurations]
+      properties:
+        version: { type: integer }
+        schemaVersion: { type: integer }
+        words: { type: array, items: { $ref: '#/components/schemas/Word' } }
+        categories: { type: array, items: { $ref: '#/components/schemas/Category' } }
+        learningPaths: { type: array, items: { $ref: '#/components/schemas/LearningPath' } }
+        lessons: { type: array, items: { $ref: '#/components/schemas/Lesson' } }
+        rewardConfigurations: { type: array, items: { $ref: '#/components/schemas/RewardConfiguration' } }
+        assets: { type: array, items: { $ref: '#/components/schemas/Asset' } }
+
+    ValidationIssue:
+      type: object
+      required: [severity, code, message]
+      properties:
+        severity: { type: string, enum: [error, warning] }
+        code: { type: string, examples: [missing_audio, missing_image, broken_reference, duplicate_word, unverified_written_form, unknown_exercise_type] }
+        message: { type: string }
+        entityType: { type: string, enum: [word, category, lesson, learningPath, asset] }
+        entityId: { type: string, format: uuid }
+        field: { type: string }
+    ValidationReport:
+      type: object
+      required: [valid, issues, draftRevision]
+      properties:
+        valid: { type: boolean, description: false if any issue has severity error }
+        draftRevision: { type: integer }
+        issues: { type: array, items: { $ref: '#/components/schemas/ValidationIssue' } }
+    Publication:
+      type: object
+      required: [version, publishedAt, publishedBy, notes, manifestSha256]
+      properties:
+        version: { type: integer }
+        publishedAt: { type: string, format: date-time }
+        publishedBy: { type: string, format: uuid }
+        notes: { type: string }
+        manifestSha256: { type: string }
+        rolledBackFromVersion: { type: [integer, 'null'] }
+        isActive: { type: boolean }
+
+    ProgressEventType:
+      type: string
+      enum: [exerciseAnswered, lessonCompleted, reviewCompleted, achievementUnlocked, dailyGoalMet]
+    ProgressEvent:
+      type: object
+      required: [eventId, type, occurredAt, payloadVersion, contentVersion, payload]
+      properties:
+        eventId: { type: string, format: uuid, description: Idempotency key; duplicates return status duplicate }
+        type: { $ref: '#/components/schemas/ProgressEventType' }
+        occurredAt: { type: string, format: date-time }
+        payloadVersion: { type: integer }
+        contentVersion: { type: integer }
+        lessonId: { type: [string, 'null'], format: uuid }
+        wordId: { type: [string, 'null'], format: uuid }
+        payload: { type: object, description: 'Validated against contracts/schemas/progress-<type>.v<payloadVersion>.schema.json' }
+    ProgressSnapshot:
+      type: object
+      required: [totalXp, lessons]
+      properties:
+        totalXp: { type: integer }
+        currentStreakDays: { type: integer }
+        lessons:
+          type: array
+          items:
+            type: object
+            required: [lessonId, bestStars, completedCount]
+            properties:
+              lessonId: { type: string, format: uuid }
+              bestStars: { type: integer, minimum: 0, maximum: 3 }
+              completedCount: { type: integer }
+        achievementIds: { type: array, items: { type: string } }
