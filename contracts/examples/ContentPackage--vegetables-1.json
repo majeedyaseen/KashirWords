@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "schemaVersion": 1,
+  "publishedAt": "2026-12-16T10:00:00Z",
+  "words": [
+    {
+      "id": "910c9ba8-1945-5240-b5a2-c05472e4e571",
+      "legacyKey": "vegetables.brinjal",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Vaangan",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Brinjal"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "299ee0fe-064b-5e2e-9638-79f7f91fdbd0",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🍆"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T10:00:00Z"
+    },
+    {
+      "id": "231b788d-e59c-5fc5-b41e-1f17d156b6a7",
+      "legacyKey": "vegetables.capsicum",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Shimla Marchivangun",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Capsicum"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "9030c7f7-c234-5a97-8278-c6b1b72ee066",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🫑"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T10:00:00Z"
+    },
+    {
+      "id": "079abb20-7c2a-5eb2-9faf-ae4dd0745241",
+      "legacyKey": "vegetables.carrot",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Gaazri",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Carrot"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "a1fe8d15-fbfc-58dd-b231-4ad454e076d3",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🥕"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T10:00:00Z"
+    },
+    {
+      "id": "3be34b75-a177-542b-9f82-8876f2510fb9",
+      "legacyKey": "vegetables.cucumber",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Laier",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Cucumber"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "330c31f9-6e56-57bc-bf8d-f8ccd3016af3",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🥒"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T10:00:00Z"
+    },
+    {
+      "id": "aca900b6-ff2c-5d26-aee1-ed13bdfdd680",
+      "legacyKey": "vegetables.onion",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Gandi",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Onion"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "2cb8ae54-6cd1-5c2d-8587-b4dcf339adf5",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🧅"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T10:00:00Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "136ba0a1-9850-5ac7-8c88-155565da755a",
+      "legacyKey": "vegetables",
+      "title": "Vegetables",
+      "description": null,
+      "themeKey": null,
+      "illustrationAssetId": null,
+      "sortOrder": 0,
+      "status": "published",
+      "revision": 1
+    }
+  ],
+  "learningPaths": [
+    {
+      "id": "15faf3ad-a58a-5dc3-8e7b-34f37f744367",
+      "legacyKey": "kashmiri-basics",
+      "title": "Kashmiri Basics",
+      "units": [
+        {
+          "id": "d1551da5-e254-5cd6-a9e3-25f7c7776756",
+          "legacyKey": "vegetables",
+          "title": "Vegetables",
+          "categoryId": "136ba0a1-9850-5ac7-8c88-155565da755a",
+          "locationKey": null,
+          "lessonIds": [
+            "deeb0660-d051-5b41-a23a-ec898ab21fb3"
+          ],
+          "sortOrder": 0
+        }
+      ],
+      "status": "published",
+      "revision": 1
+    }
+  ],
+  "lessons": [
+    {
+      "id": "deeb0660-d051-5b41-a23a-ec898ab21fb3",
+      "legacyKey": "vegetables-1",
+      "title": "In the garden",
+      "categoryId": "136ba0a1-9850-5ac7-8c88-155565da755a",
+      "wordIds": [
+        "910c9ba8-1945-5240-b5a2-c05472e4e571",
+        "231b788d-e59c-5fc5-b41e-1f17d156b6a7",
+        "079abb20-7c2a-5eb2-9faf-ae4dd0745241",
+        "3be34b75-a177-542b-9f82-8876f2510fb9",
+        "aca900b6-ff2c-5d26-aee1-ed13bdfdd680"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "pictureRecognition",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "answerChoiceCount": 3,
+          "modes": [
+            "pictures"
+          ],
+          "config": {}
+        },
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "answerChoiceCount": 3,
+          "config": {
+            "maxReplays": 3
+          }
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T10:00:00Z"
+    }
+  ],
+  "rewardConfigurations": [
+    {
+      "id": "17b08c8c-6887-5962-804d-864bfa638a22",
+      "key": "default",
+      "xpPerCorrect": 10,
+      "perfectLessonBonus": 15,
+      "reviewBonus": 5,
+      "replayXpScale": 0,
+      "starThresholds": [
+        {
+          "minimumAccuracy": 0.0,
+          "stars": 1
+        },
+        {
+          "minimumAccuracy": 0.6,
+          "stars": 2
+        },
+        {
+          "minimumAccuracy": 0.85,
+          "stars": 3
+        }
+      ],
+      "dailyGoalOptions": [
+        10,
+        20,
+        40
+      ],
+      "quickChallengeSeconds": 12,
+      "explorerWordCount": 15,
+      "lessonMilestone": 5
+    }
+  ],
+  "assets": [
+    {
+      "id": "299ee0fe-064b-5e2e-9638-79f7f91fdbd0",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27376,
+      "sha256": "bad3d7e0cf8dff1dfae43bfa4cfd5d0eff2245e0815bc1d30f9108a207a56b9a",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "brinjal.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": "http://localhost:9000/kashir-words-assets/assets/299ee0fe-064b-5e2e-9638-79f7f91fdbd0/v1.mp3",
+      "failureReasons": [],
+      "createdAt": "2026-12-16T10:00:00Z"
+    },
+    {
+      "id": "9030c7f7-c234-5a97-8278-c6b1b72ee066",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 45092,
+      "sha256": "b8d783bae14825b939fc38862d256c84137badcf88c35d9cabbdda858219c1bb",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "capsicum.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": "http://localhost:9000/kashir-words-assets/assets/9030c7f7-c234-5a97-8278-c6b1b72ee066/v1.mp3",
+      "failureReasons": [],
+      "createdAt": "2026-12-16T10:00:00Z"
+    },
+    {
+      "id": "a1fe8d15-fbfc-58dd-b231-4ad454e076d3",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27819,
+      "sha256": "026f81563fc772cdbc59ce0e303b976d06592ed33243bc155ff6a3081c2cd5a9",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "carrot.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": "http://localhost:9000/kashir-words-assets/assets/a1fe8d15-fbfc-58dd-b231-4ad454e076d3/v1.mp3",
+      "failureReasons": [],
+      "createdAt": "2026-12-16T10:00:00Z"
+    },
+    {
+      "id": "330c31f9-6e56-57bc-bf8d-f8ccd3016af3",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 46263,
+      "sha256": "bddbf3eaddcf8d7a24d4a9494b4fa38e9261beaa1e9f99d55973af2cee2e8610",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "cucumber.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": "http://localhost:9000/kashir-words-assets/assets/330c31f9-6e56-57bc-bf8d-f8ccd3016af3/v1.mp3",
+      "failureReasons": [],
+      "createdAt": "2026-12-16T10:00:00Z"
+    },
+    {
+      "id": "2cb8ae54-6cd1-5c2d-8587-b4dcf339adf5",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27812,
+      "sha256": "e3445715c0e0b5b06e79960d1147ea54302e9f542c267f9382fb3de85beb9a7e",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "onion.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": "http://localhost:9000/kashir-words-assets/assets/2cb8ae54-6cd1-5c2d-8587-b4dcf339adf5/v1.mp3",
+      "failureReasons": [],
+      "createdAt": "2026-12-16T10:00:00Z"
+    }
+  ],
+  "features": {
+    "learnerModePicker": true,
+    "streaks": false,
+    "badges": false,
+    "dailyGoal": false,
+    "parentalGate": false,
+    "subscriptions": false,
+    "hearts": false
+  },
+  "entitlements": {
+    "entitlements": [
+      {
+        "key": "free",
+        "products": []
+      },
+      {
+        "key": "plus",
+        "products": [
+          {
+            "productId": "com.KashmiriWords.plus.monthly",
+            "displayName": "Kashir Plus Monthly"
+          },
+          {
+            "productId": "com.KashmiriWords.plus.yearly",
+            "displayName": "Kashir Plus Yearly"
+          }
+        ]
+      }
+    ]
+  }
+}

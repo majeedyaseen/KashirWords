@@ -1,0 +1,81 @@
+{
+  "id": "15faf3ad-a58a-5dc3-8e7b-34f37f744367",
+  "legacyKey": "kashmiri-basics",
+  "title": "Kashmiri Basics",
+  "units": [
+    {
+      "id": "d1551da5-e254-5cd6-a9e3-25f7c7776756",
+      "legacyKey": "vegetables",
+      "title": "Vegetables",
+      "categoryId": "136ba0a1-9850-5ac7-8c88-155565da755a",
+      "locationKey": null,
+      "lessonIds": [
+        "deeb0660-d051-5b41-a23a-ec898ab21fb3",
+        "05636047-b63f-57a3-b404-d21a40ec1108"
+      ],
+      "sortOrder": 0
+    },
+    {
+      "id": "dc96e300-279d-5d5d-96aa-a440556737fc",
+      "legacyKey": "relations",
+      "title": "Family",
+      "categoryId": "cb436150-6c73-5d0c-a7d2-2e615ae9dd8e",
+      "locationKey": null,
+      "lessonIds": [
+        "a4e788ea-1973-512d-91ba-c40f94ba448a",
+        "addf66d3-91e3-5b64-9317-d7f1974a5f42"
+      ],
+      "sortOrder": 1
+    },
+    {
+      "id": "8f16c4d0-40d1-5179-9e11-fd4c6549f1cc",
+      "legacyKey": "numbers",
+      "title": "Numbers",
+      "categoryId": "fe88fe89-28d1-5c60-9cbb-884e0c4e2547",
+      "locationKey": null,
+      "lessonIds": [
+        "778c61bb-c352-58aa-9eff-f00790fc0fb8",
+        "837f617c-55be-5448-9314-0a3a726e9d1d"
+      ],
+      "sortOrder": 2
+    },
+    {
+      "id": "99b466a7-9c01-5baa-9ea7-a3e4fd6afb72",
+      "legacyKey": "fruits",
+      "title": "Fruits",
+      "categoryId": "73d0127d-25f4-5571-8613-931e6bc18ff7",
+      "locationKey": null,
+      "lessonIds": [
+        "b653098f-8790-531b-86ad-b049bc090b39",
+        "cced6b8a-9e98-59a3-ba97-905b8d4b92b5"
+      ],
+      "sortOrder": 3
+    },
+    {
+      "id": "fc0cdcb5-a595-5628-add2-f34610d1ee75",
+      "legacyKey": "colors",
+      "title": "Colors",
+      "categoryId": "babbc4b9-4b34-51b1-950c-2c24b2093916",
+      "locationKey": null,
+      "lessonIds": [
+        "fc4d0256-2ac8-5fab-b58a-1f89a054b7c7",
+        "5a422003-9a33-5068-99ca-621f17b72998"
+      ],
+      "sortOrder": 4
+    },
+    {
+      "id": "ef7505af-b8e1-5bc5-b709-22662da1ebd9",
+      "legacyKey": "animals",
+      "title": "Animals",
+      "categoryId": "0f530929-323d-5c4f-8628-eae97d9e7838",
+      "locationKey": null,
+      "lessonIds": [
+        "12e48efc-9c85-5096-a729-b6df4decbb30",
+        "ac46f492-ed67-5a18-b533-2f14914aef9e"
+      ],
+      "sortOrder": 5
+    }
+  ],
+  "status": "published",
+  "revision": 1
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:exercise-memoryMatching.schema.json",
+  "title": "ExerciseStep.config for memoryMatching (v1)",
+  "description": "Flip cards to find matching pairs. Additive changes only within v1; unknown properties are rejected by the backend.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "pairCount": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 8
+    }
+  }
+}

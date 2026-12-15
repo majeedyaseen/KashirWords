@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:progress-exerciseAnswered.v1.schema.json",
+  "title": "exerciseAnswered payload v1",
+  "description": "One answered question. The event's wordId is the word asked about. Recorded for review scheduling; earns no XP by itself (XP is derived from lessonCompleted).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "lessonAttemptId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Random id shared by all events of one lesson play-through"
+    },
+    "exerciseType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "pictures",
+        "words"
+      ]
+    },
+    "correct": {
+      "type": "boolean"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1 for the first try at this question"
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3600000
+    }
+  },
+  "required": [
+    "lessonAttemptId",
+    "exerciseType",
+    "mode",
+    "correct",
+    "attempt"
+  ]
+}

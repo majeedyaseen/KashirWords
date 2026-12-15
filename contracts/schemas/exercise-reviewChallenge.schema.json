@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:exercise-reviewChallenge.schema.json",
+  "title": "ExerciseStep.config for reviewChallenge (v1)",
+  "description": "Review words from earlier lessons. Additive changes only within v1; unknown properties are rejected by the backend.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "sourceLessonIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "description": "Omitted means all completed lessons"
+    },
+    "weakWordsOnly": {
+      "type": "boolean",
+      "description": "Prefer words the learner answered incorrectly"
+    }
+  }
+}
