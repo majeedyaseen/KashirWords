@@ -28,7 +28,18 @@ _To be written by the iOS stream (M0)._
 
 ## Backend
 
-_To be written by the Backend stream (M0)._
+Swift 6 + Vapor 4 API in [`services/api/`](services/api/README.md). Status: B0 skeleton (health
+endpoints only). The Backend stream owns the local Docker stack (PostgreSQL 16 + RustFS S3-compatible storage + API; see ADR-0006):
+
+```bash
+docker compose -f infra/local-development/docker-compose.yml up -d --build   # start
+curl -i http://localhost:8080/v1/health/ready                                 # expect 200
+docker compose -f infra/local-development/docker-compose.yml down             # stop
+```
+
+Native run and tests: `cd services/api && swift run App serve` / `scripts/ci.sh`. Details,
+variables and ports: [`services/api/README.md`](services/api/README.md). There is no admin account
+yet; a `create-admin` command arrives with auth in B2.
 
 ## Studio
 

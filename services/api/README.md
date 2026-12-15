@@ -1,7 +1,7 @@
 # Kashir Words API (`services/api`)
 
 Owner: Backend stream. Swift 6 (language mode 6) · Vapor 4 · Fluent + PostgreSQL 16 · S3-compatible
-storage (MinIO locally). Modular monolith — see `docs/BACKEND_IMPLEMENTATION.md`.
+storage (RustFS locally, ADR-0006). Modular monolith — see `docs/BACKEND_IMPLEMENTATION.md`.
 
 Status: **B0 skeleton** — health endpoints, configuration, structured logging, request IDs,
 contract-shaped errors, Docker stack. No domain endpoints, tables or auth yet.
@@ -27,11 +27,12 @@ docker compose -f infra/local-development/docker-compose.yml down -v     # stop 
 |---|---|---|
 | API | `http://localhost:8080/v1` | `GET /v1/health/live`, `GET /v1/health/ready` |
 | PostgreSQL 16 | `localhost:5432` | dev DB `kashir_words`, test DB `kashir_words_test` |
-| MinIO S3 API / console | `http://localhost:9000` / `http://localhost:9001` | bucket `kashir-words-assets` created at start-up |
+| RustFS S3 API / console | `http://localhost:9000` / `http://localhost:9001` | bucket `kashir-words-assets` created at start-up |
 
 All ports bind to `127.0.0.1`. The compose file has throwaway **local-only** default credentials
-(user/password `kashir`, MinIO `kashir-local`); override them in
-`infra/local-development/.env` (git-ignored). There is no admin account yet — the
+(Postgres user/password `kashir`, storage access key `kashir-local`); override them in
+`infra/local-development/.env` (git-ignored) with `POSTGRES_USER`, `POSTGRES_PASSWORD`,
+`S3_LOCAL_ACCESS_KEY`, `S3_LOCAL_SECRET_KEY`. There is no admin account yet — the
 `create-admin` command arrives with auth in B2.
 
 ## Run natively
@@ -44,7 +45,7 @@ swift run App migrate --yes       # no migrations in B0
 ```
 
 With the Docker stack running, `DATABASE_URL` from `.env.example` reaches its Postgres. Add
-`S3_HEALTHCHECK_URL=http://localhost:9000/minio/health/live` to include MinIO in readiness.
+`S3_HEALTHCHECK_URL=http://localhost:9000/health` to include storage in readiness.
 
 ## Configuration
 
@@ -56,7 +57,7 @@ of the root `.env.example`).
 | `APP_ENV` | `development` | Vapor environment when no `--env` flag is given (process env only) |
 | `API_HOST` / `API_PORT` | `127.0.0.1` / `8080` | Bind address |
 | `DATABASE_URL` | — | PostgreSQL URL. Required in production; without it readiness is 503 |
-| `S3_HEALTHCHECK_URL` | — | Storage health URL probed by readiness (MinIO: `/minio/health/live`) |
+| `S3_HEALTHCHECK_URL` | — | Storage health URL probed by readiness (RustFS: `/health`) |
 | `READINESS_TIMEOUT_SECONDS` | `2` | Per-check timeout for `/v1/health/ready` |
 | `LOG_LEVEL` | `info` | trace, debug, info, notice, warning, error, critical |
 | `LOG_FORMAT` | `json` in production, else `text` | `json` = one JSON object per line (process env only) |
@@ -72,7 +73,7 @@ in later milestones (B2–B5).
   when PostgreSQL answers `SELECT 1` and (if configured) the storage health URL returns 2xx;
   otherwise `503` with the contract `Error` body (`code: "not_ready"`).
 
-The storage check is a reachability probe of MinIO's health URL, **not** an authenticated bucket
+The storage check is a reachability probe of the storage server's health URL, **not** an authenticated bucket
 check; B3 replaces it with a signed `HeadBucket` through the S3 client.
 
 Every response carries `X-Request-ID` (a well-formed incoming one is reused). Errors use the

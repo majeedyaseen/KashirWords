@@ -1,6 +1,6 @@
 # Owner: Backend stream. Multi-stage image for the Kashir Words API.
 # Build context: services/api. Used by infra/local-development/docker-compose.yml.
-ARG SWIFT_VERSION=6.2
+ARG SWIFT_VERSION=6.4
 
 # ---------- Build ----------
 FROM swift:${SWIFT_VERSION}-noble AS build
@@ -8,7 +8,7 @@ WORKDIR /build
 
 # Resolve dependencies first so they cache independently of source changes.
 COPY Package.swift Package.resolved ./
-RUN swift package resolve --skip-update
+RUN swift package resolve
 
 COPY Sources ./Sources
 COPY Tests ./Tests

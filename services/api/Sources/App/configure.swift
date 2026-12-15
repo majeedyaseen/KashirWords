@@ -35,7 +35,7 @@ func configure(_ app: Application, config: AppConfig) async throws {
     registerMigrations(app)
 
     // Object storage reachability. Until B3 adds the S3 client, readiness probes the storage
-    // service's own health URL (MinIO: /minio/health/live). Not a substitute for a signed
+    // service's own health URL (local RustFS: /health, ADR-0006). Not a substitute for a signed
     // bucket check; see services/api/README.md.
     if let storageURL = config.storageHealthcheckURL {
         checks.append(HTTPReadinessCheck(name: "objectStorage", url: storageURL))

@@ -1,0 +1,97 @@
+# Owner: Backend stream. Local development stack: PostgreSQL 16 + S3-compatible storage (RustFS)
+# + Kashir Words API.
+#
+#   docker compose -f infra/local-development/docker-compose.yml up -d --build
+#   curl -i http://localhost:8080/v1/health/ready
+#
+# LOCAL DEVELOPMENT ONLY. The default credentials below are throwaway values for a stack bound
+# to 127.0.0.1; override them in infra/local-development/.env (git-ignored). They are not
+# production secrets and must never be reused anywhere else.
+name: kashir-words
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kashir}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kashir}
+      POSTGRES_DB: ${POSTGRES_DB:-kashir_words}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # S3-compatible object storage for local development: RustFS (Apache-2.0), used in place of
+  # MinIO, whose public container images are no longer published (ADR-0006). Same ports.
+  storage:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_LOCAL_ACCESS_KEY:-kashir-local}
+      RUSTFS_SECRET_KEY: ${S3_LOCAL_SECRET_KEY:-kashir-local-only}
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS: http://localhost:9001
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot: creates the private asset bucket with the official AWS CLI. Exits when done.
+  storage-init:
+    image: amazon/aws-cli:2.44.0
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_LOCAL_ACCESS_KEY:-kashir-local}
+      AWS_SECRET_ACCESS_KEY: ${S3_LOCAL_SECRET_KEY:-kashir-local-only}
+      AWS_DEFAULT_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:-kashir-words-assets}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        { aws --endpoint-url http://storage:9000 s3api head-bucket --bucket "$$S3_BUCKET" 2>/dev/null
+        || aws --endpoint-url http://storage:9000 s3 mb "s3://$$S3_BUCKET"; }
+        && echo "bucket $$S3_BUCKET ready"
+
+  api:
+    build:
+      context: ../../services/api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+    environment:
+      APP_VERSION: ${APP_VERSION:-local}
+      API_HOST: 0.0.0.0
+      API_PORT: 8080
+      LOG_FORMAT: json
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: postgres://${POSTGRES_USER:-kashir}:${POSTGRES_PASSWORD:-kashir}@postgres:5432/${POSTGRES_DB:-kashir_words}?sslmode=disable
+      S3_ENDPOINT: http://storage:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:-kashir-words-assets}
+      S3_HEALTHCHECK_URL: http://storage:9000/health
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
+    # Development environment: the image defaults to production, the local stack does not.
+    command: ["serve", "--env", "development"]
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  postgres-data:
+  storage-data:

@@ -23,14 +23,14 @@ struct ConfigurationTests {
             "API_HOST": "0.0.0.0",
             "API_PORT": "9090",
             "DATABASE_URL": "postgres://u:p@db:5432/x",
-            "S3_HEALTHCHECK_URL": "http://minio:9000/minio/health/live",
+            "S3_HEALTHCHECK_URL": "http://storage:9000/health",
             "READINESS_TIMEOUT_SECONDS": "1.5",
             "APP_VERSION": "abc123",
         ]
         let config = try AppConfig.load(environment: .development) { values[$0] }
         #expect(config == AppConfig(
             host: "0.0.0.0", port: 9090, databaseURL: "postgres://u:p@db:5432/x",
-            storageHealthcheckURL: "http://minio:9000/minio/health/live",
+            storageHealthcheckURL: "http://storage:9000/health",
             readinessTimeoutSeconds: 1.5, serviceVersion: "abc123"
         ))
     }

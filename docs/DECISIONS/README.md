@@ -23,3 +23,4 @@ Template:
 | 0003 | Deterministic UUIDs for legacy seed content | Accepted |
 | 0004 | Kashmiri written forms: Perso-Arabic and Devanagari | Accepted |
 | 0005 | Learner identity in v1: anonymous installation, no child accounts | Proposed |
+| 0006 | Local S3-compatible storage: RustFS instead of MinIO (Backend) | Proposed |

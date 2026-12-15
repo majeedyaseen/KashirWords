@@ -21,7 +21,7 @@ struct DatabaseReadinessCheck: ReadinessCheck {
     }
 }
 
-/// Probes an HTTP health URL (used for MinIO's /minio/health/live until B3).
+/// Probes an HTTP health URL (the storage server's health URL until B3 adds a signed HeadBucket).
 struct HTTPReadinessCheck: ReadinessCheck {
     let name: String
     let url: String
