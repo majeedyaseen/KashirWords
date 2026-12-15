@@ -1,0 +1,14 @@
+{
+  "products": [
+    {
+      "id": "com.KashmiriWords.plus.monthly",
+      "entitlement": "plus",
+      "displayName": "Kashir Plus Monthly"
+    },
+    {
+      "id": "com.KashmiriWords.plus.yearly",
+      "entitlement": "plus",
+      "displayName": "Kashir Plus Yearly"
+    }
+  ]
+}

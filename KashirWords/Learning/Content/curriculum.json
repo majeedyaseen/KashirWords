@@ -1,0 +1,203 @@
+{
+  "courses": [
+    {
+      "id": "kashmiri-basics",
+      "title": "Kashmiri Basics",
+      "units": [
+        {
+          "id": "vegetables",
+          "title": "Vegetables",
+          "entitlement": "free",
+          "symbolName": "leaf.fill",
+          "lessons": [
+            {
+              "id": "vegetables-1",
+              "title": "In the garden",
+              "wordIds": [
+                "vegetables.brinjal",
+                "vegetables.capsicum",
+                "vegetables.carrot",
+                "vegetables.cucumber",
+                "vegetables.onion"
+              ],
+              "exerciseCount": 6
+            },
+            {
+              "id": "vegetables-2",
+              "title": "More vegetables",
+              "wordIds": [
+                "vegetables.peas",
+                "vegetables.potato",
+                "vegetables.spinach",
+                "vegetables.tomato",
+                "vegetables.turnip"
+              ],
+              "exerciseCount": 6
+            }
+          ]
+        },
+        {
+          "id": "relations",
+          "title": "Family",
+          "entitlement": "free",
+          "symbolName": "person.2.fill",
+          "lessons": [
+            {
+              "id": "relations-1",
+              "title": "My family",
+              "wordIds": [
+                "relations.brother",
+                "relations.father",
+                "relations.grandfather"
+              ],
+              "exerciseCount": 5
+            },
+            {
+              "id": "relations-2",
+              "title": "More family",
+              "wordIds": [
+                "relations.grandmother",
+                "relations.mother",
+                "relations.sister"
+              ],
+              "exerciseCount": 5
+            }
+          ]
+        },
+        {
+          "id": "numbers",
+          "title": "Numbers",
+          "entitlement": "free",
+          "symbolName": "textformat.123",
+          "lessons": [
+            {
+              "id": "numbers-1",
+              "title": "Count to ten",
+              "wordIds": [
+                "numbers.one",
+                "numbers.two",
+                "numbers.three",
+                "numbers.four",
+                "numbers.five",
+                "numbers.six",
+                "numbers.seven",
+                "numbers.eight",
+                "numbers.nine",
+                "numbers.ten"
+              ],
+              "exerciseCount": 8
+            },
+            {
+              "id": "numbers-2",
+              "title": "Eleven to twenty",
+              "wordIds": [
+                "numbers.eleven",
+                "numbers.twelve",
+                "numbers.thirteen",
+                "numbers.fourteen",
+                "numbers.fifteen",
+                "numbers.sixteen",
+                "numbers.seventeen",
+                "numbers.eighteen",
+                "numbers.nineteen",
+                "numbers.twenty"
+              ],
+              "exerciseCount": 8
+            }
+          ]
+        },
+        {
+          "id": "fruits",
+          "title": "Fruits",
+          "entitlement": "free",
+          "symbolName": "apple.logo",
+          "lessons": [
+            {
+              "id": "fruits-1",
+              "title": "Fruit basket",
+              "wordIds": [
+                "fruits.apple",
+                "fruits.banana",
+                "fruits.grapes",
+                "fruits.mango",
+                "fruits.melon"
+              ],
+              "exerciseCount": 6
+            },
+            {
+              "id": "fruits-2",
+              "title": "More fruit",
+              "wordIds": [
+                "fruits.orange",
+                "fruits.pear",
+                "fruits.plum",
+                "fruits.pomegranade",
+                "fruits.watermelon"
+              ],
+              "exerciseCount": 6
+            }
+          ]
+        },
+        {
+          "id": "colors",
+          "title": "Colors",
+          "entitlement": "free",
+          "symbolName": "paintpalette.fill",
+          "lessons": [
+            {
+              "id": "colors-1",
+              "title": "Bright colors",
+              "wordIds": [
+                "colors.black",
+                "colors.blonde",
+                "colors.green"
+              ],
+              "exerciseCount": 4
+            },
+            {
+              "id": "colors-2",
+              "title": "More colors",
+              "wordIds": [
+                "colors.red",
+                "colors.white"
+              ],
+              "exerciseCount": 4
+            }
+          ]
+        },
+        {
+          "id": "animals",
+          "title": "Animals",
+          "entitlement": "free",
+          "symbolName": "pawprint.fill",
+          "lessons": [
+            {
+              "id": "animals-1",
+              "title": "Animal friends",
+              "wordIds": [
+                "animals.bear",
+                "animals.cat",
+                "animals.cow",
+                "animals.dog",
+                "animals.horse"
+              ],
+              "exerciseCount": 6
+            },
+            {
+              "id": "animals-2",
+              "title": "More animals",
+              "wordIds": [
+                "animals.monkey",
+                "animals.rabbit",
+                "animals.rat",
+                "animals.tiger",
+                "animals.wolf"
+              ],
+              "exerciseCount": 6
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

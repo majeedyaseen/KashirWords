@@ -1,0 +1,22 @@
+{
+  "xpPerCorrect": 10,
+  "starThresholds": [
+    {
+      "minimumAccuracy": 0.0,
+      "stars": 1
+    },
+    {
+      "minimumAccuracy": 0.6,
+      "stars": 2
+    },
+    {
+      "minimumAccuracy": 0.85,
+      "stars": 3
+    }
+  ],
+  "dailyGoalOptions": [
+    10,
+    20,
+    40
+  ]
+}

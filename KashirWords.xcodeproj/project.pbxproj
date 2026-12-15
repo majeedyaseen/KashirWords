@@ -43,6 +43,13 @@
 		547D384E23E2DADD00CA589E /* SoundModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 547D384D23E2DADD00CA589E /* SoundModel.swift */; };
 		547D384F23E2DADD00CA589E /* SoundModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 547D384D23E2DADD00CA589E /* SoundModel.swift */; };
 		547D385023E2DADD00CA589E /* SoundModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 547D384D23E2DADD00CA589E /* SoundModel.swift */; };
+		A10000000000000000000011 /* KashirWordsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* KashirWordsApp.swift */; };
+		A10000000000000000000012 /* LearningModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* LearningModels.swift */; };
+		A10000000000000000000013 /* ContentRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* ContentRepository.swift */; };
+		A10000000000000000000014 /* LessonEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* LessonEngine.swift */; };
+		A10000000000000000000015 /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* ProgressStore.swift */; };
+		A10000000000000000000016 /* LearningScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* LearningScreens.swift */; };
+		A10000000000000000000017 /* Content in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* Content */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -89,6 +96,13 @@
 		547D384623E2D62900CA589E /* SoundResource */ = {isa = PBXFileReference; lastKnownFileType = folder; path = SoundResource; sourceTree = "<group>"; };
 		547D384823E2D7BB00CA589E /* CategoryListItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryListItem.swift; sourceTree = "<group>"; };
 		547D384D23E2DADD00CA589E /* SoundModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundModel.swift; sourceTree = "<group>"; };
+		A10000000000000000000001 /* KashirWordsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KashirWordsApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000002 /* LearningModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningModels.swift; sourceTree = "<group>"; };
+		A10000000000000000000003 /* ContentRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentRepository.swift; sourceTree = "<group>"; };
+		A10000000000000000000004 /* LessonEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonEngine.swift; sourceTree = "<group>"; };
+		A10000000000000000000005 /* ProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressStore.swift; sourceTree = "<group>"; };
+		A10000000000000000000006 /* LearningScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningScreens.swift; sourceTree = "<group>"; };
+		A10000000000000000000007 /* Content */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Content; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -155,6 +169,7 @@
 		13DCE55023AF35BA00915D58 /* KashirWords */ = {
 			isa = PBXGroup;
 			children = (
+				A10000000000000000000020 /* Learning */,
 				5442A467251F24F500474B75 /* UIHelperClasses and Extensions */,
 				1396E266240592E300D05B6A /* Consts */,
 				1396E261240591FB00D05B6A /* Data */,
@@ -210,6 +225,20 @@
 				5442A46C251F2CD900474B75 /* Extensions.swift */,
 			);
 			name = "UIHelperClasses and Extensions";
+			sourceTree = "<group>";
+		};
+		A10000000000000000000020 /* Learning */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000001 /* KashirWordsApp.swift */,
+				A10000000000000000000002 /* LearningModels.swift */,
+				A10000000000000000000003 /* ContentRepository.swift */,
+				A10000000000000000000004 /* LessonEngine.swift */,
+				A10000000000000000000005 /* ProgressStore.swift */,
+				A10000000000000000000006 /* LearningScreens.swift */,
+				A10000000000000000000007 /* Content */,
+			);
+			path = Learning;
 			sourceTree = "<group>";
 		};
 		547D384C23E2DAB900CA589E /* Models */ = {
@@ -324,6 +353,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000000000000000000017 /* Content in Resources */,
 				547D384723E2D62900CA589E /* SoundResource in Resources */,
 				13DCE55E23AF35C700915D58 /* LaunchScreen.storyboard in Resources */,
 				13DCE55B23AF35C700915D58 /* Assets.xcassets in Resources */,
@@ -356,6 +386,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000000000000000000011 /* KashirWordsApp.swift in Sources */,
+				A10000000000000000000012 /* LearningModels.swift in Sources */,
+				A10000000000000000000013 /* ContentRepository.swift in Sources */,
+				A10000000000000000000014 /* LessonEngine.swift in Sources */,
+				A10000000000000000000015 /* ProgressStore.swift in Sources */,
+				A10000000000000000000016 /* LearningScreens.swift in Sources */,
 				547D384923E2D7BB00CA589E /* CategoryListItem.swift in Sources */,
 				13DCE55623AF35BA00915D58 /* MainViewController.swift in Sources */,
 				1396E268240592FA00D05B6A /* Constant.swift in Sources */,
@@ -560,7 +596,7 @@
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = 854CL6JW35;
 				INFOPLIST_FILE = KashirWords/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -582,7 +618,7 @@
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = 854CL6JW35;
 				INFOPLIST_FILE = KashirWords/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -604,7 +640,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = EX4A386PXY;
 				INFOPLIST_FILE = KashirWordsTests/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -626,7 +662,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = EX4A386PXY;
 				INFOPLIST_FILE = KashirWordsTests/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

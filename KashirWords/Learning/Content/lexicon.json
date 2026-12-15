@@ -1,0 +1,736 @@
+{
+  "words": [
+    {
+      "id": "vegetables.brinjal",
+      "category": "vegetables",
+      "english": "Brinjal",
+      "kashmiriRoman": "Vaangan",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Vegetables/brinjal.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🍆"
+      }
+    },
+    {
+      "id": "vegetables.capsicum",
+      "category": "vegetables",
+      "english": "Capsicum",
+      "kashmiriRoman": "Shimla Marchivangun",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Vegetables/capsicum.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🫑"
+      }
+    },
+    {
+      "id": "vegetables.carrot",
+      "category": "vegetables",
+      "english": "Carrot",
+      "kashmiriRoman": "Gaazri",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Vegetables/carrot.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🥕"
+      }
+    },
+    {
+      "id": "vegetables.cucumber",
+      "category": "vegetables",
+      "english": "Cucumber",
+      "kashmiriRoman": "Laier",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Vegetables/cucumber.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🥒"
+      }
+    },
+    {
+      "id": "vegetables.onion",
+      "category": "vegetables",
+      "english": "Onion",
+      "kashmiriRoman": "Gandi",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Vegetables/onion.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🧅"
+      }
+    },
+    {
+      "id": "vegetables.peas",
+      "category": "vegetables",
+      "english": "Peas",
+      "kashmiriRoman": "Mattar",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Vegetables/peas.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🟢"
+      }
+    },
+    {
+      "id": "vegetables.potato",
+      "category": "vegetables",
+      "english": "Potato",
+      "kashmiriRoman": "Aaelvi",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Vegetables/potato.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🥔"
+      }
+    },
+    {
+      "id": "vegetables.spinach",
+      "category": "vegetables",
+      "english": "Spinach",
+      "kashmiriRoman": "Paalak",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Vegetables/spinach.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🥬"
+      }
+    },
+    {
+      "id": "vegetables.tomato",
+      "category": "vegetables",
+      "english": "Tomato",
+      "kashmiriRoman": "Ruvaangan",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Vegetables/tomato.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🍅"
+      }
+    },
+    {
+      "id": "vegetables.turnip",
+      "category": "vegetables",
+      "english": "Turnip",
+      "kashmiriRoman": "Goagji",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Vegetables/turnip.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🟡"
+      }
+    },
+    {
+      "id": "relations.brother",
+      "category": "relations",
+      "english": "Brother",
+      "kashmiriRoman": "Boi",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Relations/brother.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "👦"
+      }
+    },
+    {
+      "id": "relations.father",
+      "category": "relations",
+      "english": "Father",
+      "kashmiriRoman": "Moul",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Relations/father.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "👨"
+      }
+    },
+    {
+      "id": "relations.grandfather",
+      "category": "relations",
+      "english": "Grandfather",
+      "kashmiriRoman": "Bidibab",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Relations/grandfather.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "👴"
+      }
+    },
+    {
+      "id": "relations.grandmother",
+      "category": "relations",
+      "english": "Grandmother",
+      "kashmiriRoman": "Nain",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Relations/grandmother.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "👵"
+      }
+    },
+    {
+      "id": "relations.mother",
+      "category": "relations",
+      "english": "Mother",
+      "kashmiriRoman": "Moaj",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Relations/mother.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "👩"
+      }
+    },
+    {
+      "id": "relations.sister",
+      "category": "relations",
+      "english": "Sister",
+      "kashmiriRoman": "Beni",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Relations/sister.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "👧"
+      }
+    },
+    {
+      "id": "colors.black",
+      "category": "colors",
+      "english": "Black",
+      "kashmiriRoman": "Kruhun",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Colors/black.mp3",
+      "visual": {
+        "kind": "color",
+        "value": "#1A1A1A"
+      }
+    },
+    {
+      "id": "colors.blonde",
+      "category": "colors",
+      "english": "Blonde",
+      "kashmiriRoman": "Kaachur",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Colors/blonde.mp3",
+      "visual": {
+        "kind": "color",
+        "value": "#E2B657"
+      }
+    },
+    {
+      "id": "colors.green",
+      "category": "colors",
+      "english": "Green",
+      "kashmiriRoman": "Sabz",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Colors/green.mp3",
+      "visual": {
+        "kind": "color",
+        "value": "#2F7D4A"
+      }
+    },
+    {
+      "id": "colors.red",
+      "category": "colors",
+      "english": "Red",
+      "kashmiriRoman": "Vozul",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Colors/red.mp3",
+      "visual": {
+        "kind": "color",
+        "value": "#C0392B"
+      }
+    },
+    {
+      "id": "colors.white",
+      "category": "colors",
+      "english": "White",
+      "kashmiriRoman": "Safaied",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Colors/white.mp3",
+      "visual": {
+        "kind": "color",
+        "value": "#F4F6F8"
+      }
+    },
+    {
+      "id": "numbers.one",
+      "category": "numbers",
+      "english": "One",
+      "kashmiriRoman": "Akh",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/one.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "1"
+      }
+    },
+    {
+      "id": "numbers.two",
+      "category": "numbers",
+      "english": "Two",
+      "kashmiriRoman": "Zi",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/two.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "2"
+      }
+    },
+    {
+      "id": "numbers.three",
+      "category": "numbers",
+      "english": "Three",
+      "kashmiriRoman": "Trei",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/three.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "3"
+      }
+    },
+    {
+      "id": "numbers.four",
+      "category": "numbers",
+      "english": "Four",
+      "kashmiriRoman": "Chour",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/four.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "4"
+      }
+    },
+    {
+      "id": "numbers.five",
+      "category": "numbers",
+      "english": "Five",
+      "kashmiriRoman": "Paanch",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/five.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "5"
+      }
+    },
+    {
+      "id": "numbers.six",
+      "category": "numbers",
+      "english": "Six",
+      "kashmiriRoman": "Shei",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/six.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "6"
+      }
+    },
+    {
+      "id": "numbers.seven",
+      "category": "numbers",
+      "english": "Seven",
+      "kashmiriRoman": "Sath",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/seven.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "7"
+      }
+    },
+    {
+      "id": "numbers.eight",
+      "category": "numbers",
+      "english": "Eight",
+      "kashmiriRoman": "Aeeth",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/eight.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "8"
+      }
+    },
+    {
+      "id": "numbers.nine",
+      "category": "numbers",
+      "english": "Nine",
+      "kashmiriRoman": "Nav",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/nine.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "9"
+      }
+    },
+    {
+      "id": "numbers.ten",
+      "category": "numbers",
+      "english": "Ten",
+      "kashmiriRoman": "Dah",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/ten.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "10"
+      }
+    },
+    {
+      "id": "numbers.eleven",
+      "category": "numbers",
+      "english": "Eleven",
+      "kashmiriRoman": "Kah",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/eleven.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "11"
+      }
+    },
+    {
+      "id": "numbers.twelve",
+      "category": "numbers",
+      "english": "Twelve",
+      "kashmiriRoman": "Bah",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/twelve.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "12"
+      }
+    },
+    {
+      "id": "numbers.thirteen",
+      "category": "numbers",
+      "english": "Thirteen",
+      "kashmiriRoman": "Truva",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/thirteen.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "13"
+      }
+    },
+    {
+      "id": "numbers.fourteen",
+      "category": "numbers",
+      "english": "Fourteen",
+      "kashmiriRoman": "Choddah",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/fourteen.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "14"
+      }
+    },
+    {
+      "id": "numbers.fifteen",
+      "category": "numbers",
+      "english": "Fifteen",
+      "kashmiriRoman": "Pandah",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/fifteen.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "15"
+      }
+    },
+    {
+      "id": "numbers.sixteen",
+      "category": "numbers",
+      "english": "Sixteen",
+      "kashmiriRoman": "Shurah",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/sixteen.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "16"
+      }
+    },
+    {
+      "id": "numbers.seventeen",
+      "category": "numbers",
+      "english": "Seventeen",
+      "kashmiriRoman": "Sadah",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/seventeen.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "17"
+      }
+    },
+    {
+      "id": "numbers.eighteen",
+      "category": "numbers",
+      "english": "Eighteen",
+      "kashmiriRoman": "Ardah",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/eighteen.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "18"
+      }
+    },
+    {
+      "id": "numbers.nineteen",
+      "category": "numbers",
+      "english": "Nineteen",
+      "kashmiriRoman": "Kunwuh",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/nineteen.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "19"
+      }
+    },
+    {
+      "id": "numbers.twenty",
+      "category": "numbers",
+      "english": "Twenty",
+      "kashmiriRoman": "Wuh",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Numbers/twenty.mp3",
+      "visual": {
+        "kind": "numeral",
+        "value": "20"
+      }
+    },
+    {
+      "id": "fruits.apple",
+      "category": "fruits",
+      "english": "Apple",
+      "kashmiriRoman": "Chount",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Fruits/apple.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🍎"
+      }
+    },
+    {
+      "id": "fruits.banana",
+      "category": "fruits",
+      "english": "Banana",
+      "kashmiriRoman": "Keal",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Fruits/banana.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🍌"
+      }
+    },
+    {
+      "id": "fruits.grapes",
+      "category": "fruits",
+      "english": "Grapes",
+      "kashmiriRoman": "Dachh",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Fruits/grapes.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🍇"
+      }
+    },
+    {
+      "id": "fruits.mango",
+      "category": "fruits",
+      "english": "Mango",
+      "kashmiriRoman": "Ambb",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Fruits/mango.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🥭"
+      }
+    },
+    {
+      "id": "fruits.melon",
+      "category": "fruits",
+      "english": "Melon",
+      "kashmiriRoman": "Kharbuz",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Fruits/melon.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🍈"
+      }
+    },
+    {
+      "id": "fruits.orange",
+      "category": "fruits",
+      "english": "Orange",
+      "kashmiriRoman": "Sangtar",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Fruits/orange.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🍊"
+      }
+    },
+    {
+      "id": "fruits.pear",
+      "category": "fruits",
+      "english": "Pear",
+      "kashmiriRoman": "Tang",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Fruits/pear.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🍐"
+      }
+    },
+    {
+      "id": "fruits.plum",
+      "category": "fruits",
+      "english": "Plum",
+      "kashmiriRoman": "Aeer",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Fruits/plum.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🟣"
+      }
+    },
+    {
+      "id": "fruits.pomegranade",
+      "category": "fruits",
+      "english": "Pomegranade",
+      "kashmiriRoman": "Daen",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Fruits/pomegranade.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🔴"
+      }
+    },
+    {
+      "id": "fruits.watermelon",
+      "category": "fruits",
+      "english": "Watermelon",
+      "kashmiriRoman": "Hendwend",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Fruits/watermelon.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🍉"
+      }
+    },
+    {
+      "id": "animals.bear",
+      "category": "animals",
+      "english": "Bear",
+      "kashmiriRoman": "Haput",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Animals/bear.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🐻"
+      }
+    },
+    {
+      "id": "animals.cat",
+      "category": "animals",
+      "english": "Cat",
+      "kashmiriRoman": "Beair",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Animals/cat.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🐱"
+      }
+    },
+    {
+      "id": "animals.cow",
+      "category": "animals",
+      "english": "Cow",
+      "kashmiriRoman": "Gaw",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Animals/cow.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🐄"
+      }
+    },
+    {
+      "id": "animals.dog",
+      "category": "animals",
+      "english": "Dog",
+      "kashmiriRoman": "Hoon",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Animals/dog.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🐕"
+      }
+    },
+    {
+      "id": "animals.horse",
+      "category": "animals",
+      "english": "Horse",
+      "kashmiriRoman": "Gur",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Animals/horse.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🐴"
+      }
+    },
+    {
+      "id": "animals.monkey",
+      "category": "animals",
+      "english": "Monkey",
+      "kashmiriRoman": "Ponz",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Animals/monkey.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🐵"
+      }
+    },
+    {
+      "id": "animals.rabbit",
+      "category": "animals",
+      "english": "Rabbit",
+      "kashmiriRoman": "Khargosh",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Animals/rabbit.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🐰"
+      }
+    },
+    {
+      "id": "animals.rat",
+      "category": "animals",
+      "english": "Rat",
+      "kashmiriRoman": "Gagur",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Animals/rat.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🐭"
+      }
+    },
+    {
+      "id": "animals.tiger",
+      "category": "animals",
+      "english": "Tiger",
+      "kashmiriRoman": "Sehh",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Animals/tiger.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🐯"
+      }
+    },
+    {
+      "id": "animals.wolf",
+      "category": "animals",
+      "english": "Wolf",
+      "kashmiriRoman": "Shaal",
+      "kashmiriScript": null,
+      "audio": "SoundResource/Animals/wolf.mp3",
+      "visual": {
+        "kind": "emoji",
+        "value": "🐺"
+      }
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+import Foundation
+
+protocol EntitlementProviding {
+    func canAccess(entitlement: String) -> Bool
+}
+
+struct ConfigEntitlementService: EntitlementProviding {
+    var unlocked: Set<String>
+
+    init(unlocked: Set<String> = []) {
+        self.unlocked = unlocked
+    }
+
+    func canAccess(entitlement: String) -> Bool {
+        if entitlement == "free" {
+            return true
+        }
+        return unlocked.contains(entitlement)
+    }
+}
+
+struct SeededGenerator: RandomNumberGenerator {
+    private var state: UInt64
+
+    init(seed: UInt64) {
+        state = seed == 0 ? 0xA076_1D64_78BD_642F : seed
+    }
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+}
+
+enum ExerciseKind: String, Equatable {
+    case listenChooseVisual
+    case listenChooseRoman
+    case romanChooseEnglish
+}
+
+struct Exercise: Identifiable, Equatable {
+    var id: String
+    var kind: ExerciseKind
+    var prompt: LexiconWord
+    var choices: [LexiconWord]
+    var correctWordId: String
+}
+
+struct ExerciseGenerator {
+    func makeSession(
+        lesson: CurriculumLesson,
+        wordsById: [String: LexiconWord],
+        distractorPool: [LexiconWord],
+        mode: LearnerMode,
+        seed: UInt64
+    ) -> [Exercise] {
+        let prompts = lesson.wordIds.compactMap { wordsById[$0] }
+        guard !prompts.isEmpty else { return [] }
+
+        var rng = SeededGenerator(seed: seed)
+        var order = prompts
+        order.shuffle(using: &rng)
+
+        var exercises: [Exercise] = []
+        let count = max(lesson.exerciseCount, 1)
+        for index in 0..<count {
+            let prompt = order[index % order.count]
+            let kind: ExerciseKind
+            switch mode {
+            case .picture:
+                kind = .listenChooseVisual
+            case .reader:
+                kind = index.isMultiple(of: 2) ? .listenChooseRoman : .romanChooseEnglish
+            }
+
+            var pool = distractorPool
+            if !pool.contains(where: { $0.id == prompt.id }) {
+                pool.append(prompt)
+            }
+            let targetCount = mode == .picture ? 3 : 4
+            let choiceCount = max(1, min(targetCount, pool.count))
+            var others = pool.filter { $0.id != prompt.id }
+            others.shuffle(using: &rng)
+            var choices = [prompt] + Array(others.prefix(choiceCount - 1))
+            choices.shuffle(using: &rng)
+
+            exercises.append(
+                Exercise(
+                    id: "\(lesson.id)#\(index)#\(kind.rawValue)#\(prompt.id)",
+                    kind: kind,
+                    prompt: prompt,
+                    choices: choices,
+                    correctWordId: prompt.id
+                )
+            )
+        }
+        return exercises
+    }
+
+    static func stableSeed(for lessonId: String) -> UInt64 {
+        var hash: UInt64 = 14_695_981_039_346_656_037
+        for byte in lessonId.utf8 {
+            hash ^= UInt64(byte)
+            hash &*= 1_099_511_628_211
+        }
+        return hash == 0 ? 1 : hash
+    }
+}
+
+enum LessonAvailability: Equatable, Hashable {
+    case available
+    case completed
+    case upcoming
+    case lockedEntitlement
+}
+
+struct PathLesson: Identifiable, Hashable {
+    var id: String { lesson.id }
+    var unit: CurriculumUnit
+    var lesson: CurriculumLesson
+    var availability: LessonAvailability
+    var stars: Int
+}
+
+struct PathUnit: Identifiable, Equatable {
+    var id: String
+    var title: String
+    var symbolName: String
+    var lessons: [PathLesson]
+}
+
+struct LessonPlanner {
+    func units(
+        content: LearningContent,
+        profile: LearnerProfile,
+        entitlements: EntitlementProviding
+    ) -> [PathUnit] {
+        var frontierOpen = true
+        var pathUnits: [PathUnit] = []
+
+        for course in content.courses {
+            for unit in course.units {
+                let entitled = entitlements.canAccess(entitlement: unit.entitlement)
+                var pathLessons: [PathLesson] = []
+                for lesson in unit.lessons {
+                    let record = profile.lessonStats[lesson.id]
+                    let completed = record?.completedAt != nil
+                    let availability: LessonAvailability
+                    if !entitled {
+                        availability = .lockedEntitlement
+                    } else if completed {
+                        availability = .completed
+                    } else if frontierOpen {
+                        availability = .available
+                        frontierOpen = false
+                    } else {
+                        availability = .upcoming
+                    }
+                    pathLessons.append(
+                        PathLesson(
+                            unit: unit,
+                            lesson: lesson,
+                            availability: availability,
+                            stars: record?.stars ?? 0
+                        )
+                    )
+                }
+                pathUnits.append(
+                    PathUnit(
+                        id: unit.id,
+                        title: unit.title,
+                        symbolName: unit.symbolName,
+                        lessons: pathLessons
+                    )
+                )
+            }
+        }
+        return pathUnits
+    }
+
+    func continueLesson(
+        content: LearningContent,
+        profile: LearnerProfile,
+        entitlements: EntitlementProviding
+    ) -> PathLesson? {
+        let lessons = units(content: content, profile: profile, entitlements: entitlements).flatMap(\.lessons)
+        return lessons.first { $0.availability == .available }
+            ?? lessons.first { $0.availability == .completed }
+    }
+}
