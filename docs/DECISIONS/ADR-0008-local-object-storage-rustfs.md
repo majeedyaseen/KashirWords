@@ -1,4 +1,4 @@
-# ADR-0006: Local S3-compatible storage — RustFS instead of MinIO
+# ADR-0008: Local S3-compatible storage — RustFS instead of MinIO
 - Status: Proposed (Backend; awaiting user review)
 - Date: 2026-12-16
 - Stream: Backend

@@ -29,7 +29,7 @@ _To be written by the iOS stream (M0)._
 ## Backend
 
 Swift 6 + Vapor 4 API in [`services/api/`](services/api/README.md). Status: B0 skeleton (health
-endpoints only). The Backend stream owns the local Docker stack (PostgreSQL 16 + RustFS S3-compatible storage + API; see ADR-0006):
+endpoints only). The Backend stream owns the local Docker stack (PostgreSQL 16 + RustFS S3-compatible storage + API; see ADR-0008):
 
 ```bash
 docker compose -f infra/local-development/docker-compose.yml up -d --build   # start

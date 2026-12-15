@@ -28,7 +28,7 @@ services:
       retries: 20
 
   # S3-compatible object storage for local development: RustFS (Apache-2.0), used in place of
-  # MinIO, whose public container images are no longer published (ADR-0006). Same ports.
+  # MinIO, whose public container images are no longer published (ADR-0008). Same ports.
   storage:
     image: rustfs/rustfs:1.0.7
     environment:

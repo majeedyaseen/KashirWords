@@ -1,7 +1,7 @@
 # Kashir Words API (`services/api`)
 
 Owner: Backend stream. Swift 6 (language mode 6) · Vapor 4 · Fluent + PostgreSQL 16 · S3-compatible
-storage (RustFS locally, ADR-0006). Modular monolith — see `docs/BACKEND_IMPLEMENTATION.md`.
+storage (RustFS locally, ADR-0008). Modular monolith — see `docs/BACKEND_IMPLEMENTATION.md`.
 
 Status: **B0 skeleton** — health endpoints, configuration, structured logging, request IDs,
 contract-shaped errors, Docker stack. No domain endpoints, tables or auth yet.
