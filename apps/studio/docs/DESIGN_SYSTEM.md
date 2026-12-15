@@ -34,6 +34,12 @@ Self-hosting a licensed Nastaliq face would remove platform differences (follow-
 | `DataTable`                                                  | Semantic table with screen-reader caption, loading and empty rows. Paging/sorting/filtering are API query parameters owned by the page                                                   |
 | `Dialog`, `ConfirmDialog`                                    | Radix Dialog: focus trap, Escape, labelled title/description. `ConfirmDialog` keeps a busy confirm button until an async action settles                                                  |
 | `ToastProvider`, `useToast`                                  | Radix Toast for non-blocking confirmations (F8 focuses notifications)                                                                                                                    |
+| `ScriptText`, `scriptAttributes`                             | Kashmiri written forms with `lang="ks-<Script>"`; `Arab` gets `dir="rtl"` and `font-nastaliq`, `Deva` gets `font-devanagari`                                                             |
+| `VerificationBadge`, `StatusBadge`                           | Written-form verification (legacy / unverified / verified) and content status (draft / published / archived)                                                                             |
+| `ApiErrorView`                                               | Failed API call → `ForbiddenState` for 403, otherwise `ErrorState` with a safe message and request id                                                                                    |
+| `Progress`                                                   | Determinate progress bar with `role="progressbar"`, name and value text                                                                                                                  |
+| `AssetUploadButton`                                          | Opens the file picker and runs the upload pipeline (ADR-0010); phases, progress and errors in a polite live region; `replacesAssetId` uploads a new version                              |
+| `AssetDetails`, `AssetStatusBadge`                           | Asset metadata exactly as the API reports it; unknown values say "unknown"                                                                                                               |
 
 ## Rules
 

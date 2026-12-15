@@ -17,3 +17,16 @@ test("live mode shows no mock banner and reports an unreachable API on sign-in",
     (await page.context().cookies()).find((cookie) => cookie.name === "kw_studio_session"),
   ).toBeUndefined();
 });
+
+test("the mock storage route does not exist in live mode", async ({ request }) => {
+  expect(
+    (await request.get("/api/mock-storage/00000000-0000-4000-8000-000000000000")).status(),
+  ).toBe(404);
+  expect(
+    (
+      await request.put("/api/mock-storage/00000000-0000-4000-8000-000000000000?token=x", {
+        data: "x",
+      })
+    ).status(),
+  ).toBe(404);
+});

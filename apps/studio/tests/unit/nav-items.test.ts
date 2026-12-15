@@ -10,6 +10,7 @@ describe("NAV_ITEMS", () => {
       "/dashboard",
       "/words",
       "/categories",
+      "/assets",
     ]);
   });
 

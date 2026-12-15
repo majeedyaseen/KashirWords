@@ -39,7 +39,7 @@ const word: Word = {
 function renderForm(props: Partial<Parameters<typeof WordForm>[0]> = {}) {
   return render(
     <ToastProvider>
-      <WordForm word={word} categories={categories} canVerify={false} {...props} />
+      <WordForm word={word} categories={categories} canVerify={false} assets={{}} {...props} />
     </ToastProvider>,
   );
 }
@@ -59,7 +59,9 @@ describe("WordForm", () => {
     const preview = screen.getByRole("region", { name: "Preview" });
     expect(within(preview).getByText("Apple")).toBeInTheDocument();
     expect(within(preview).getByText("Fruits")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Attach image/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Upload image" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Replace audio" })).toBeEnabled();
+    expect(screen.getByText(/details could not be loaded/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Validate and publish/ })).toHaveTextContent(
       "Not yet implemented",
     );

@@ -7,12 +7,16 @@ Source of truth: [`docs/MASTER_BUILD_PLAN.md`](../../docs/MASTER_BUILD_PLAN.md) 
 mock mode: [ADR-0007](../../docs/DECISIONS/ADR-0007-studio-session-and-mock-mode.md); components:
 [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 
-**Status: milestone S2 (vocabulary + categories).** Sign-in with httpOnly sessions and refresh
+**Status: milestone S3 (assets).** Sign-in with httpOnly sessions and refresh
 rotation, role-aware navigation, the dashboard (real counts), the words list (search, filters,
 pagination), the word editor (written forms per script, verification, translations, categories,
 notes, duplicate warnings, live preview, revision conflicts) and category management (create,
-edit, reorder, archive). Assets, lessons, learning paths and publishing are shown disabled and
-labelled "Not yet implemented". The real backend does not implement `/auth/*` or `/admin/*` yet,
+edit, reorder, archive), and assets: MP3 and image uploads with browser-side type/size/dimension
+checks and SHA-256, direct-to-storage upload with progress, server verification, playback and
+image preview, primary image, replace-as-new-version, and an asset library
+([ADR-0010](../../docs/DECISIONS/ADR-0010-studio-asset-upload-pipeline.md)). Lessons, learning
+paths, publishing and alt-text editing are shown disabled and labelled "Not yet implemented". The
+real backend does not implement `/auth/*` or `/admin/*` yet,
 so everything has been exercised only against the opt-in mock. Editor workflow:
 [docs/CONTENT_WORKFLOW.md](../../docs/CONTENT_WORKFLOW.md).
 
@@ -73,6 +77,8 @@ features/auth/            login form, schema, Server Actions
 features/words/           words list, query helpers, editor form, preview, Server Actions
 features/categories/      categories table, form dialog, row actions, Server Actions
 features/dashboard/       dashboard figures
+features/assets/          upload hook/button, audio and image panels, asset library, Server Actions
+lib/assets/               upload policy, byte-level type/dimension/duration parsing, SHA-256, XHR PUT
 features/navigation/      navigation model (milestone + roles per section)
 lib/auth/                 session sealing, auth flows, refresh coordinator, DAL, roles
 lib/api/                  generated OpenAPI types, typed client, error mapping

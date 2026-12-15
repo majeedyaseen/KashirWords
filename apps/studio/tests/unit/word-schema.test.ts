@@ -80,6 +80,30 @@ describe("wordInputFrom", () => {
     });
   });
 
+  it("sends the editor's asset changes (attach, replace, primary)", () => {
+    const values = {
+      ...formValuesFrom(word),
+      audioAssetId: "a2",
+      imageAssetIds: ["i1", "i2"],
+      primaryImageAssetId: "i2",
+    };
+    expect(wordFormSchema.safeParse(values).success).toBe(true);
+    expect(wordInputFrom(values, word)).toMatchObject({
+      audioAssetId: "a2",
+      imageAssetIds: ["i1", "i2"],
+      primaryImageAssetId: "i2",
+    });
+  });
+
+  it("rejects a primary image that is not one of the images", () => {
+    const result = wordFormSchema.safeParse({
+      ...formValuesFrom(word),
+      imageAssetIds: [],
+      primaryImageAssetId: "i1",
+    });
+    expect(result.error?.issues[0]?.path).toEqual(["primaryImageAssetId"]);
+  });
+
   it("starts new words with no assets", () => {
     expect(wordInputFrom(formValuesFrom())).toMatchObject({
       audioAssetId: null,
