@@ -16,8 +16,10 @@ Everything here is in `apps/studio/components/ui/` and covered by component test
 | `success-*`, `warning-*`, `danger-*` | Status tints (`-50/-100`) with `-800` text, `danger-700` for errors                   |
 | `mock-400`                           | Reserved for the mock-mode banner. Never used for anything else                       |
 
-Fonts are system stacks. Kashmiri script faces (Nastaliq for `Arab`, a Devanagari face for
-`Deva`) are added with the word editor in S2; `Arab` inputs will use `dir="rtl"`.
+Fonts are system stacks (no network at build). Kashmiri written forms use `font-nastaliq`
+("Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Gulzar", Naskh fallback) for `Arab`, rendered
+right-to-left, and `font-devanagari` ("Noto Sans Devanagari", "Kohinoor Devanagari") for `Deva`.
+Self-hosting a licensed Nastaliq face would remove platform differences (follow-up).
 
 ## Components
 

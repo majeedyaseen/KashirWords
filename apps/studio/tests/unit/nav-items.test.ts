@@ -8,6 +8,8 @@ describe("NAV_ITEMS", () => {
   it("only marks sections delivered so far as implemented", () => {
     expect(NAV_ITEMS.filter((item) => item.implemented).map((item) => item.href)).toEqual([
       "/dashboard",
+      "/words",
+      "/categories",
     ]);
   });
 

@@ -52,7 +52,7 @@ test("a content editor signs in to an httpOnly session and sees editorial naviga
   expect(cookie?.value).not.toContain("mock.access");
 
   const nav = page.getByRole("navigation", { name: "Studio sections" });
-  await expect(nav.getByText("Words")).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Words" })).toBeVisible();
   await expect(nav.getByText("Publishing")).toHaveCount(0);
   await expect(nav.getByText("Audit log")).toHaveCount(0);
   await expect(page.getByRole("complementary").getByLabel("Roles")).toHaveText("Content Editor");
@@ -129,7 +129,7 @@ test("signing out clears the session and protects pages again", async ({ page })
 test("unknown routes render the not-found page", async ({ page }) => {
   await signIn(page, accounts.editor);
   await expect(page).toHaveURL(/\/dashboard$/);
-  const response = await page.goto("/words");
+  const response = await page.goto("/lessons");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });

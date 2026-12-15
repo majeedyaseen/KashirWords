@@ -19,10 +19,10 @@ describe("SideNav", () => {
   it("renders unimplemented sections as disabled, non-link items", async () => {
     const { container } = render(<SideNav items={NAV_ITEMS} />);
     const nav = screen.getByRole("navigation", { name: "Studio sections" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(1);
-    const words = within(nav).getByText("Words").parentElement!;
-    expect(words).toHaveAttribute("aria-disabled", "true");
-    expect(within(nav).getAllByText("Not yet implemented")).toHaveLength(NAV_ITEMS.length - 1);
+    expect(within(nav).getAllByRole("link")).toHaveLength(3);
+    const assets = within(nav).getByText("Assets").parentElement!;
+    expect(assets).toHaveAttribute("aria-disabled", "true");
+    expect(within(nav).getAllByText("Not yet implemented")).toHaveLength(NAV_ITEMS.length - 3);
     await expectNoAxeViolations(container);
   });
 

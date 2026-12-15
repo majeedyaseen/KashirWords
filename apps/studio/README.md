@@ -7,10 +7,14 @@ Source of truth: [`docs/MASTER_BUILD_PLAN.md`](../../docs/MASTER_BUILD_PLAN.md) 
 mock mode: [ADR-0007](../../docs/DECISIONS/ADR-0007-studio-session-and-mock-mode.md); components:
 [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 
-**Status: milestone S1 (design system + auth).** Sign-in, sign-out, refresh-token rotation and
-role-aware navigation work against the API's `/auth/*` endpoints, or against the opt-in mock.
-No content sections exist yet; they are shown disabled and labelled "Not yet implemented".
-The real backend does not implement `/auth/*` yet, so live sign-in has not been tested end to end.
+**Status: milestone S2 (vocabulary + categories).** Sign-in with httpOnly sessions and refresh
+rotation, role-aware navigation, the dashboard (real counts), the words list (search, filters,
+pagination), the word editor (written forms per script, verification, translations, categories,
+notes, duplicate warnings, live preview, revision conflicts) and category management (create,
+edit, reorder, archive). Assets, lessons, learning paths and publishing are shown disabled and
+labelled "Not yet implemented". The real backend does not implement `/auth/*` or `/admin/*` yet,
+so everything has been exercised only against the opt-in mock. Editor workflow:
+[docs/CONTENT_WORKFLOW.md](../../docs/CONTENT_WORKFLOW.md).
 
 ## Requirements
 
@@ -66,10 +70,14 @@ proxy.ts                  auth gate + refresh-token rotation
 components/ui/            design-system primitives (see docs/DESIGN_SYSTEM.md)
 components/shell/         app shell, role-aware nav, user menu, mock banner, config status
 features/auth/            login form, schema, Server Actions
+features/words/           words list, query helpers, editor form, preview, Server Actions
+features/categories/      categories table, form dialog, row actions, Server Actions
+features/dashboard/       dashboard figures
 features/navigation/      navigation model (milestone + roles per section)
 lib/auth/                 session sealing, auth flows, refresh coordinator, DAL, roles
 lib/api/                  generated OpenAPI types, typed client, error mapping
-lib/mocks/                MOCK ONLY: in-process auth API for STUDIO_API_MODE=mock
+lib/mocks/                MOCK ONLY: in-process auth + admin API for STUDIO_API_MODE=mock
+scripts/                  mock fixture generator
 lib/env*.ts               server environment schema and accessors
 tests/unit, tests/e2e     Vitest (+ axe-core) and Playwright (+ @axe-core/playwright)
 docs/                     design system, milestone screenshots

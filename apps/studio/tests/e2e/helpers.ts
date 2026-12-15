@@ -13,6 +13,8 @@ export async function signIn(page: Page, email: string, next?: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(MOCK_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
+  // The Server Action sets the cookie and redirects; wait for that before navigating elsewhere.
+  await page.waitForURL((url) => url.pathname !== "/login");
 }
 
 export async function expectAccessible(page: Page) {
