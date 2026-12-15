@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:progress-achievementUnlocked.v1.schema.json",
+  "title": "achievementUnlocked payload v1",
+  "description": "An achievement unlocked on the device. Accepted once per installation and achievement key.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "achievementKey": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9._-]{1,64}$"
+    }
+  },
+  "required": [
+    "achievementKey"
+  ]
+}

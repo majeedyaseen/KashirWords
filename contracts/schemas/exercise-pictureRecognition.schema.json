@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:exercise-pictureRecognition.schema.json",
+  "title": "ExerciseStep.config for pictureRecognition (v1)",
+  "description": "Show a visual (image or legacy visual); pick the matching word. Additive changes only within v1; unknown properties are rejected by the backend.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "promptLanguage": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 35,
+      "description": "Language of the answer labels when shown as translations (BCP 47)"
+    }
+  }
+}

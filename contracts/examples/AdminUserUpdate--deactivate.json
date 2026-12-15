@@ -1,0 +1,7 @@
+{
+  "displayName": "Example Editor",
+  "roles": [
+    "contentEditor"
+  ],
+  "isActive": false
+}

@@ -1,0 +1,15 @@
+{
+  "code": "duplicate_word",
+  "message": "A word with this written form already exists",
+  "requestId": "studio-8e2d",
+  "details": [
+    {
+      "severity": "error",
+      "code": "duplicate_word",
+      "message": "Latn form matches an existing word",
+      "entityType": "word",
+      "entityId": "910c9ba8-1945-5240-b5a2-c05472e4e571",
+      "field": "writtenForms[0].value"
+    }
+  ]
+}

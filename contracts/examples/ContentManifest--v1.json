@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "schemaVersion": 1,
+  "minimumClientSchemaVersion": 1,
+  "publishedAt": "2026-12-16T10:00:00Z",
+  "packageUrl": "http://localhost:9000/kashir-words-assets/packages/v1/package.json",
+  "packageSha256": "e40d8f11dfe87663bfa8da6d5d95d5970de5e93ccac7dd2681daaaaa04cc7595",
+  "packageByteSize": 7233,
+  "assets": [
+    {
+      "id": "299ee0fe-064b-5e2e-9638-79f7f91fdbd0",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27376,
+      "sha256": "bad3d7e0cf8dff1dfae43bfa4cfd5d0eff2245e0815bc1d30f9108a207a56b9a",
+      "url": "http://localhost:9000/kashir-words-assets/assets/299ee0fe-064b-5e2e-9638-79f7f91fdbd0/v1.mp3",
+      "lessonIds": [
+        "deeb0660-d051-5b41-a23a-ec898ab21fb3"
+      ]
+    },
+    {
+      "id": "9030c7f7-c234-5a97-8278-c6b1b72ee066",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 45092,
+      "sha256": "b8d783bae14825b939fc38862d256c84137badcf88c35d9cabbdda858219c1bb",
+      "url": "http://localhost:9000/kashir-words-assets/assets/9030c7f7-c234-5a97-8278-c6b1b72ee066/v1.mp3",
+      "lessonIds": [
+        "deeb0660-d051-5b41-a23a-ec898ab21fb3"
+      ]
+    },
+    {
+      "id": "a1fe8d15-fbfc-58dd-b231-4ad454e076d3",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27819,
+      "sha256": "026f81563fc772cdbc59ce0e303b976d06592ed33243bc155ff6a3081c2cd5a9",
+      "url": "http://localhost:9000/kashir-words-assets/assets/a1fe8d15-fbfc-58dd-b231-4ad454e076d3/v1.mp3",
+      "lessonIds": [
+        "deeb0660-d051-5b41-a23a-ec898ab21fb3"
+      ]
+    },
+    {
+      "id": "330c31f9-6e56-57bc-bf8d-f8ccd3016af3",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 46263,
+      "sha256": "bddbf3eaddcf8d7a24d4a9494b4fa38e9261beaa1e9f99d55973af2cee2e8610",
+      "url": "http://localhost:9000/kashir-words-assets/assets/330c31f9-6e56-57bc-bf8d-f8ccd3016af3/v1.mp3",
+      "lessonIds": [
+        "deeb0660-d051-5b41-a23a-ec898ab21fb3"
+      ]
+    },
+    {
+      "id": "2cb8ae54-6cd1-5c2d-8587-b4dcf339adf5",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27812,
+      "sha256": "e3445715c0e0b5b06e79960d1147ea54302e9f542c267f9382fb3de85beb9a7e",
+      "url": "http://localhost:9000/kashir-words-assets/assets/2cb8ae54-6cd1-5c2d-8587-b4dcf339adf5/v1.mp3",
+      "lessonIds": [
+        "deeb0660-d051-5b41-a23a-ec898ab21fb3"
+      ]
+    }
+  ]
+}

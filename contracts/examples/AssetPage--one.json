@@ -1,0 +1,23 @@
+{
+  "items": [
+    {
+      "id": "299ee0fe-064b-5e2e-9638-79f7f91fdbd0",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27376,
+      "sha256": "bad3d7e0cf8dff1dfae43bfa4cfd5d0eff2245e0815bc1d30f9108a207a56b9a",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "brinjal.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": "http://localhost:9000/kashir-words-assets/assets/299ee0fe-064b-5e2e-9638-79f7f91fdbd0/v1.mp3",
+      "failureReasons": [],
+      "createdAt": "2026-12-16T10:00:00Z"
+    }
+  ],
+  "nextCursor": null
+}
