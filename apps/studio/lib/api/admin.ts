@@ -1,0 +1,83 @@
+import "server-only";
+
+import { requireSession } from "@/lib/auth/dal";
+import { authHeaders } from "@/lib/auth/flows";
+
+import { ApiError } from "./errors";
+import { getApiClient } from "./server";
+import type {
+  Category,
+  CategoryInput,
+  DashboardSummary,
+  Word,
+  WordInput,
+  WordPage,
+  WordQuery,
+} from "./types";
+
+/**
+ * Typed wrappers for the Studio's admin endpoints. Every call carries the signed-in editor's
+ * access token (never exposed to the browser) and throws ApiError on a non-2xx answer.
+ */
+async function authed() {
+  const session = await requireSession();
+  return { client: getApiClient(), headers: authHeaders(session) };
+}
+
+function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
+  if (result.data === undefined) throw ApiError.from(result.response.status, result.error);
+  return result.data;
+}
+
+export async function getDashboard(): Promise<DashboardSummary> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/dashboard", { headers }));
+}
+
+export async function listWords(query: WordQuery): Promise<WordPage> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/words", { headers, params: { query } }));
+}
+
+export async function getWord(id: string): Promise<Word> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/words/{id}", { headers, params: { path: { id } } }));
+}
+
+export async function createWord(input: WordInput): Promise<Word> {
+  const { client, headers } = await authed();
+  return unwrap(await client.POST("/admin/words", { headers, body: input }));
+}
+
+/** `revision` is sent as If-Match; a stale revision answers 412. */
+export async function updateWord(id: string, revision: number, input: WordInput): Promise<Word> {
+  const { client, headers } = await authed();
+  return unwrap(
+    await client.PATCH("/admin/words/{id}", {
+      headers,
+      params: { path: { id }, header: { "If-Match": String(revision) } },
+      body: input,
+    }),
+  );
+}
+
+export async function listCategories(): Promise<Category[]> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/categories", { headers }));
+}
+
+export async function createCategory(input: CategoryInput): Promise<Category> {
+  const { client, headers } = await authed();
+  return unwrap(await client.POST("/admin/categories", { headers, body: input }));
+}
+
+export async function updateCategory(id: string, input: CategoryInput): Promise<Category> {
+  const { client, headers } = await authed();
+  return unwrap(
+    await client.PATCH("/admin/categories/{id}", {
+      headers,
+      params: { path: { id } },
+      body: input,
+    }),
+  );
+}

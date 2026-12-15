@@ -6,13 +6,14 @@ import { getResponse } from "msw";
 
 import type { ApiErrorBody } from "@/lib/api/types";
 
+import { createMockContentHandlers } from "./mock-content-handlers";
 import { createMockHandlers } from "./mock-handlers";
 
 export function createMockFetch(
   baseUrl: string,
   options: { accessTtlSeconds: number },
 ): typeof fetch {
-  const handlers = createMockHandlers(baseUrl, options);
+  const handlers = [...createMockHandlers(baseUrl, options), ...createMockContentHandlers(baseUrl)];
 
   return async (input, init) => {
     const request = new Request(input, init);

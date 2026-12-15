@@ -50,11 +50,11 @@ function issueTokens(user: AdminUser, accessTtlSeconds: number): TokenPair {
   };
 }
 
-function error(status: number, code: string, message: string) {
+export function error(status: number, code: string, message: string) {
   return Response.json({ code, message, requestId: "mock" } satisfies ApiErrorBody, { status });
 }
 
-function userForAccessToken(request: Request): AdminUser | undefined {
+export function userForAccessToken(request: Request): AdminUser | undefined {
   const token = request.headers.get("authorization")?.replace(/^Bearer /, "");
   const claims = decode("access", token);
   return claims ? MOCK_ACCOUNTS.find((account) => account.id === claims.sub) : undefined;
