@@ -2,8 +2,14 @@
 // Generates lib/mocks/fixtures/legacy-content.ts from docs/CONTENT_INVENTORY.md (verbatim values
 // only: legacy IDs, English, legacy roman spellings, visuals, units). MOCK DATA ONLY — the real
 // seed package is produced by the Backend stream into contracts/seed/ (ADR-0003).
-import { readFileSync, writeFileSync } from "node:fs";
+// Audio byte sizes and SHA-256 are read (never written) from the legacy MP3s and must match the
+// inventory's Bytes and SHA-256 prefix columns, otherwise generation fails.
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+
+// Node ≥ 24 strips TypeScript types natively; media.ts has no runtime-only TS syntax.
+import { mp3DurationMs } from "../lib/assets/media.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const inventory = readFileSync(`${root}docs/CONTENT_INVENTORY.md`, "utf8");
@@ -20,9 +26,17 @@ for (const line of inventory.split("\n")) {
 const words = [];
 for (const line of inventory.split("\n")) {
   const m = line.match(
-    /^\| (\d+) \| `([\w.]+)` \| ([^|]+) \| ([^|]+) \| (emoji|numeral|color):([^|]+) \| ([\w-]+) \| `([^`]+)` \|/,
+    /^\| (\d+) \| `([\w.]+)` \| ([^|]+) \| ([^|]+) \| (emoji|numeral|color):([^|]+) \| ([\w-]+) \| `([^`]+)` \| (\d+) \| `([0-9a-f]{12})` \|/,
   );
   if (!m) continue;
+  const candidates = [`${root}KashirWords/${m[8]}`, `${root}apps/ios/KashirWords/${m[8]}`];
+  const file = candidates.find((path) => existsSync(path));
+  if (!file) throw new Error(`Legacy audio not found for ${m[2]}: ${m[8]}`);
+  const bytes = readFileSync(file);
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  if (bytes.length !== Number(m[9]) || !sha256.startsWith(m[10])) {
+    throw new Error(`${m[8]} does not match the inventory (bytes/SHA-256 prefix)`);
+  }
   words.push({
     legacyKey: m[2],
     english: m[3].trim(),
@@ -30,6 +44,9 @@ for (const line of inventory.split("\n")) {
     visual: { kind: m[5], value: m[6].trim() },
     unit: m[2].split(".")[0],
     audioPath: m[8],
+    audioBytes: bytes.length,
+    audioSha256: sha256,
+    audioDurationMs: mp3DurationMs(new Uint8Array(bytes)),
   });
 }
 

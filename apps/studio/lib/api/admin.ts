@@ -6,9 +6,13 @@ import { authHeaders } from "@/lib/auth/flows";
 import { ApiError } from "./errors";
 import { getApiClient } from "./server";
 import type {
+  Asset,
+  AssetQuery,
   Category,
   CategoryInput,
   DashboardSummary,
+  UploadIntent,
+  UploadIntentInput,
   Word,
   WordInput,
   WordPage,
@@ -79,5 +83,24 @@ export async function updateCategory(id: string, input: CategoryInput): Promise<
       params: { path: { id } },
       body: input,
     }),
+  );
+}
+
+export async function listAssets(query: AssetQuery = {}): Promise<Asset[]> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/assets", { headers, params: { query } }));
+}
+
+/** Creates the asset record and a presigned upload URL (the file itself never passes through Studio). */
+export async function createUploadIntent(input: UploadIntentInput): Promise<UploadIntent> {
+  const { client, headers } = await authed();
+  return unwrap(await client.POST("/admin/assets/upload-intents", { headers, body: input }));
+}
+
+/** The API verifies existence, size, SHA-256 and magic bytes; answers `ready` or `failed`. */
+export async function completeAsset(id: string): Promise<Asset> {
+  const { client, headers } = await authed();
+  return unwrap(
+    await client.POST("/admin/assets/{id}/complete", { headers, params: { path: { id } } }),
   );
 }

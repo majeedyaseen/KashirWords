@@ -5,7 +5,7 @@
  */
 import { createHash } from "node:crypto";
 
-import type { Category, Word } from "@/lib/api/types";
+import type { Asset, Category, Word } from "@/lib/api/types";
 
 import { LEGACY_LESSONS, LEGACY_UNITS, LEGACY_WORDS } from "./fixtures/legacy-content";
 
@@ -29,6 +29,12 @@ export interface MockContentStore {
   lessonCount: number;
   /** Words/categories created or edited since the seed (drives draftChangeCount). */
   changed: Set<string>;
+  /** Newest first. Legacy recordings have real sizes/SHA-256 but no bytes in the mock. */
+  assets: Map<string, Asset>;
+  /** Uploaded bytes (mock object storage), by asset id. */
+  blobs: Map<string, Uint8Array>;
+  /** One-time tokens standing in for presigned-URL signatures, by asset id. */
+  uploadTokens: Map<string, string>;
 }
 
 function seed(): MockContentStore {
@@ -48,7 +54,25 @@ function seed(): MockContentStore {
   });
 
   const words = new Map<string, Word>();
+  const assets = new Map<string, Asset>();
   for (const legacy of LEGACY_WORDS) {
+    const audioId = uuidV5(`asset:${legacy.audioPath}`);
+    assets.set(audioId, {
+      id: audioId,
+      kind: "audio",
+      mimeType: "audio/mpeg",
+      byteSize: legacy.audioBytes,
+      sha256: legacy.audioSha256,
+      version: 1,
+      replacesAssetId: null,
+      durationMs: legacy.audioDurationMs,
+      width: null,
+      height: null,
+      altText: null,
+      status: "ready",
+      deliveryUrl: null,
+      failureReasons: [],
+    });
     const id = uuidV5(`word:${legacy.legacyKey}`);
     words.set(id, {
       id,
@@ -59,7 +83,7 @@ function seed(): MockContentStore {
       translations: [{ language: "en", value: legacy.english }],
       notes: null,
       categoryIds: [uuidV5(`category:${legacy.unit}`)],
-      audioAssetId: uuidV5(`asset:${legacy.audioPath}`),
+      audioAssetId: audioId,
       imageAssetIds: [],
       primaryImageAssetId: null,
       visual: { kind: legacy.visual.kind, value: legacy.visual.value },
@@ -68,7 +92,15 @@ function seed(): MockContentStore {
     });
   }
 
-  return { words, categories, lessonCount: LEGACY_LESSONS.length, changed: new Set() };
+  return {
+    words,
+    categories,
+    lessonCount: LEGACY_LESSONS.length,
+    changed: new Set(),
+    assets,
+    blobs: new Map(),
+    uploadTokens: new Map(),
+  };
 }
 
 const globalStore = globalThis as typeof globalThis & { __kwStudioMockStore?: MockContentStore };

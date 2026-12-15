@@ -71,6 +71,18 @@ function validateWord(input: Partial<WordInput>): ValidationIssue[] {
   (input.categoryIds ?? []).forEach((id, i) => {
     if (!store.categories.has(id)) issues.push(issue(`categoryIds[${i}]`, "Unknown category."));
   });
+  const readyAsset = (id: string, kind: "audio" | "image") => {
+    const asset = store.assets.get(id);
+    return asset?.kind === kind && asset.status === "ready";
+  };
+  if (input.audioAssetId && !readyAsset(input.audioAssetId, "audio"))
+    issues.push(issue("audioAssetId", "Audio must be a ready audio asset."));
+  (input.imageAssetIds ?? []).forEach((id, i) => {
+    if (!readyAsset(id, "image"))
+      issues.push(issue(`imageAssetIds[${i}]`, "Images must be ready image assets."));
+  });
+  if (input.primaryImageAssetId && !(input.imageAssetIds ?? []).includes(input.primaryImageAssetId))
+    issues.push(issue("primaryImageAssetId", "The primary image must be one of the images."));
   return issues;
 }
 
@@ -156,7 +168,9 @@ export function createMockContentHandlers(baseUrl: string) {
         lessonCount: store.lessonCount,
         draftChangeCount: store.changed.size,
         activeVersion: null,
-        assetsPendingCount: 0,
+        assetsPendingCount: [...store.assets.values()].filter(
+          (a) => a.status === "pendingUpload" || a.status === "processing",
+        ).length,
         recentPublications: [],
       } satisfies DashboardSummary);
     }),

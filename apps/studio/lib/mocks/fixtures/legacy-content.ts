@@ -102,6 +102,9 @@ export const LEGACY_WORDS = [
     },
     unit: "vegetables",
     audioPath: "SoundResource/Vegetables/brinjal.mp3",
+    audioBytes: 27376,
+    audioSha256: "bad3d7e0cf8dff1dfae43bfa4cfd5d0eff2245e0815bc1d30f9108a207a56b9a",
+    audioDurationMs: 1152,
   },
   {
     legacyKey: "vegetables.capsicum",
@@ -113,6 +116,9 @@ export const LEGACY_WORDS = [
     },
     unit: "vegetables",
     audioPath: "SoundResource/Vegetables/capsicum.mp3",
+    audioBytes: 45092,
+    audioSha256: "b8d783bae14825b939fc38862d256c84137badcf88c35d9cabbdda858219c1bb",
+    audioDurationMs: 1896,
   },
   {
     legacyKey: "vegetables.carrot",
@@ -124,6 +130,9 @@ export const LEGACY_WORDS = [
     },
     unit: "vegetables",
     audioPath: "SoundResource/Vegetables/carrot.mp3",
+    audioBytes: 27819,
+    audioSha256: "026f81563fc772cdbc59ce0e303b976d06592ed33243bc155ff6a3081c2cd5a9",
+    audioDurationMs: 1176,
   },
   {
     legacyKey: "vegetables.cucumber",
@@ -135,6 +144,9 @@ export const LEGACY_WORDS = [
     },
     unit: "vegetables",
     audioPath: "SoundResource/Vegetables/cucumber.mp3",
+    audioBytes: 46263,
+    audioSha256: "bddbf3eaddcf8d7a24d4a9494b4fa38e9261beaa1e9f99d55973af2cee2e8610",
+    audioDurationMs: 1944,
   },
   {
     legacyKey: "vegetables.onion",
@@ -146,6 +158,9 @@ export const LEGACY_WORDS = [
     },
     unit: "vegetables",
     audioPath: "SoundResource/Vegetables/onion.mp3",
+    audioBytes: 27812,
+    audioSha256: "e3445715c0e0b5b06e79960d1147ea54302e9f542c267f9382fb3de85beb9a7e",
+    audioDurationMs: 1176,
   },
   {
     legacyKey: "vegetables.peas",
@@ -157,6 +172,9 @@ export const LEGACY_WORDS = [
     },
     unit: "vegetables",
     audioPath: "SoundResource/Vegetables/peas.mp3",
+    audioBytes: 27812,
+    audioSha256: "25399240b1eab468d458ce7e502c9e56a80cd65cdaa740fbeae5cf8e3dbeb2d7",
+    audioDurationMs: 1176,
   },
   {
     legacyKey: "vegetables.potato",
@@ -168,6 +186,9 @@ export const LEGACY_WORDS = [
     },
     unit: "vegetables",
     audioPath: "SoundResource/Vegetables/potato.mp3",
+    audioBytes: 28964,
+    audioSha256: "93005e40d44df36202ad3b5329f6439d704e0621ae367cf9e20b265a1ca64033",
+    audioDurationMs: 1224,
   },
   {
     legacyKey: "vegetables.spinach",
@@ -179,6 +200,9 @@ export const LEGACY_WORDS = [
     },
     unit: "vegetables",
     audioPath: "SoundResource/Vegetables/spinach.mp3",
+    audioBytes: 27299,
+    audioSha256: "1d3580a8ac85e5154d6ecab07921770de9bc1c470418639167e2a0d58b27cf12",
+    audioDurationMs: 1152,
   },
   {
     legacyKey: "vegetables.tomato",
@@ -190,6 +214,9 @@ export const LEGACY_WORDS = [
     },
     unit: "vegetables",
     audioPath: "SoundResource/Vegetables/tomato.mp3",
+    audioBytes: 30923,
+    audioSha256: "21bade902f47c2205015723512dfa41041f85ccd99dac5f6eb9871d00323d577",
+    audioDurationMs: 1296,
   },
   {
     legacyKey: "vegetables.turnip",
@@ -201,6 +228,9 @@ export const LEGACY_WORDS = [
     },
     unit: "vegetables",
     audioPath: "SoundResource/Vegetables/turnip.mp3",
+    audioBytes: 27845,
+    audioSha256: "a88ff6b0cfdcc5eb8e472190b5e927ab59658b4b003475077c8929796c47244a",
+    audioDurationMs: 1176,
   },
   {
     legacyKey: "relations.brother",
@@ -212,6 +242,9 @@ export const LEGACY_WORDS = [
     },
     unit: "relations",
     audioPath: "SoundResource/Relations/brother.mp3",
+    audioBytes: 36488,
+    audioSha256: "a800e06bf1783ef4f280eb9a99fbecd7449b10b775aedb5bea9ca0b8d9defbc4",
+    audioDurationMs: 1536,
   },
   {
     legacyKey: "relations.father",
@@ -223,6 +256,9 @@ export const LEGACY_WORDS = [
     },
     unit: "relations",
     audioPath: "SoundResource/Relations/father.mp3",
+    audioBytes: 35901,
+    audioSha256: "2cb1870accfc94c38b300694bfa651e77d11554ecfb2631c51a0c54c4f19610c",
+    audioDurationMs: 1512,
   },
   {
     legacyKey: "relations.grandfather",
@@ -234,6 +270,9 @@ export const LEGACY_WORDS = [
     },
     unit: "relations",
     audioPath: "SoundResource/Relations/grandfather.mp3",
+    audioBytes: 22121,
+    audioSha256: "0711dee80482f97f34e786abcd84be4ba30bfc47d55554997b9a0d56bff0ccb0",
+    audioDurationMs: 936,
   },
   {
     legacyKey: "relations.grandmother",
@@ -245,6 +284,9 @@ export const LEGACY_WORDS = [
     },
     unit: "relations",
     audioPath: "SoundResource/Relations/grandmother.mp3",
+    audioBytes: 27845,
+    audioSha256: "14923e1a7abdda55d800bb58d49212423c612579bcfbf0ce076e72511d090b31",
+    audioDurationMs: 1176,
   },
   {
     legacyKey: "relations.mother",
@@ -256,6 +298,9 @@ export const LEGACY_WORDS = [
     },
     unit: "relations",
     audioPath: "SoundResource/Relations/mother.mp3",
+    audioBytes: 32996,
+    audioSha256: "3f4312c2b3d0a6e74a40469b03c2b80feca1aa272a9d45b0ef6884df59b2d7a6",
+    audioDurationMs: 1392,
   },
   {
     legacyKey: "relations.sister",
@@ -267,6 +312,9 @@ export const LEGACY_WORDS = [
     },
     unit: "relations",
     audioPath: "SoundResource/Relations/sister.mp3",
+    audioBytes: 33028,
+    audioSha256: "4e0815a9faee5ac66bbf734607437c1941c941aecca8b22ffa62040b728d771b",
+    audioDurationMs: 1392,
   },
   {
     legacyKey: "colors.black",
@@ -278,6 +326,9 @@ export const LEGACY_WORDS = [
     },
     unit: "colors",
     audioPath: "SoundResource/Colors/black.mp3",
+    audioBytes: 33033,
+    audioSha256: "97335504e5066b2e48613f50fee89957b8127249d8301ef57ead092e6613fe2f",
+    audioDurationMs: 1392,
   },
   {
     legacyKey: "colors.blonde",
@@ -289,6 +340,9 @@ export const LEGACY_WORDS = [
     },
     unit: "colors",
     audioPath: "SoundResource/Colors/blonde.mp3",
+    audioBytes: 31874,
+    audioSha256: "5152730d818eb0c75cccd95a95119f88f548f83e555fd0b6c46ec9a69c8333a3",
+    audioDurationMs: 1344,
   },
   {
     legacyKey: "colors.green",
@@ -300,6 +354,9 @@ export const LEGACY_WORDS = [
     },
     unit: "colors",
     audioPath: "SoundResource/Colors/green.mp3",
+    audioBytes: 34792,
+    audioSha256: "c2bac7d2a4a3cdcb421f5e8b958aafffd19ab69c6490c492958f6da792813daa",
+    audioDurationMs: 1464,
   },
   {
     legacyKey: "colors.red",
@@ -311,6 +368,9 @@ export const LEGACY_WORDS = [
     },
     unit: "colors",
     audioPath: "SoundResource/Colors/red.mp3",
+    audioBytes: 33629,
+    audioSha256: "b8a29087a6ffbf0b5860620120e0be75b4d737a514827769387111e01e5b3786",
+    audioDurationMs: 1416,
   },
   {
     legacyKey: "colors.white",
@@ -322,6 +382,9 @@ export const LEGACY_WORDS = [
     },
     unit: "colors",
     audioPath: "SoundResource/Colors/white.mp3",
+    audioBytes: 30176,
+    audioSha256: "39c96fecaa8b1b500495160b3d377371e605ddb04eae1c79484748c5672f9e6f",
+    audioDurationMs: 1272,
   },
   {
     legacyKey: "numbers.one",
@@ -333,6 +396,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/one.mp3",
+    audioBytes: 27314,
+    audioSha256: "eaef85756a6a5c777b453823054813fda81db51be00ec52166348baed8238276",
+    audioDurationMs: 1152,
   },
   {
     legacyKey: "numbers.two",
@@ -344,6 +410,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/two.mp3",
+    audioBytes: 26157,
+    audioSha256: "4db30d9f803bf6f9eee64ce8945d259a44778b04fdae1c0337012b8149d8aed9",
+    audioDurationMs: 1104,
   },
   {
     legacyKey: "numbers.three",
@@ -355,6 +424,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/three.mp3",
+    audioBytes: 30717,
+    audioSha256: "2301e2ff8f258dfb83b8f6fb7c075af6a856af40f2129f4d6638debe017784da",
+    audioDurationMs: 1296,
   },
   {
     legacyKey: "numbers.four",
@@ -366,6 +438,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/four.mp3",
+    audioBytes: 28964,
+    audioSha256: "cf45d83b03e4c89ee15e31baf46ce325220b5e8f04f19aefb5737427298da3d6",
+    audioDurationMs: 1224,
   },
   {
     legacyKey: "numbers.five",
@@ -377,6 +452,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/five.mp3",
+    audioBytes: 22073,
+    audioSha256: "cdf08e34d221d9b45852a92687cc3c7ea41cd26198742b7932acffb9f2981bad",
+    audioDurationMs: 936,
   },
   {
     legacyKey: "numbers.six",
@@ -388,6 +466,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/six.mp3",
+    audioBytes: 24385,
+    audioSha256: "c09dc94c80b82ffbaa7e903ebd910e4069d1b1234e11aadf44467f8fdadbace4",
+    audioDurationMs: 1032,
   },
   {
     legacyKey: "numbers.seven",
@@ -399,6 +480,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/seven.mp3",
+    audioBytes: 24356,
+    audioSha256: "28cb6e33f4418e6480c57ed40de36f19cb3f6c61b38765a7e129afe5f433e40c",
+    audioDurationMs: 1032,
   },
   {
     legacyKey: "numbers.eight",
@@ -410,6 +494,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/eight.mp3",
+    audioBytes: 28964,
+    audioSha256: "96d2caecf6b7b091083f5bd9fb8ac0ffd3602e499cc399d1f2363410ebf6915a",
+    audioDurationMs: 1224,
   },
   {
     legacyKey: "numbers.nine",
@@ -421,6 +508,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/nine.mp3",
+    audioBytes: 27272,
+    audioSha256: "402968b8338aef510c9530e42254febc1acc1e439a87578980c24152aaf6f245",
+    audioDurationMs: 1152,
   },
   {
     legacyKey: "numbers.ten",
@@ -432,6 +522,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/ten.mp3",
+    audioBytes: 23220,
+    audioSha256: "7b0da86b32cd57cae3f63916a97dc1edd820ec6225e350d3326d1202c153020f",
+    audioDurationMs: 984,
   },
   {
     legacyKey: "numbers.eleven",
@@ -443,6 +536,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/eleven.mp3",
+    audioBytes: 27282,
+    audioSha256: "ccd2b7108a596869ce511e4124f5a29d3e9f7b905ed989163adeefc701b903d4",
+    audioDurationMs: 1152,
   },
   {
     legacyKey: "numbers.twelve",
@@ -454,6 +550,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/twelve.mp3",
+    audioBytes: 35932,
+    audioSha256: "71493606940e478f623720271aecdfa6b093bd784786c3b780816c010bbdd81a",
+    audioDurationMs: 1512,
   },
   {
     legacyKey: "numbers.thirteen",
@@ -465,6 +564,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/thirteen.mp3",
+    audioBytes: 32996,
+    audioSha256: "d132389642d1f44c8f5642e2f2b461de28b47ede03a12c3a7377fddb95c5856e",
+    audioDurationMs: 1392,
   },
   {
     legacyKey: "numbers.fourteen",
@@ -476,6 +578,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/fourteen.mp3",
+    audioBytes: 35952,
+    audioSha256: "7e049ba93237d725744964c5bc1be95c67eaba75541eb1f50bad01dd5bbdb243",
+    audioDurationMs: 1512,
   },
   {
     legacyKey: "numbers.fifteen",
@@ -487,6 +592,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/fifteen.mp3",
+    audioBytes: 35920,
+    audioSha256: "0f9a4c1aa1fda0782abdca9d282f4e72f953e2bb123ca69b35e3cb692d401ba1",
+    audioDurationMs: 1512,
   },
   {
     legacyKey: "numbers.sixteen",
@@ -498,6 +606,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/sixteen.mp3",
+    audioBytes: 31906,
+    audioSha256: "5fc974ba9e944302a280608e83819a0893b9dd6b98a9a11d476af046eb72f811",
+    audioDurationMs: 1344,
   },
   {
     legacyKey: "numbers.seventeen",
@@ -509,6 +620,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/seventeen.mp3",
+    audioBytes: 43412,
+    audioSha256: "61dad81f422a89f63203f5d30f6aa14366be41bc9fa426579d463077f535915c",
+    audioDurationMs: 1824,
   },
   {
     legacyKey: "numbers.eighteen",
@@ -520,6 +634,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/eighteen.mp3",
+    audioBytes: 36505,
+    audioSha256: "87f3cc0e8bc379a8c9ab227b983f024d28f567aba8b856954c9bb480e5e7e57a",
+    audioDurationMs: 1536,
   },
   {
     legacyKey: "numbers.nineteen",
@@ -531,6 +648,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/nineteen.mp3",
+    audioBytes: 27261,
+    audioSha256: "161ec9bf5bd9c0597ac825ee050ef401f27131e0e5571d4ff9e4b00df198c920",
+    audioDurationMs: 1152,
   },
   {
     legacyKey: "numbers.twenty",
@@ -542,6 +662,9 @@ export const LEGACY_WORDS = [
     },
     unit: "numbers",
     audioPath: "SoundResource/Numbers/twenty.mp3",
+    audioBytes: 23240,
+    audioSha256: "88f9229e7aa37b3cabd95aa9356b0b9b519880b93a53563ae4878d77e767a682",
+    audioDurationMs: 984,
   },
   {
     legacyKey: "fruits.apple",
@@ -553,6 +676,9 @@ export const LEGACY_WORDS = [
     },
     unit: "fruits",
     audioPath: "SoundResource/Fruits/apple.mp3",
+    audioBytes: 33049,
+    audioSha256: "dfcdf52f3de8e9c92c431b3aca0fe36056c458cc8fd26c1409d2db0ee32a0864",
+    audioDurationMs: 1392,
   },
   {
     legacyKey: "fruits.banana",
@@ -564,6 +690,9 @@ export const LEGACY_WORDS = [
     },
     unit: "fruits",
     audioPath: "SoundResource/Fruits/banana.mp3",
+    audioBytes: 29005,
+    audioSha256: "3557f5eadb431d01c793a6ebde4c0873a0dff765e1afa10a9bf47b45d9f50a55",
+    audioDurationMs: 1224,
   },
   {
     legacyKey: "fruits.grapes",
@@ -575,6 +704,9 @@ export const LEGACY_WORDS = [
     },
     unit: "fruits",
     audioPath: "SoundResource/Fruits/grapes.mp3",
+    audioBytes: 27865,
+    audioSha256: "7e77a226f966bd6bd27a16c819c8f4dda9f614c823333fe60bb89d9ddfa342f0",
+    audioDurationMs: 1176,
   },
   {
     legacyKey: "fruits.mango",
@@ -586,6 +718,9 @@ export const LEGACY_WORDS = [
     },
     unit: "fruits",
     audioPath: "SoundResource/Fruits/mango.mp3",
+    audioBytes: 29102,
+    audioSha256: "7f737e4c9f0584fd8641c39eef15d543125c8af04c9c7db7493c85e7586604c9",
+    audioDurationMs: 1224,
   },
   {
     legacyKey: "fruits.melon",
@@ -597,6 +732,9 @@ export const LEGACY_WORDS = [
     },
     unit: "fruits",
     audioPath: "SoundResource/Fruits/melon.mp3",
+    audioBytes: 27258,
+    audioSha256: "424532e21a632a5901ddb87b274e063a3e06fc8dc9a3bbbe87cd03beb474e39a",
+    audioDurationMs: 1152,
   },
   {
     legacyKey: "fruits.orange",
@@ -608,6 +746,9 @@ export const LEGACY_WORDS = [
     },
     unit: "fruits",
     audioPath: "SoundResource/Fruits/orange.mp3",
+    audioBytes: 33052,
+    audioSha256: "8d69bfa1c1013b4f48a30c06ab9581dd2dbad740636b213645afd0123b29f4c9",
+    audioDurationMs: 1392,
   },
   {
     legacyKey: "fruits.pear",
@@ -619,6 +760,9 @@ export const LEGACY_WORDS = [
     },
     unit: "fruits",
     audioPath: "SoundResource/Fruits/pear.mp3",
+    audioBytes: 30692,
+    audioSha256: "1e537efc8d6ae8f776b1bb9741f45e7abe61b6e50e4ffadef425e680d2cc2eba",
+    audioDurationMs: 1296,
   },
   {
     legacyKey: "fruits.plum",
@@ -630,6 +774,9 @@ export const LEGACY_WORDS = [
     },
     unit: "fruits",
     audioPath: "SoundResource/Fruits/plum.mp3",
+    audioBytes: 33605,
+    audioSha256: "06923f8d8ecfba5dcbafe7d0650756a79c582178b2eb907cc20051231fca4dee",
+    audioDurationMs: 1416,
   },
   {
     legacyKey: "fruits.pomegranade",
@@ -641,6 +788,9 @@ export const LEGACY_WORDS = [
     },
     unit: "fruits",
     audioPath: "SoundResource/Fruits/pomegranade.mp3",
+    audioBytes: 34775,
+    audioSha256: "999a6545a5cdb22735ce4aa9ad7fd1e508415b9ba1604fb33fc127e8977b0680",
+    audioDurationMs: 1464,
   },
   {
     legacyKey: "fruits.watermelon",
@@ -652,6 +802,9 @@ export const LEGACY_WORDS = [
     },
     unit: "fruits",
     audioPath: "SoundResource/Fruits/watermelon.mp3",
+    audioBytes: 27870,
+    audioSha256: "968f78f0f028eb82a91f73a9aac197251e595c7aa18585cb62213eceb950373c",
+    audioDurationMs: 1176,
   },
   {
     legacyKey: "animals.bear",
@@ -663,6 +816,9 @@ export const LEGACY_WORDS = [
     },
     unit: "animals",
     audioPath: "SoundResource/Animals/bear.mp3",
+    audioBytes: 30116,
+    audioSha256: "d3642690c10c2dcba7f6e31ac762351d55713eb3323307460001498a11e8de4f",
+    audioDurationMs: 1272,
   },
   {
     legacyKey: "animals.cat",
@@ -674,6 +830,9 @@ export const LEGACY_WORDS = [
     },
     unit: "animals",
     audioPath: "SoundResource/Animals/cat.mp3",
+    audioBytes: 27286,
+    audioSha256: "e3f535c066850ce3c75fa43698806e766d576541536336c5bc356b7aacb2f99e",
+    audioDurationMs: 1152,
   },
   {
     legacyKey: "animals.cow",
@@ -685,6 +844,9 @@ export const LEGACY_WORDS = [
     },
     unit: "animals",
     audioPath: "SoundResource/Animals/cow.mp3",
+    audioBytes: 30155,
+    audioSha256: "af789d26a88fe4ccc2c5c75ce55e9e6304b69ffa4a068f7451cc5e538626313c",
+    audioDurationMs: 1272,
   },
   {
     legacyKey: "animals.dog",
@@ -696,6 +858,9 @@ export const LEGACY_WORDS = [
     },
     unit: "animals",
     audioPath: "SoundResource/Animals/dog.mp3",
+    audioBytes: 44532,
+    audioSha256: "c1e8367e5f829cac59e0af24f8cc9be31a5c147dec153016a34dd3a16c38f1d4",
+    audioDurationMs: 1872,
   },
   {
     legacyKey: "animals.horse",
@@ -707,6 +872,9 @@ export const LEGACY_WORDS = [
     },
     unit: "animals",
     audioPath: "SoundResource/Animals/horse.mp3",
+    audioBytes: 24932,
+    audioSha256: "7e2db46be4402e2d15c218fb335979e6ffd410433ae2f6770f81b78f4f2aa92e",
+    audioDurationMs: 1056,
   },
   {
     legacyKey: "animals.monkey",
@@ -718,6 +886,9 @@ export const LEGACY_WORDS = [
     },
     unit: "animals",
     audioPath: "SoundResource/Animals/monkey.mp3",
+    audioBytes: 33600,
+    audioSha256: "397dd180683835fa582f5046ff7e4489187f167c960422998b3a2366e1bed9b6",
+    audioDurationMs: 1416,
   },
   {
     legacyKey: "animals.rabbit",
@@ -729,6 +900,9 @@ export const LEGACY_WORDS = [
     },
     unit: "animals",
     audioPath: "SoundResource/Animals/rabbit.mp3",
+    audioBytes: 39374,
+    audioSha256: "5273cd8c3691632d90bde119833652e70a7ba358ac4f46a7d9054f8c91adf34a",
+    audioDurationMs: 1656,
   },
   {
     legacyKey: "animals.rat",
@@ -740,6 +914,9 @@ export const LEGACY_WORDS = [
     },
     unit: "animals",
     audioPath: "SoundResource/Animals/rat.mp3",
+    audioBytes: 36511,
+    audioSha256: "d06d073a94b76bc62feb6f31456f43f6884ee3401330d6c5ffde1c94d5118131",
+    audioDurationMs: 1536,
   },
   {
     legacyKey: "animals.tiger",
@@ -751,6 +928,9 @@ export const LEGACY_WORDS = [
     },
     unit: "animals",
     audioPath: "SoundResource/Animals/tiger.mp3",
+    audioBytes: 30744,
+    audioSha256: "860e5ef3adede7006d66577a98a47d9fc4de78e27006d78b0ec9fa9e7715114c",
+    audioDurationMs: 1296,
   },
   {
     legacyKey: "animals.wolf",
@@ -762,5 +942,8 @@ export const LEGACY_WORDS = [
     },
     unit: "animals",
     audioPath: "SoundResource/Animals/wolf.mp3",
+    audioBytes: 31844,
+    audioSha256: "64f9328a403961806772ec5cd4b68c7f88d183d7497c3ecd80073490a0cac72e",
+    audioDurationMs: 1344,
   },
 ] as const;

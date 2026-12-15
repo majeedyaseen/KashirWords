@@ -24,3 +24,12 @@ export type WordPage =
 export type WordQuery = NonNullable<paths["/admin/words"]["get"]["parameters"]["query"]>;
 export type DashboardSummary =
   paths["/admin/dashboard"]["get"]["responses"]["200"]["content"]["application/json"];
+
+export type Asset = Schemas["Asset"];
+export type AssetStatus = Schemas["AssetStatus"];
+export type AssetKind = Asset["kind"];
+export type AssetQuery = NonNullable<paths["/admin/assets"]["get"]["parameters"]["query"]>;
+export type UploadIntentInput =
+  paths["/admin/assets/upload-intents"]["post"]["requestBody"]["content"]["application/json"];
+export type UploadIntent =
+  paths["/admin/assets/upload-intents"]["post"]["responses"]["201"]["content"]["application/json"];
