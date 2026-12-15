@@ -20,6 +20,7 @@ final class ContentContractTests: XCTestCase {
             (.word, "animals.wolf", "1b8ba872-fd61-510b-8d87-1f9e59f6a8c6"),
             (.lesson, "vegetables-1", "deeb0660-d051-5b41-a23a-ec898ab21fb3"),
             (.category, "vegetables", "136ba0a1-9850-5ac7-8c88-155565da755a"),
+            (.unit, "vegetables", "d1551da5-e254-5cd6-a9e3-25f7c7776756"),
             (.course, "kashmiri-basics", "15faf3ad-a58a-5dc3-8e7b-34f37f744367"),
             (.asset, "SoundResource/Vegetables/brinjal.mp3", "299ee0fe-064b-5e2e-9638-79f7f91fdbd0")
         ]
@@ -159,24 +160,48 @@ final class ContentContractTests: XCTestCase {
         guard !files.isEmpty else {
             throw XCTSkip("contracts/examples/ does not exist yet (Backend M1); iOS-local fixtures cover decoding")
         }
-        let decoders: [(String, (Data) throws -> Void)] = [
-            ("manifest", { _ = try JSONDecoder().decode(Contract.ContentManifest.self, from: $0) }),
-            ("package", { _ = try JSONDecoder().decode(Contract.ContentPackage.self, from: $0) }),
-            ("word", { _ = try JSONDecoder().decode(Contract.Word.self, from: $0) }),
-            ("category", { _ = try JSONDecoder().decode(Contract.Category.self, from: $0) }),
-            ("lesson", { _ = try JSONDecoder().decode(Contract.Lesson.self, from: $0) }),
-            ("learning-path", { _ = try JSONDecoder().decode(Contract.LearningPath.self, from: $0) }),
-            ("asset", { _ = try JSONDecoder().decode(Contract.Asset.self, from: $0) }),
-            ("reward", { _ = try JSONDecoder().decode(Contract.RewardConfiguration.self, from: $0) })
+        // Fixtures are named `<SchemaName>--<variant>.json` (contracts/examples/README.md).
+        let legacy = try LegacyContentSource().load(bundle: .main)
+        let bundled = BundledAssetIndex(bundle: .main, content: legacy)
+        let configuration = try AppContentConfiguration.bundled(.main)
+        let decoders: [String: (Data) throws -> Void] = [
+            "ContentManifest": { data in
+                let manifest = try JSONDecoder().decode(Contract.ContentManifest.self, from: data)
+                // Seed recordings in a manifest must be the bundled MP3s, byte for byte.
+                for asset in manifest.assets where bundled.urls[asset.id] != nil {
+                    XCTAssertNotNil(bundled.url(for: asset.id, sha256: asset.sha256), "asset \(asset.id) hash differs from the bundled MP3")
+                }
+            },
+            "ContentPackage": { data in
+                let package = try JSONDecoder().decode(Contract.ContentPackage.self, from: data)
+                let content = try ContentPackageMapper().map(package, configuration: configuration)
+                XCTAssertFalse(content.words.isEmpty)
+                for word in content.words {
+                    if let key = word.legacyKey { XCTAssertEqual(word.id, SeedIdentity.id(.word, key), key) }
+                }
+                for lesson in content.allLessons {
+                    if let key = lesson.legacyKey { XCTAssertEqual(lesson.id, SeedIdentity.id(.lesson, key), key) }
+                }
+            },
+            "Word": { _ = try JSONDecoder().decode(Contract.Word.self, from: $0) },
+            "Category": { _ = try JSONDecoder().decode(Contract.Category.self, from: $0) },
+            "Lesson": { _ = try JSONDecoder().decode(Contract.Lesson.self, from: $0) },
+            "LearningPath": { _ = try JSONDecoder().decode(Contract.LearningPath.self, from: $0) },
+            "Asset": { _ = try JSONDecoder().decode(Contract.Asset.self, from: $0) },
+            "RewardConfiguration": { _ = try JSONDecoder().decode(Contract.RewardConfiguration.self, from: $0) },
+            "Error": { _ = try JSONDecoder().decode(Contract.ErrorBody.self, from: $0) }
         ]
+        var decoded = 0
         for file in files {
             let data = try Data(contentsOf: file)
             XCTAssertNoThrow(try JSONSerialization.jsonObject(with: data), file.lastPathComponent)
-            let name = file.lastPathComponent.lowercased()
-            if let decoder = decoders.first(where: { name.contains($0.0) })?.1 {
-                XCTAssertNoThrow(try decoder(data), file.lastPathComponent)
+            let schema = file.deletingPathExtension().lastPathComponent.components(separatedBy: "--")[0]
+            if let decode = decoders[schema] {
+                XCTAssertNoThrow(try decode(data), file.lastPathComponent)
+                decoded += 1
             }
         }
+        XCTAssertGreaterThan(decoded, 0, "no example matched a schema iOS decodes")
     }
 
     // MARK: - Fixtures

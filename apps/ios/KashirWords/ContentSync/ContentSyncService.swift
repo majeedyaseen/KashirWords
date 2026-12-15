@@ -128,6 +128,9 @@ actor ContentSyncService {
         } catch {
             return .failed(Self.failure(from: error))
         }
+        if let expected = manifest.packageByteSize, expected != packageData.count {
+            return .failed(.packageChecksumMismatch)
+        }
         guard Checksum.matches(packageData, sha256: manifest.packageSha256) else {
             return .failed(.packageChecksumMismatch)
         }
@@ -197,6 +200,17 @@ actor ContentSyncService {
         }
     }
 
+    /// Playable file extension: from the MIME type when the manifest gives one, else the URL.
+    static func fileExtension(for asset: Contract.ManifestAsset, url: URL?) -> String {
+        switch asset.mimeType?.lowercased() {
+        case "audio/mpeg": return "mp3"
+        case "image/png": return "png"
+        case "image/jpeg": return "jpg"
+        case "image/webp": return "webp"
+        default: return url?.pathExtension ?? ""
+        }
+    }
+
     // MARK: - Private
 
     private func fetch(_ assets: [Contract.ManifestAsset]) async throws -> Int {
@@ -208,7 +222,7 @@ actor ContentSyncService {
                 continue
             }
             let data = try await retry.run { [api] in try await api.download(asset.url) }
-            let fileExtension = (try? api.resolve(asset.url).pathExtension) ?? ""
+            let fileExtension = Self.fileExtension(for: asset, url: try? api.resolve(asset.url))
             do {
                 try cache.install(data, for: key, byteSize: asset.byteSize, fileExtension: fileExtension)
             } catch is AssetCache.CacheError {

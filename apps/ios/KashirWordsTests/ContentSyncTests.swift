@@ -119,6 +119,21 @@ final class ContentSyncTests: XCTestCase {
         XCTAssertEqual(try fixture.repository().loadActiveContent().origin, .downloaded(version: 5))
     }
 
+    func testPackageByteSizeIsCheckedWhenTheManifestGivesIt() async throws {
+        try fixture.publish(version: 5, packageByteSize: 1)
+        let result = await fixture.service().sync()
+        XCTAssertEqual(result, .failed(.packageChecksumMismatch))
+        XCTAssertNil(fixture.store.state())
+    }
+
+    func testCachedFileExtensionComesFromTheMIMETypeWhenGiven() {
+        let asset = Contract.ManifestAsset(id: UUID(), kind: .audio, byteSize: 1, sha256: "", url: "https://cdn.example.test/blob")
+        XCTAssertEqual(ContentSyncService.fileExtension(for: asset, url: URL(string: asset.url)), "")
+        var mp3 = asset
+        mp3.mimeType = "audio/mpeg"
+        XCTAssertEqual(ContentSyncService.fileExtension(for: mp3, url: URL(string: asset.url)), "mp3")
+    }
+
     func testBadAssetChecksumIsNotActivatedOrCached() async throws {
         try fixture.publish(version: 5)
         let service = fixture.service()
@@ -374,6 +389,7 @@ final class SyncFixture {
         assetBytes: [UUID: Data] = [:],
         servedBytes: [UUID: Data] = [:],
         packageSha256: String? = nil,
+        packageByteSize: Int? = nil,
         minimumClientSchemaVersion: Int = 1
     ) throws {
         var package = package ?? ContentContractTests.contractPackage(from: legacy)
@@ -397,6 +413,7 @@ final class SyncFixture {
             publishedAt: "2026-12-16T00:00:00Z",
             packageUrl: "http://localhost:8080/v1/content/versions/\(version)",
             packageSha256: packageSha256 ?? Checksum.sha256Hex(packageData),
+            packageByteSize: packageByteSize ?? packageData.count,
             assets: assets
         )
         lastManifest = manifest

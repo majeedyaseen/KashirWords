@@ -20,6 +20,8 @@ apps/ios/
 │   ├── App/                     # entry point, AppContainer (DI), AppModel, LearningSession
 │   ├── Configuration/           # AppConfiguration (reads Info.plist KWAPIBaseURL)
 │   ├── Content/                 # domain models, ContentRepository, legacy source, SeedIdentity
+│   ├── ContentSync/             # package store, asset cache, ContentSyncService (M2)
+│   ├── Networking/              # HTTPTransport (only URLSession use), APIClient
 │   │   └── Contract/            # Codable models matching contracts/openapi.yaml
 │   ├── Persistence/             # SwiftData progress schema + repository, V2 JSON import
 │   ├── Exercises/  Lessons/  Home/  Rewards/  Audio/
@@ -53,11 +55,19 @@ Release is empty, which turns remote content off. Never put secrets in these fil
 
 ## Content and progress
 
-See [ADR-0009](../../docs/DECISIONS/ADR-0009-ios-local-content-and-progress.md).
+See [ADR-0010](../../docs/DECISIONS/ADR-0010-ios-local-content-and-progress.md) and
+[ADR-0011](../../docs/DECISIONS/ADR-0011-ios-remote-content-sync.md).
 
-- Content: `BundledContentRepository` loads a bundled contract package if one is present,
-  otherwise the legacy JSON, with ADR-0003 UUIDv5 IDs. `ContentContractTests` decodes every file in
-  `contracts/examples/` once it exists; until then that test is skipped.
+- Content at launch: the active downloaded package, else the previous one, else bundled content
+  (a bundled contract package if present, otherwise the legacy JSON with ADR-0003 IDs). No network
+  is needed to launch.
+- Sync: when the build has an API base URL, `ContentSyncService` checks `/content/manifest` after
+  launch, verifies and stages a new package, preloads the next two lessons' audio, and activates it
+  for the next launch. Files live under `Application Support/KashirWords/Content/`.
+- `ContentContractTests` decodes every `contracts/examples/<Schema>--<variant>.json` iOS models
+  cover, maps package examples and checks seed hashes against the bundled MP3s; skipped until the
+  examples are on the branch.
+- Sync tests use `KashirWordsTests/Mocks/MockURLProtocol.swift` (a test-only HTTP double).
 - Progress: SwiftData at `Application Support/KashirWords/Progress.store`. On first launch after
   an upgrade, the V2 `learner-profile.json` is imported once and left untouched.
 

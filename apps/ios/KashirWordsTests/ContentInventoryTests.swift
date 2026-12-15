@@ -45,7 +45,8 @@ final class ContentInventoryTests: XCTestCase {
         XCTAssertEqual(lessons.count, Self.expectedLessons.count)
         for (actual, expected) in zip(lessons, Self.expectedLessons) {
             XCTAssertEqual(actual.0.legacyKey, expected.unit)
-            XCTAssertEqual(actual.0.id, SeedIdentity.id(.category, expected.unit))
+            XCTAssertEqual(actual.0.id, SeedIdentity.id(.unit, expected.unit))
+            XCTAssertEqual(actual.0.categoryId, SeedIdentity.id(.category, expected.unit))
             XCTAssertEqual(actual.0.title, expected.unitTitle)
             XCTAssertEqual(actual.1.legacyKey, expected.id)
             XCTAssertEqual(actual.1.id, SeedIdentity.id(.lesson, expected.id))

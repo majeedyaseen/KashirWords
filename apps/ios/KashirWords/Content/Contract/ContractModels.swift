@@ -227,6 +227,8 @@ enum Contract {
         var sha256: String
         var url: String
         var lessonIds: [UUID]?
+        /// Required from contract v1.0.0-rc.1; optional here so v0.1 manifests still decode.
+        var mimeType: String?
     }
 
     struct ContentManifest: Codable, Hashable, Sendable {
@@ -236,6 +238,8 @@ enum Contract {
         var publishedAt: String
         var packageUrl: String
         var packageSha256: String
+        /// Required from contract v1.0.0-rc.1; checked before hashing when present.
+        var packageByteSize: Int?
         var assets: [ManifestAsset]
     }
 

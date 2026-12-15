@@ -22,7 +22,8 @@ enum SeedIdentity {
     static let namespace = UUID(uuidString: "90626f4a-f67a-45bd-aac6-bec0b6a517c2")!
 
     enum Kind: String, Sendable {
-        case word, category, lesson, course, asset
+        /// `unit` (learning-path units) follows contract v1.0.0-rc.1, ADR-0009-contract-v1-conventions.
+        case word, category, lesson, course, asset, unit
     }
 
     /// `uuid5(namespace, "<kind>:<legacy-id>")`; assets use the legacy audio path as the id.

@@ -102,7 +102,7 @@ struct LegacyContentSource {
                 }
                 let categoryId = SeedIdentity.id(.category, unit.id)
                 units.append(CurriculumUnit(
-                    id: categoryId,
+                    id: SeedIdentity.id(.unit, unit.id),
                     legacyKey: unit.id,
                     categoryId: categoryId,
                     title: unit.title,

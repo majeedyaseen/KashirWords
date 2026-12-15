@@ -1,5 +1,5 @@
-# ADR-0009: iOS local storage — content packages as files, progress in SwiftData
-- Status: Proposed
+# ADR-0010: iOS local storage — content packages as files, progress in SwiftData
+- Status: Proposed (first committed as ADR-0009 on `ios/m1-architecture-foundation`; renumbered because Backend's ADR-0009 took that number)
 - Date: 2026-12-16
 - Stream: iOS
 
@@ -16,7 +16,7 @@ survive the upgrade, and the existing screens must keep working on the 61 legacy
   package (`SeedContent/package.json`, decoded by `Contract.ContentPackage` and checked by
   `ContentPackageMapper`) and otherwise reads the legacy JSON through `LegacyContentSource`.
   A package that fails validation is rejected whole; unsupported optional items are skipped and
-  reported as `ContentIssue`s. M2 adds downloaded packages behind the same protocol.
+  reported as `ContentIssue`s. Downloaded packages (ADR-0011) sit behind the same protocol.
 - **Until `contracts/seed/` exists, `LegacyContentSource` computes ADR-0003 IDs** from the legacy
   slugs (UUIDv5 over `"<kind>:<legacy-id>"`) and maps each romanisation to one `Latn` written
   form with `verificationStatus: legacy`. It adds no Kashmiri content. When the Backend seed lands,
