@@ -50,3 +50,17 @@
 body {
   font-family: var(--font-sans);
 }
+
+/*
+ * Kashmiri written forms (ADR-0004). System font stacks only (no network at build time):
+ * Nastaliq for Perso-Arabic (`ks-Arab`, rendered right-to-left) and a Devanagari face for `ks-Deva`.
+ * macOS ships "Noto Nastaliq Urdu" and "Kohinoor Devanagari"; other platforms fall back.
+ */
+@utility font-nastaliq {
+  font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Gulzar", "Noto Naskh Arabic", serif;
+  line-height: 2.1;
+}
+
+@utility font-devanagari {
+  font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", sans-serif;
+}

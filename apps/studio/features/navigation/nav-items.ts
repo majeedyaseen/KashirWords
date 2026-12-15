@@ -23,12 +23,12 @@ const ADMIN_ONLY: readonly Role[] = ["superAdmin"];
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: "Dashboard", href: "/dashboard", milestone: "S0", implemented: true, roles: ALL_ROLES },
-  { label: "Words", href: "/words", milestone: "S2", implemented: false, roles: EDITORIAL },
+  { label: "Words", href: "/words", milestone: "S2", implemented: true, roles: EDITORIAL },
   {
     label: "Categories",
     href: "/categories",
     milestone: "S2",
-    implemented: false,
+    implemented: true,
     roles: EDITORIAL,
   },
   { label: "Assets", href: "/assets", milestone: "S3", implemented: false, roles: EDITORIAL },
