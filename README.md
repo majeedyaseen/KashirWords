@@ -24,7 +24,16 @@ Postgres 5432, MinIO 9000/9001.
 
 ## iOS
 
-_To be written by the iOS stream (M0)._
+The app lives in [`apps/ios/`](apps/ios/README.md) (moved there in iOS M0 with history kept).
+It runs fully offline from bundled content; no backend or secrets are needed.
+
+```bash
+xcodebuild -project apps/ios/KashirWords.xcodeproj -scheme KashirWords \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
+```
+
+Or open `apps/ios/KashirWords.xcodeproj` in Xcode and run the `KashirWords` scheme.
+See [`apps/ios/README.md`](apps/ios/README.md) for layout and tests.
 
 ## Backend
 

@@ -27,6 +27,7 @@
 		13DCE55B23AF35C700915D58 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13DCE55A23AF35C700915D58 /* Assets.xcassets */; };
 		13DCE55E23AF35C700915D58 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 13DCE55C23AF35C700915D58 /* LaunchScreen.storyboard */; };
 		13DCE56923AF35C800915D58 /* KashirWordsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13DCE56823AF35C800915D58 /* KashirWordsTests.swift */; };
+		B10000000000000000000002 /* ContentInventoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* ContentInventoryTests.swift */; };
 		13DCE57423AF35C800915D58 /* KashirWordsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13DCE57323AF35C800915D58 /* KashirWordsUITests.swift */; };
 		13DCE58423B0AC0900915D58 /* categoryItemCellCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13DCE58223B0AC0900915D58 /* categoryItemCellCollectionViewCell.swift */; };
 		13DCE58523B0AC0900915D58 /* categoryItemCellCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 13DCE58323B0AC0900915D58 /* categoryItemCellCollectionViewCell.xib */; };
@@ -94,6 +95,7 @@
 		13DCE55F23AF35C700915D58 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		13DCE56423AF35C800915D58 /* KashirWordsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KashirWordsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		13DCE56823AF35C800915D58 /* KashirWordsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KashirWordsTests.swift; sourceTree = "<group>"; };
+		B10000000000000000000001 /* ContentInventoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentInventoryTests.swift; sourceTree = "<group>"; };
 		13DCE56A23AF35C800915D58 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		13DCE56F23AF35C800915D58 /* KashirWordsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KashirWordsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		13DCE57323AF35C800915D58 /* KashirWordsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KashirWordsUITests.swift; sourceTree = "<group>"; };
@@ -211,6 +213,7 @@
 			isa = PBXGroup;
 			children = (
 				13DCE56823AF35C800915D58 /* KashirWordsTests.swift */,
+				B10000000000000000000001 /* ContentInventoryTests.swift */,
 				13DCE56A23AF35C800915D58 /* Info.plist */,
 			);
 			path = KashirWordsTests;
@@ -454,6 +457,7 @@
 				13CF010323DCC00E00A830B5 /* categoryElementsCell.swift in Sources */,
 				5442A46A251F252200474B75 /* DesignableView.swift in Sources */,
 				13DCE56923AF35C800915D58 /* KashirWordsTests.swift in Sources */,
+				B10000000000000000000002 /* ContentInventoryTests.swift in Sources */,
 				1396E269240592FA00D05B6A /* Constant.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
