@@ -10,6 +10,8 @@ protocol ProgressRepository: AnyObject {
     func setNickname(_ name: String) throws
     func setAvatar(_ avatarId: String) throws
     func setDailyGoal(_ goal: Int?) throws
+    /// Marks a lesson as started (shown as "in progress" on the map until it is completed).
+    func markLessonStarted(_ lessonId: UUID) throws
     @discardableResult
     func recordSession(
         lessonId: UUID,
@@ -112,6 +114,11 @@ final class SwiftDataProgressRepository: ProgressRepository {
 
     func setDailyGoal(_ goal: Int?) throws {
         try update { $0.dailyGoal = goal }
+    }
+
+    func markLessonStarted(_ lessonId: UUID) throws {
+        guard profile.lessonStats[lessonId] == nil else { return }
+        try update { ProgressRules.markStarted(profile: &$0, lessonId: lessonId) }
     }
 
     @discardableResult

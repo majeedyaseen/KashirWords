@@ -114,9 +114,22 @@ struct ExerciseGenerator {
 
 enum LessonAvailability: Equatable, Hashable {
     case available
+    /// Started but not finished: the learner's current lesson.
+    case inProgress
     case completed
     case upcoming
     case lockedEntitlement
+}
+
+extension LessonAvailability {
+    /// The lesson the learner should play next.
+    var isPlayableNext: Bool { self == .available || self == .inProgress }
+    var isPlayable: Bool { isPlayableNext || self == .completed }
+}
+
+/// The five states the adventure map draws (master plan §4.3).
+enum LessonMapState: String, Equatable, CaseIterable, Sendable {
+    case locked, available, inProgress, completed, perfect
 }
 
 struct PathLesson: Identifiable, Hashable {
@@ -125,6 +138,15 @@ struct PathLesson: Identifiable, Hashable {
     var lesson: CurriculumLesson
     var availability: LessonAvailability
     var stars: Int
+
+    var mapState: LessonMapState {
+        switch availability {
+        case .upcoming, .lockedEntitlement: return .locked
+        case .available: return .available
+        case .inProgress: return .inProgress
+        case .completed: return stars >= 3 ? .perfect : .completed
+        }
+    }
 }
 
 struct PathUnit: Identifiable, Equatable {
@@ -156,7 +178,7 @@ struct LessonPlanner {
                     } else if completed {
                         availability = .completed
                     } else if frontierOpen {
-                        availability = .available
+                        availability = record == nil ? .available : .inProgress
                         frontierOpen = false
                     } else {
                         availability = .upcoming
@@ -189,7 +211,7 @@ struct LessonPlanner {
         entitlements: EntitlementProviding
     ) -> PathLesson? {
         let lessons = units(content: content, profile: profile, entitlements: entitlements).flatMap(\.lessons)
-        return lessons.first { $0.availability == .available }
+        return lessons.first { $0.availability.isPlayableNext }
             ?? lessons.first { $0.availability == .completed }
     }
 }

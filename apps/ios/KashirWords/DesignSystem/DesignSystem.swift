@@ -19,6 +19,23 @@ enum KW {
     static let blossom = Color(red: 0.98, green: 0.90, blue: 0.82)
     static let snow = Color.white
 
+    // Landscape palette (environments). Rich but controlled: each scene uses one sky family,
+    // one land family and one accent, so lesson markers stay the brightest things on screen.
+    static let walnut = Color(red: 0.42, green: 0.25, blue: 0.15)
+    static let walnutDeep = Color(red: 0.27, green: 0.15, blue: 0.09)
+    static let deodar = Color(red: 0.13, green: 0.30, blue: 0.24)
+    static let meadow = Color(red: 0.47, green: 0.66, blue: 0.33)
+    static let meadowDeep = Color(red: 0.27, green: 0.46, blue: 0.24)
+    static let stone = Color(red: 0.62, green: 0.62, blue: 0.64)
+    static let stoneDeep = Color(red: 0.40, green: 0.41, blue: 0.45)
+    static let dusk = Color(red: 0.39, green: 0.33, blue: 0.55)
+    static let snowShadow = Color(red: 0.78, green: 0.85, blue: 0.93)
+    static let tulip = Color(red: 0.86, green: 0.20, blue: 0.32)
+    static let mustard = Color(red: 0.94, green: 0.78, blue: 0.20)
+    static let leopard = Color(red: 0.95, green: 0.93, blue: 0.89)
+    static let leopardShade = Color(red: 0.80, green: 0.78, blue: 0.76)
+    static let rosette = Color(red: 0.36, green: 0.34, blue: 0.36)
+
     static let press = Animation.spring(response: 0.28, dampingFraction: 0.62)
     static let gentle = Animation.spring(response: 0.55, dampingFraction: 0.78)
     static let bouncy = Animation.spring(response: 0.42, dampingFraction: 0.52)
@@ -51,19 +68,11 @@ struct KashmirBackdrop: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
-            MountainRange()
-                .fill(
-                    LinearGradient(
-                        colors: [Color.white.opacity(0.92), KW.lake.opacity(0.35)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .frame(height: 150)
-                .padding(.top, 8)
-                .opacity(0.85)
+            AlpineRange(seed: 43, peaks: 5, baseline: 0.8, height: 0.7, light: Color(red: 0.80, green: 0.87, blue: 0.93), shade: Color(red: 0.69, green: 0.79, blue: 0.88))
+                .frame(height: 210)
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0.3), .init(color: .clear, location: 0.78)], startPoint: .top, endPoint: .bottom))
+                .opacity(0.6)
                 .allowsHitTesting(false)
-                .accessibilityHidden(true)
         }
         .ignoresSafeArea()
     }

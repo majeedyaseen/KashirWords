@@ -71,6 +71,10 @@ struct LearnerProfile: Equatable, Sendable {
         lessonStats.values.reduce(0) { $0 + $1.stars }
     }
 
+    var completedLessonIds: Set<UUID> {
+        Set(lessonStats.filter { $0.value.completedAt != nil }.keys)
+    }
+
     var lessonsCompleted: Int {
         lessonStats.values.filter { $0.completedAt != nil }.count
     }

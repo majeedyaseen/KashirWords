@@ -21,7 +21,12 @@ struct AppContainer {
         let bundledAssets = BundledAssetIndex(bundle: bundle, content: try? bundledContent.loadActiveContent())
 
         var sync: ContentSyncService?
-        if let baseURL = configuration.apiBaseURL, let contentConfiguration = try? AppContentConfiguration.bundled(bundle) {
+        var syncAllowed = true
+        #if DEBUG
+        // UI tests launch with `-KWOffline YES` so they never contact whatever is on the local port.
+        syncAllowed = !UserDefaults.standard.bool(forKey: "KWOffline")
+        #endif
+        if syncAllowed, let baseURL = configuration.apiBaseURL, let contentConfiguration = try? AppContentConfiguration.bundled(bundle) {
             sync = ContentSyncService(
                 api: APIClient(baseURL: baseURL),
                 store: store,

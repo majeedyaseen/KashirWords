@@ -24,8 +24,10 @@ apps/ios/
 │   ├── Networking/              # HTTPTransport (only URLSession use), APIClient
 │   │   └── Contract/            # Codable models matching contracts/openapi.yaml
 │   ├── Persistence/             # SwiftData progress schema + repository, V2 JSON import
-│   ├── Exercises/  Lessons/  Home/  Rewards/  Audio/
+│   ├── Home/  LearningPath/     # home screen, adventure map, trail, lesson markers (M3)
+│   ├── Exercises/  Lessons/  Rewards/  Audio/
 │   ├── DesignSystem/  Mascot/  Environments/  Motion/
+│   ├── Debug/                   # design gallery (Debug builds only)
 │   ├── Learning/Content/        # bundled legacy JSON (lexicon, curriculum, features, economy, entitlements)
 │   ├── SoundResource/           # the 61 legacy MP3 recordings (folder reference)
 │   ├── Legacy/                  # old UIKit app, kept for reference, not compiled or bundled
@@ -52,6 +54,13 @@ Run only the unit tests with `-only-testing:KashirWordsTests`. To run the app, o
 `KW_API_BASE_URL` is set per build configuration in `Config/` and read at runtime as
 `AppConfiguration.apiBaseURL`. Debug uses the local dev API (`http://localhost:8080/v1`);
 Release is empty, which turns remote content off. Never put secrets in these files.
+
+## Visual world
+
+See [`docs/DESIGN_SYSTEM.md`](../../docs/DESIGN_SYSTEM.md) and
+[ADR-0012](../../docs/DECISIONS/ADR-0012-ios-native-illustrated-world.md). To review the art, run a
+Debug build with the launch argument `-KWGallery home` (other pages are listed there).
+`-KWOffline YES` turns content sync off for a Debug run; the UI tests use it.
 
 ## Content and progress
 

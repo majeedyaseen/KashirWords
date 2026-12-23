@@ -4,7 +4,18 @@ import SwiftUI
 struct KashirWordsApp: App {
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+                // Unit tests build their own dependencies; the host app stays idle.
+                Color.clear
+            } else if let page = DesignGallery.requestedPage {
+                DesignGallery(page: page)
+            } else {
+                RootView()
+            }
+            #else
             RootView()
+            #endif
         }
     }
 }
@@ -62,6 +73,16 @@ final class LearningSession: ObservableObject {
         }
     }
 
+    /// Called when a lesson opens, so the map can show it as in progress.
+    func startLesson(_ lessonId: UUID) {
+        do {
+            try store.markLessonStarted(lessonId)
+            profile = store.profile
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
     func setDailyGoal(_ goal: Int?) {
         do {
             try store.setDailyGoal(goal)
@@ -75,7 +96,7 @@ final class LearningSession: ObservableObject {
     /// Offline, the lesson still plays; words without local audio are silent.
     func prepareAssets(for lessonId: UUID) async {
         guard let contentSync, case .downloaded = content.origin else { return }
-        _ = try? await contentSync.prepareLesson(lessonId, completedLessonIds: Set(profile.lessonStats.keys))
+        _ = try? await contentSync.prepareLesson(lessonId, completedLessonIds: profile.completedLessonIds)
     }
 
     /// Local file for a word's pronunciation, if its audio asset is available on this device.
@@ -139,7 +160,7 @@ final class AppModel: ObservableObject {
                 contentSync: container.contentSync
             )
             phase = .ready(session)
-            startContentSync(completed: Set(session.profile.lessonStats.keys))
+            startContentSync(completed: session.profile.completedLessonIds)
         } catch {
             phase = .failed(error.localizedDescription)
         }

@@ -1,112 +1,131 @@
 import SwiftUI
 
+/// Home is the world itself: a full-bleed adventure map with the learner's stats above it and
+/// the next lesson on a signpost below.
 struct JourneyHomeView: View {
     @ObservedObject var session: LearningSession
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var selectedLesson: PathLesson?
+
+    @State private var route: PathLesson?
+    @State private var selection: UUID?
     @State private var showProfile = false
-    @State private var burstID: UUID?
+    @State private var showGoal = false
+    /// What the map draws. It trails the profile while a lesson is open, so the trail lighting
+    /// up and the mist lifting happen when the learner is back and can see them.
+    @State private var shownUnits: [PathUnit] = []
+    @State private var mascot: MascotState = .waving
+    @State private var mascotReaction = 0
 
     private var units: [PathUnit] {
-        LessonPlanner().units(
-            content: session.content,
-            profile: session.profile,
-            entitlements: session.entitlements
-        )
-    }
-
-    private var lessons: [PathLesson] {
-        units.flatMap(\.lessons)
+        LessonPlanner().units(content: session.content, profile: session.profile, entitlements: session.entitlements)
     }
 
     private var nextLesson: PathLesson? {
-        LessonPlanner().continueLesson(
-            content: session.content,
-            profile: session.profile,
-            entitlements: session.entitlements
-        )
-    }
-
-    private var openLesson: PathLesson? {
-        lessons.first { $0.availability == .available }
+        LessonPlanner().continueLesson(content: session.content, profile: session.profile, entitlements: session.entitlements)
     }
 
     var body: some View {
-        ZStack {
-            KashmirBackdrop()
+        ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    header
-                    if session.content.features.dailyGoal {
-                        dailyGoalCard
-                    }
-                    if let nextLesson {
-                        continueCard(nextLesson)
-                    }
-                    path
+                AdventureMapView(
+                    units: shownUnits.isEmpty ? units : shownUnits,
+                    selection: $selection,
+                    showsPlusBadge: session.content.features.subscriptions,
+                    onPlay: play,
+                    companion: { companion }
+                )
+                .environment(\.sceneParallax, true)
+            }
+            .scrollIndicators(.hidden)
+            .ignoresSafeArea()
+            .background(KW.sky.ignoresSafeArea())
+            .onAppear {
+                if shownUnits.isEmpty {
+                    shownUnits = units
+                    scrollToCurrent(proxy)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 32)
+            }
+            .task(id: route == nil) {
+                guard route == nil else { return }
+                await catchUp(proxy)
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) { statusBar }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let nextLesson { signpost(nextLesson) }
+        }
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(item: $selectedLesson) { lesson in
-            PlayLessonView(pathLesson: lesson, session: session, route: $selectedLesson)
-                .id(lesson.id)
+        .navigationDestination(item: $route) { lesson in
+            PlayLessonView(pathLesson: lesson, session: session, route: $route).id(lesson.id)
         }
-        .fullScreenCover(isPresented: $showProfile) {
-            ProfileScreen(session: session)
+        .fullScreenCover(isPresented: $showProfile) { ProfileScreen(session: session) }
+        .sheet(isPresented: $showGoal) { DailyGoalSheet(session: session) }
+        .onChange(of: units) { _, latest in
+            if route == nil { shownUnits = latest }
         }
-        .onChange(of: openLesson?.id) { previous, current in
-            guard let previous, let current, previous != current else { return }
-            burstID = current
+        .task(id: mascotReaction) {
+            // Greeting or tap reaction plays out, then Sheen settles.
+            try? await Task.sleep(for: .seconds(3.6))
+            if !Task.isCancelled { mascot = .idle }
         }
+    }
+
+    // MARK: Journey updates
+
+    private func scrollToCurrent(_ proxy: ScrollViewProxy) {
+        guard let unit = nextLesson.flatMap({ next in units.first { $0.lessons.contains { $0.id == next.id } } }) else { return }
+        proxy.scrollTo(unit.id, anchor: .center)
+    }
+
+    /// After a lesson closes: let the screen slide back, then play the changes on the map.
+    private func catchUp(_ proxy: ScrollViewProxy) async {
+        let latest = units
+        guard !shownUnits.isEmpty, shownUnits != latest else { return }
+        let finished = { (units: [PathUnit]) in units.flatMap(\.lessons).filter { $0.availability == .completed }.count }
+        let advanced = finished(latest) > finished(shownUnits)
+        try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 550))
+        guard !Task.isCancelled else { return }
+        // 1. The finished lesson changes, the trail lights up and Sheen celebrates.
+        shownUnits = advanced ? units.keepingClosed(from: shownUnits) : units
+        guard advanced else { return }
+        react(.celebrating)
+        try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 2200))
+        guard !Task.isCancelled else { return }
+        // 2. Travel on to the next lesson; 3. if its location was closed, the mist lifts there.
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 1.2)) { scrollToCurrent(proxy) }
+        guard shownUnits != units else { return }
+        try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 1300))
+        guard !Task.isCancelled else { return }
+        shownUnits = units
+        react(.waving)
+    }
+
+    private func play(_ lesson: PathLesson) {
+        selection = nil
+        route = lesson
+    }
+
+    private func react(_ state: MascotState) {
+        mascot = state
+        mascotReaction += 1
+    }
+
+    // MARK: Pieces
+
+    private var companion: some View {
+        Button {
+            let playful: [MascotState] = [.jumping, .dancing, .lookingAround, .surprised, .waving]
+            react(playful[mascotReaction % playful.count])
+        } label: {
+            SheenMascot(state: mascot, size: 118, accent: avatarAccent)
+        }
+        .buttonStyle(ChoicePressStyle())
+        .accessibilityHint("Double tap to play")
     }
 
     private var displayName: String {
         let trimmed = session.profile.nickname.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? "Friend" : trimmed
-    }
-
-    private var header: some View {
-        HStack(alignment: .center, spacing: 14) {
-            SheenMascot(mood: .happy, size: 108, waves: true, accent: avatarAccent)
-                .modifier(FloatY(active: !reduceMotion, distance: 5))
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Hello, \(displayName)")
-                    .font(.system(.title2, design: .rounded, weight: .bold))
-                    .foregroundStyle(KW.ink)
-                    .minimumScaleFactor(0.7)
-                    .lineLimit(1)
-                Text("\(session.profile.lessonsCompleted) of \(max(lessons.count, 1)) lessons")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(KW.ink.opacity(0.72))
-                HStack(spacing: 8) {
-                    StatChip(systemImage: "sparkles", text: "\(session.profile.xp) XP", tint: KW.gold.opacity(0.85))
-                    StatChip(systemImage: "star.fill", text: "\(session.profile.totalStars)", tint: Color.white.opacity(0.9))
-                    if session.content.features.streaks, session.profile.streakCount > 0 {
-                        StatChip(
-                            systemImage: "sun.max.fill",
-                            text: "\(session.profile.streakCount) days",
-                            tint: KW.moss
-                        )
-                    }
-                }
-            }
-            Spacer(minLength: 0)
-            Button {
-                showProfile = true
-            } label: {
-                Image(systemName: "person.crop.circle.fill")
-                    .font(.title)
-                    .foregroundStyle(KW.pine)
-                    .frame(width: 48, height: 48)
-                    .background(Color.white.opacity(0.9), in: Circle())
-            }
-            .accessibilityLabel("Profile")
-            .buttonStyle(ChoicePressStyle())
-        }
-        .padding(.top, 12)
     }
 
     private var avatarAccent: Color {
@@ -118,283 +137,154 @@ struct JourneyHomeView: View {
         }
     }
 
-    private var dailyGoalCard: some View {
-        SoftCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Today’s gentle goal")
-                    .font(.headline)
-                if let goal = session.profile.dailyGoal, goal > 0 {
-                    let progress = min(Double(session.profile.dailyXP) / Double(goal), 1)
-                    Text("\(session.profile.dailyXP) of \(goal) XP")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(KW.pine)
-                    Capsule()
-                        .fill(KW.mist)
-                        .frame(height: 12)
-                        .overlay(alignment: .leading) {
-                            Capsule()
-                                .fill(KW.pine)
-                                .frame(width: max(12, progress * 220))
-                        }
-                        .accessibilityLabel("Daily goal \(session.profile.dailyXP) of \(goal) XP")
-                } else {
-                    Text("Pick a small goal. Missing it is perfectly fine.")
-                        .font(.subheadline)
-                        .foregroundStyle(KW.ink.opacity(0.7))
-                    HStack(spacing: 8) {
-                        ForEach(session.content.economy.dailyGoalOptions, id: \.self) { option in
-                            Button("\(option)") {
-                                session.setDailyGoal(option)
-                            }
-                            .font(.headline)
-                            .foregroundStyle(KW.pineDeep)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(KW.moss, in: Capsule())
-                        }
+    private var statusBar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Hello, \(displayName)").font(KWType.title).lineLimit(1).minimumScaleFactor(0.6)
+                    Text("\(session.profile.lessonsCompleted) of \(units.flatMap(\.lessons).count) lessons")
+                        .font(KWType.label).foregroundStyle(KW.ink.opacity(0.75))
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 0)
+                Button { showProfile = true } label: {
+                    ZStack {
+                        ScallopShape().fill(avatarAccent)
+                        Text(displayName.prefix(1).uppercased()).font(KWType.heading).foregroundStyle(.white)
                     }
-                }
-            }
-        }
-    }
-
-    private func continueCard(_ lesson: PathLesson) -> some View {
-        Button {
-            if lesson.availability == .available || lesson.availability == .completed {
-                selectedLesson = lesson
-            }
-        } label: {
-            HStack(spacing: 14) {
-                WordIllustration(
-                    word: lesson.lesson.wordIds.first.flatMap { session.content.wordsById[$0] } ?? session.content.words[0],
-                    size: 64
-                )
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(openLesson == nil ? "Practice again" : "Next up")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(KW.saffronDeep)
-                    Text(lesson.lesson.title)
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(KW.ink)
-                    Text(lesson.unit.title)
-                        .font(.subheadline)
-                        .foregroundStyle(KW.ink.opacity(0.65))
-                }
-                Spacer()
-                Image(systemName: "play.fill")
-                    .font(.title3)
-                    .foregroundStyle(Color.white)
                     .frame(width: 48, height: 48)
-                    .background(KW.saffron, in: Circle())
-            }
-        }
-        .buttonStyle(ChoicePressStyle())
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: KW.radiusCard, style: .continuous)
-                .fill(Color.white.opacity(0.94))
-                .shadow(color: KW.saffron.opacity(0.16), radius: 12, y: 6)
-        )
-        .accessibilityLabel("\(openLesson == nil ? "Practice" : "Play") \(lesson.lesson.title)")
-    }
-
-    private var path: some View {
-        GeometryReader { geo in
-            let laid = layout(width: geo.size.width)
-            ZStack(alignment: .topLeading) {
-                WindingPath(points: laid.map(\.point))
-                    .stroke(
-                        KW.lake.opacity(0.45),
-                        style: StrokeStyle(lineWidth: 16, lineCap: .round, lineJoin: .round)
-                    )
-                WindingPath(points: laid.map(\.point))
-                    .stroke(
-                        Color.white.opacity(0.7),
-                        style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [2, 14])
-                    )
-                ForEach(laid) { stop in
-                    if stop.showsRegion {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(stop.lesson.unit.title)
-                                .font(.headline)
-                                .foregroundStyle(KW.pineDeep)
-                            RegionScenery(unitID: stop.lesson.unit.sceneKey)
-                                .frame(height: 70)
-                        }
-                        .frame(width: min(geo.size.width * 0.46, 180), alignment: .leading)
-                        .position(regionPoint(for: stop, width: geo.size.width))
-                        .modifier(FloatY(active: !reduceMotion && stop.lesson.unit.sceneKey == "vegetables", distance: 4))
-                    }
-                    LessonNode(
-                        lesson: stop.lesson,
-                        subscriptions: session.content.features.subscriptions,
-                        pulsing: stop.lesson.availability == .available && !reduceMotion,
-                        bursting: burstID == stop.lesson.id && !reduceMotion
-                    ) {
-                        selectedLesson = stop.lesson
-                    }
-                    .position(stop.point)
                 }
+                .accessibilityLabel("Profile")
+                .buttonStyle(ChoicePressStyle())
             }
-            .frame(width: geo.size.width, height: pathHeight(for: laid))
-        }
-        .frame(height: pathHeight(for: layout(width: 360)))
-    }
-
-    private func layout(width: CGFloat) -> [JourneyStop] {
-        var result: [JourneyStop] = []
-        var y: CGFloat = 78
-        var lastUnit: UUID?
-        for lesson in lessons {
-            let isNew = lesson.unit.id != lastUnit
-            if isNew {
-                y += result.isEmpty ? 24 : 118
-            }
-            let x = result.count.isMultiple(of: 2) ? width * 0.28 : width * 0.74
-            result.append(JourneyStop(lesson: lesson, point: CGPoint(x: x, y: y), showsRegion: isNew))
-            y += 156
-            lastUnit = lesson.unit.id
-        }
-        return result
-    }
-
-    private func pathHeight(for stops: [JourneyStop]) -> CGFloat {
-        (stops.last?.point.y ?? 200) + 110
-    }
-
-    private func regionPoint(for stop: JourneyStop, width: CGFloat) -> CGPoint {
-        let towardCenter = stop.point.x < width / 2 ? stop.point.x + width * 0.38 : stop.point.x - width * 0.38
-        return CGPoint(x: towardCenter, y: max(36, stop.point.y - 78))
-    }
-}
-
-private struct JourneyStop: Identifiable {
-    var id: UUID { lesson.id }
-    var lesson: PathLesson
-    var point: CGPoint
-    var showsRegion: Bool
-}
-
-private struct WindingPath: Shape {
-    var points: [CGPoint]
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        guard let first = points.first else { return path }
-        path.move(to: first)
-        for index in points.indices.dropFirst() {
-            let previous = points[index - 1]
-            let next = points[index]
-            let midY = (previous.y + next.y) / 2
-            path.addCurve(
-                to: next,
-                control1: CGPoint(x: previous.x, y: midY),
-                control2: CGPoint(x: next.x, y: midY)
-            )
-        }
-        return path
-    }
-}
-
-private struct LessonNode: View {
-    var lesson: PathLesson
-    var subscriptions: Bool
-    var pulsing: Bool
-    var bursting: Bool
-    var action: () -> Void
-
-    private var tappable: Bool {
-        lesson.availability == .available || lesson.availability == .completed
-    }
-
-    var body: some View {
-        Button(action: action) {
-            ZStack {
-                Circle()
-                    .fill(fill)
-                    .frame(width: 84, height: 84)
-                    .overlay(Circle().stroke(rim, lineWidth: lesson.stars >= 3 ? 5 : 0))
-                    .modifier(PulseRing(active: pulsing, color: KW.saffron))
-                    .shadow(color: fill.opacity(0.35), radius: pulsing ? 10 : 4, y: 4)
-                icon
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(foreground)
-                if bursting {
-                    Circle()
-                        .stroke(KW.gold, lineWidth: 4)
-                        .frame(width: 96, height: 96)
-                }
-            }
-            .frame(width: 96, height: 96)
-            .overlay(alignment: .top) {
-                VStack(spacing: 2) {
-                    if lesson.availability == .completed {
-                        StarRow(filled: lesson.stars, font: .caption2)
-                    }
-                    Text(lesson.lesson.title)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(KW.ink)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.7)
-                    if lesson.availability == .lockedEntitlement && subscriptions {
-                        Text("Kashir Plus")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(KW.saffronDeep)
-                    }
-                }
-                .frame(width: 112)
-                .offset(y: 100)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) { stats }
+                VStack(alignment: .leading, spacing: 4) { stats }
             }
         }
-        .buttonStyle(ChoicePressStyle())
-        .disabled(!tappable)
-        .accessibilityLabel(label)
-    }
-
-    private var fill: Color {
-        switch lesson.availability {
-        case .available: return KW.saffron
-        case .completed: return lesson.stars >= 3 ? KW.goldDeep : KW.pine
-        case .upcoming, .lockedEntitlement: return KW.mist
-        }
-    }
-
-    private var rim: Color {
-        lesson.stars >= 3 ? KW.gold : Color.clear
-    }
-
-    private var foreground: Color {
-        switch lesson.availability {
-        case .available, .completed: return .white
-        case .upcoming, .lockedEntitlement: return KW.ink.opacity(0.45)
+        .foregroundStyle(KW.ink)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
+        .padding(.bottom, 10)
+        .background {
+            // Paper with a carved lower edge, continuing under the status bar.
+            KW.cream
+                .overlay(alignment: .bottom) { LatticeBand().stroke(KW.goldDeep.opacity(0.6), lineWidth: 1).frame(height: 7) }
+                .shadow(color: KW.ink.opacity(0.18), radius: 8, y: 3)
+                .ignoresSafeArea(edges: .top)
         }
     }
 
     @ViewBuilder
-    private var icon: some View {
-        switch lesson.availability {
-        case .available:
-            Image(systemName: "play.fill")
-        case .completed:
-            Image(systemName: lesson.stars >= 3 ? "crown.fill" : "checkmark")
-        case .upcoming:
-            Image(systemName: "circle.fill")
-        case .lockedEntitlement:
-            Image(systemName: "lock.fill")
+    private var stats: some View {
+        stat(SparkleShape(), KW.saffron, "\(session.profile.xp) XP", label: "\(session.profile.xp) experience points")
+        stat(StarShape(), KW.gold, "\(session.profile.totalStars)", label: "\(session.profile.totalStars) stars")
+        if session.content.features.streaks, session.profile.streakCount > 0 {
+            let days = session.profile.streakCount
+            stat(ChinarLeaf(), KW.chinar, days == 1 ? "1 day" : "\(days) days", label: "\(days) day streak")
+        }
+        if session.content.features.dailyGoal {
+            Button { showGoal = true } label: { goalBadge }
+                .buttonStyle(ChoicePressStyle())
+                .accessibilityLabel("Daily goal")
+                .accessibilityValue(goalValue)
+                .accessibilityHint("Change your goal")
         }
     }
 
-    private var label: String {
-        switch lesson.availability {
-        case .available:
-            return "\(lesson.lesson.title), ready to play"
-        case .completed:
-            return "\(lesson.lesson.title), completed with \(lesson.stars) stars"
-        case .upcoming:
-            return "\(lesson.lesson.title), a little later on the path"
-        case .lockedEntitlement:
-            return "\(lesson.lesson.title), locked"
+    private func stat<S: Shape>(_ glyph: S, _ color: Color, _ text: String, label: String) -> some View {
+        HStack(spacing: 5) {
+            glyph.fill(color).overlay(glyph.stroke(KW.ink.opacity(0.25), lineWidth: 0.7)).frame(width: 18, height: 18)
+            Text(text).font(KWType.counter).lineLimit(1).fixedSize().contentTransition(.numericText())
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+    }
+
+    private var goal: Int? { session.profile.dailyGoal.flatMap { $0 > 0 ? $0 : nil } }
+
+    private var goalValue: String {
+        goal.map { "\(session.profile.dailyXP) of \($0) XP today" } ?? "Not set"
+    }
+
+    private var goalBadge: some View {
+        HStack(spacing: 6) {
+            ZStack {
+                Circle().stroke(KW.pine.opacity(0.2), lineWidth: 4)
+                Circle().trim(from: 0, to: goal.map { min(CGFloat(session.profile.dailyXP) / CGFloat($0), 1) } ?? 0)
+                    .stroke(KW.pine, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
+            }
+            .frame(width: 18, height: 18)
+            Text(goal.map { "\(session.profile.dailyXP)/\($0)" } ?? "Set goal").font(KWType.counter).foregroundStyle(KW.pineDeep).lineLimit(1).fixedSize()
+        }
+        .frame(minHeight: KWSpace.touch)
+        .contentShape(Rectangle())
+    }
+
+    private func signpost(_ lesson: PathLesson) -> some View {
+        let practising = lesson.availability == .completed
+        return Button { play(lesson) } label: {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(practising ? "Practise again" : lesson.availability == .inProgress ? "Carry on" : "Next up")
+                        .font(KWType.caption).foregroundStyle(Color(red: 1, green: 0.84, blue: 0.52))
+                    Text(lesson.lesson.title).font(KWType.heading).foregroundStyle(KW.cream)
+                        .multilineTextAlignment(.leading).lineLimit(2)
+                }
+                Spacer(minLength: 0)
+                PlayGlyph().fill(Color.white).frame(width: 18, height: 20).offset(x: 2)
+                    .frame(width: 50, height: 50)
+                    .background(ScallopShape().fill(KW.saffron))
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .background(WoodenSign(hanging: false))
+        }
+        .buttonStyle(ChoicePressStyle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 6)
+        .accessibilityLabel("\(practising ? "Practise" : lesson.availability == .inProgress ? "Continue" : "Play") \(lesson.lesson.title)")
+        .accessibilityIdentifier("signpost")
+    }
+}
+
+private struct DailyGoalSheet: View {
+    @ObservedObject var session: LearningSession
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Today’s gentle goal").font(KWType.title).accessibilityAddTraits(.isHeader)
+                Text("Pick a small goal. Missing it is perfectly fine.").font(KWType.body).foregroundStyle(KW.ink.opacity(0.75))
+                ForEach(session.content.economy.dailyGoalOptions, id: \.self) { option in
+                    let chosen = session.profile.dailyGoal == option
+                    Button {
+                        session.setDailyGoal(option)
+                        dismiss()
+                    } label: {
+                        HStack {
+                            Text("\(option) XP a day").font(KWType.bodyStrong)
+                            Spacer()
+                            if chosen {
+                                CheckGlyph().stroke(KW.pine, style: StrokeStyle(lineWidth: 3, lineCap: .round)).frame(width: 18, height: 16)
+                            }
+                        }
+                        .foregroundStyle(KW.ink)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 54)
+                        .background(chosen ? KW.moss : KW.mist, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(ChoicePressStyle())
+                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                }
+            }
+            .padding(24)
+        }
+        .background(KW.cream)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 }

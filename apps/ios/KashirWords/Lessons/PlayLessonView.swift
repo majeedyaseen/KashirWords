@@ -90,6 +90,7 @@ struct PlayLessonView: View {
         .task {
             // Lesson-on-demand: fetch this lesson's audio (and the next lesson's) if a downloaded
             // package needs it. Bundled content returns at once.
+            session.startLesson(lesson.id)
             await session.prepareAssets(for: lesson.id)
         }
         .onChange(of: index) { _, _ in
@@ -170,7 +171,7 @@ struct PlayLessonView: View {
 
     private var mascotRow: some View {
         HStack(spacing: 12) {
-            SheenMascot(mood: mood, size: 92, waves: mood == .happy, accent: KW.saffron)
+            SheenMascot(mood: mood, size: 92, accent: KW.saffron)
             Text(promptLine)
                 .font(.title3.weight(.bold))
                 .foregroundStyle(KW.ink)
@@ -641,7 +642,7 @@ struct PlayLessonView: View {
                 entitlements: session.entitlements
             )
             .flatMap(\.lessons)
-            .first { $0.availability == .available && $0.id != lesson.id }
+            .first { $0.availability.isPlayableNext && $0.id != lesson.id }
             withAnimation(reduceMotion ? nil : KW.bouncy) {
                 nextAfter = upcoming
                 outcome = recorded
