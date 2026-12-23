@@ -21,6 +21,7 @@ check() {
 check live    /v1/health/live  200
 check ready   /v1/health/ready 200
 check unknown /v1/nope         404
+check admin   /v1/admin/words  401
 
 rid="$(curl -s -D - -o /dev/null -H 'X-Request-ID: smoke-test-1' "$BASE/v1/health/live" | tr -d '\r' | awk -F': ' 'tolower($1)=="x-request-id"{print $2}')"
 if [[ "$rid" == "smoke-test-1" ]]; then echo "PASS  request-id echo"; else echo "FAIL  request-id echo (got '$rid')"; fail=1; fi

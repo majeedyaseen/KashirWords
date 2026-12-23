@@ -6,7 +6,7 @@ Owner: Backend stream. PostgreSQL 16 schema created by the Fluent migrations in
 explains it. API shapes are in `contracts/openapi.yaml`; conventions in `docs/API_CONTRACT.md`.
 
 Status: **B1** — every table exists with keys, constraints and indexes. Services, Fluent models
-and endpoints arrive in B2–B4.
+and endpoints arrive in B2–B4 (B2: identity, lexicon, learning content, audit log).
 
 ## 1. Principles
 

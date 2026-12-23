@@ -8,8 +8,18 @@ struct AppConfig: Sendable, Equatable {
     var storageHealthcheckURL: String?
     var readinessTimeoutSeconds: Double
     var serviceVersion: String
+    /// HMAC-SHA-256 key for access tokens. nil only outside production: a random key is then
+    /// generated at start-up, so access tokens stop working after a restart.
+    var jwtSigningKey: String?
+    var accessTokenTTL: Int = 900
+    var refreshTokenTTL: Int = 1_209_600
+    var bcryptCost: Int = 12
+    /// Trust the last `X-Forwarded-For` address (only behind a proxy that sets it).
+    var trustProxyHeaders = false
+    var rateLimits = RateLimits()
 
     static let defaultPort = 8080
+    static let minimumSigningKeyBytes = 32
 
     /// Loads configuration. `get` defaults to `Environment.get`, which sees values Vapor loaded
     /// from `.env` files as well as the process environment.
@@ -49,13 +59,33 @@ struct AppConfig: Sendable, Equatable {
             throw ConfigurationError.missing(key: "DATABASE_URL")
         }
 
+        func positiveInt(_ key: String, default fallback: Int, max: Int) throws -> Int {
+            guard let raw = value(key) else { return fallback }
+            guard let parsed = Int(raw), (1...max).contains(parsed) else {
+                throw ConfigurationError.invalid(key: key, value: raw)
+            }
+            return parsed
+        }
+
+        let signingKey = value("JWT_SIGNING_KEY")
+        if let signingKey, signingKey.utf8.count < minimumSigningKeyBytes {
+            throw ConfigurationError.invalid(key: "JWT_SIGNING_KEY", value: "too short")
+        }
+        if signingKey == nil, environment == .production {
+            throw ConfigurationError.missing(key: "JWT_SIGNING_KEY")
+        }
+
         return AppConfig(
             host: value("API_HOST") ?? "127.0.0.1",
             port: port,
             databaseURL: databaseURL,
             storageHealthcheckURL: value("S3_HEALTHCHECK_URL"),
             readinessTimeoutSeconds: timeout,
-            serviceVersion: value("APP_VERSION") ?? "dev"
+            serviceVersion: value("APP_VERSION") ?? "dev",
+            jwtSigningKey: signingKey,
+            accessTokenTTL: try positiveInt("ACCESS_TOKEN_TTL_SECONDS", default: 900, max: 86_400),
+            refreshTokenTTL: try positiveInt("REFRESH_TOKEN_TTL_SECONDS", default: 1_209_600, max: 7_776_000),
+            trustProxyHeaders: value("TRUST_PROXY_HEADERS")?.lowercased() == "true"
         )
     }
 }

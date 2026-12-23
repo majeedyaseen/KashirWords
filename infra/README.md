@@ -4,7 +4,7 @@ Owner: Backend stream. Other streams may read and request changes (cross-stream 
 
 | Path | Contents | Status |
 |---|---|---|
-| `local-development/docker-compose.yml` | PostgreSQL 16 + RustFS (S3-compatible, ADR-0008) + API for local development | B0 |
+| `local-development/docker-compose.yml` | PostgreSQL 16 + RustFS (S3-compatible, ADR-0008) + API for local development; migrates and seeds on start | B0, B2 |
 | `local-development/postgres-init/` | Creates the disposable `kashir_words_test` database on first start | B0 |
 | `local-development/smoke.sh` | curl smoke test against a running stack | B0 |
 | `docker/` | Shared image tooling, if needed beyond `services/api/Dockerfile` | not yet needed |

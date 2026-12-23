@@ -28,8 +28,8 @@ _To be written by the iOS stream (M0)._
 
 ## Backend
 
-Swift 6 + Vapor 4 API in [`services/api/`](services/api/README.md). Status: B1 (health endpoints,
-full database schema; no domain endpoints yet). The Backend stream owns the local Docker stack (PostgreSQL 16 + RustFS S3-compatible storage + API; see ADR-0008):
+Swift 6 + Vapor 4 API in [`services/api/`](services/api/README.md). Status: B2 (admin sign-in, roles,
+editing of words, categories, lessons and learning paths; no uploads or publishing yet). The Backend stream owns the local Docker stack (PostgreSQL 16 + RustFS S3-compatible storage + API; see ADR-0008):
 
 ```bash
 docker compose -f infra/local-development/docker-compose.yml up -d --build   # start
@@ -38,8 +38,12 @@ docker compose -f infra/local-development/docker-compose.yml down             # 
 ```
 
 Native run and tests: `cd services/api && swift run App serve` / `scripts/ci.sh`. Details,
-variables and ports: [`services/api/README.md`](services/api/README.md). There is no admin account
-yet; a `create-admin` command arrives with auth in B2.
+variables and ports: [`services/api/README.md`](services/api/README.md). The stack starts with
+the 61 legacy words as drafts and no account; create one (you choose the password at a hidden prompt):
+
+```bash
+docker compose -f infra/local-development/docker-compose.yml exec api ./App create-admin --email you@example.com --name "Your name" --env development
+```
 
 ## Studio
 

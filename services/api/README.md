@@ -3,10 +3,10 @@
 Owner: Backend stream. Swift 6 (language mode 6) · Vapor 4 · Fluent + PostgreSQL 16 · S3-compatible
 storage (RustFS locally, ADR-0008). Modular monolith — see `docs/BACKEND_IMPLEMENTATION.md`.
 
-Status: **B1** — B0 skeleton (health endpoints, configuration, structured logging, request IDs,
-contract-shaped errors, Docker stack) plus the full database schema (11 migrations, 32 tables,
-`docs/DATA_MODEL.md`) and contract tests for `contracts/` v1.0.0-rc.1. No domain endpoints or
-auth yet (B2).
+Status: **B2** — health endpoints and Docker stack (B0), database schema (B1), and now admin
+sign-in with rotating sessions, roles, admin users, editing of words, categories, lessons and
+learning paths, the audit log, the dashboard counts, and the seed import. Not there yet: uploads,
+validation, publishing and public content (B3), learner progress (B4), CORS and hardening (B5).
 
 ## Requirements
 
@@ -34,8 +34,22 @@ docker compose -f infra/local-development/docker-compose.yml down -v     # stop 
 All ports bind to `127.0.0.1`. The compose file has throwaway **local-only** default credentials
 (Postgres user/password `kashir`, storage access key `kashir-local`); override them in
 `infra/local-development/.env` (git-ignored) with `POSTGRES_USER`, `POSTGRES_PASSWORD`,
-`S3_LOCAL_ACCESS_KEY`, `S3_LOCAL_SECRET_KEY`. There is no admin account yet — the
-`create-admin` command arrives with auth in B2.
+`S3_LOCAL_ACCESS_KEY`, `S3_LOCAL_SECRET_KEY`.
+
+On start, the one-shot `api-setup` service applies migrations and imports `contracts/seed` as
+drafts. Existing items are never changed, so restarting keeps edits made in Studio.
+
+### Create an admin account
+
+There is no default account and none is ever committed. Run this once; the password (12 characters
+or more) is typed at a hidden prompt:
+
+```bash
+docker compose -f infra/local-development/docker-compose.yml exec api ./App create-admin --email you@example.com --name "Your name" --env development
+```
+
+`--role` is `superAdmin` (default), `publisher` or `contentEditor`. For scripts, `--password-stdin`
+reads the password from standard input. Further users are created through `/v1/admin/users`.
 
 ## Run natively
 
@@ -44,6 +58,8 @@ cd services/api
 cp ../../.env.example .env        # git-ignored; Vapor loads .env from the working directory
 swift run App serve               # http://127.0.0.1:8080
 swift run App migrate --yes       # apply the schema (docs/DATA_MODEL.md)
+swift run App seed                # import ../../contracts/seed as drafts
+swift run App create-admin        # asks for email, name and password
 ```
 
 With the Docker stack running, `DATABASE_URL` from `.env.example` reaches its Postgres. Add
@@ -64,9 +80,22 @@ of the root `.env.example`).
 | `LOG_LEVEL` | `info` | trace, debug, info, notice, warning, error, critical |
 | `LOG_FORMAT` | `json` in production, else `text` | `json` = one JSON object per line (process env only) |
 | `APP_VERSION` | `dev` | Reported by the health endpoints |
+| `JWT_SIGNING_KEY` | random per start | Signs access tokens; at least 32 bytes. Required in production |
+| `ACCESS_TOKEN_TTL_SECONDS` / `REFRESH_TOKEN_TTL_SECONDS` | `900` / `1209600` | Token lifetimes |
+| `TRUST_PROXY_HEADERS` | `false` | Use the last `X-Forwarded-For` address for login limits (only behind a proxy that sets it) |
 
-`S3_*`, `JWT_*`, token TTLs and `CORS_ALLOWED_ORIGINS` are documented in `.env.example` and wired
-in later milestones (B2–B5).
+`S3_*` (except the health URL) and `CORS_ALLOWED_ORIGINS` are documented in `.env.example` and
+wired in B3 and B5.
+
+## Admin API
+
+Endpoints and shapes: `contracts/openapi.yaml`; rules: `docs/API_CONTRACT.md`; security design:
+`docs/SECURITY.md` and ADR-0013. How a change is processed:
+
+1. `AdminAuthMiddleware` checks the token, then that the user is active and the session is live.
+2. `RequirePermission` checks the role (`Modules/RolesAndPermissions/Roles.swift` is the matrix).
+3. The service re-checks the permission, locks the draft, checks `If-Match`, validates everything
+   and reports all problems at once, writes, and adds the audit entry — in one transaction.
 
 ## Health endpoints
 
@@ -90,9 +119,16 @@ scripts/ci.sh                     # swift build --build-tests && swift test
 TEST_DATABASE_URL='postgres://kashir:kashir@localhost:5432/kashir_words_test?sslmode=disable' swift test
 ```
 
-PostgreSQL tests (migrations up/down/up, schema constraints) are skipped, and reported as
+`scripts/test-parallel.sh` runs the same tests in four groups at once, each on its own disposable
+database in the Docker stack (created on first use).
+
+PostgreSQL tests (migrations, constraints and every endpoint) are skipped, and reported as
 skipped, when `TEST_DATABASE_URL` is unset. They wipe the `public` schema of that database and
 refuse to run unless its name ends in `_test`.
+
+`Tests/AppTests` drives the real HTTP stack and validates **every response body** against
+`openapi.yaml`. The permission test lists every admin route per role and fails if a new route is
+not in it.
 
 `Tests/ContractTests` validates every file in `contracts/examples/` against `openapi.yaml` and
 `contracts/schemas/` (Draft 2020-12, formats asserted), checks seed IDs are the ADR-0003 UUIDv5
@@ -107,8 +143,10 @@ Sources/App/
   Shared/            AppConfig, APIError (+ middleware), RequestIDMiddleware, JSONLogHandler
   Shared/Database/   SQLMigration helper, M001 foundation
   Modules/Health/    HealthController, ReadinessCheck implementations
-  Modules/<Module>/Migrations/   M002–M011 (one per domain module)
-Tests/AppTests/      health, middleware, configuration/logging, UUIDv5, PostgreSQL (migrations, constraints)
+  Modules/<Module>/  controller, service (rules), repository (SQL), Migrations/ (M002–M011)
+  Commands/          create-admin, seed
+Tests/ContractKit/   loads contracts/ and validates JSON against it
+Tests/AppTests/      endpoints, permissions, seed import, migrations, constraints, health, configuration
 Tests/ContractTests/ contracts/ validation and seed-fixture checks
 Migrations/          pointer to per-module migrations
 ```

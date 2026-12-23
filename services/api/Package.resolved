@@ -1,5 +1,5 @@
 {
-  "originHash" : "d4a7619a059b63cba11b233fefc7575059bb68576a89510b3cccca8cbfcb48dc",
+  "originHash" : "218beb3cb54dee5cd9f45bcbeae0d2abb60c1fd0f3ad46b02fb7cabb2f9df069",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -53,6 +53,24 @@
       "state" : {
         "revision" : "518a9dafba6f7670e3abadbb3204e9a0ee13ddba",
         "version" : "2.14.1"
+      }
+    },
+    {
+      "identity" : "jwt",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/vapor/jwt.git",
+      "state" : {
+        "revision" : "af1c59762d70d1065ddbc0d7902ea9b3dacd1a26",
+        "version" : "5.1.2"
+      }
+    },
+    {
+      "identity" : "jwt-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/vapor/jwt-kit.git",
+      "state" : {
+        "revision" : "2033b3e661238dda3d30e36a2d40987499d987de",
+        "version" : "5.2.0"
       }
     },
     {

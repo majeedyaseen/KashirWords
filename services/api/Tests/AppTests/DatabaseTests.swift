@@ -23,13 +23,14 @@ enum DatabaseTestSupport {
     /// `public` schema. With `migrate`, all migrations are applied first.
     static func withDatabase(
         migrate: Bool,
+        config: AppConfig? = nil,
         _ body: (Application, any SQLDatabase) async throws -> Void
     ) async throws {
         let url = try #require(url)
         let databaseName = try #require(URL(string: url)?.path.split(separator: "/").last.map(String.init))
         try #require(databaseName.hasSuffix("_test"), "Refusing to wipe a database whose name does not end in _test")
 
-        try await withTestApp(config: .test(databaseURL: url, timeout: 5)) { app in
+        try await withTestApp(config: config ?? .test(databaseURL: url, timeout: 5)) { app in
             let sql = try #require(app.db as? any SQLDatabase)
             try await sql.raw("DROP SCHEMA public CASCADE").run()
             try await sql.raw("CREATE SCHEMA public").run()

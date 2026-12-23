@@ -12,7 +12,9 @@ extension AppConfig {
             databaseURL: databaseURL,
             storageHealthcheckURL: nil,
             readinessTimeoutSeconds: timeout,
-            serviceVersion: "test"
+            serviceVersion: "test",
+            jwtSigningKey: "test-only-signing-key-0123456789abcdef",
+            bcryptCost: 4 // the minimum, to keep tests fast
         )
     }
 }

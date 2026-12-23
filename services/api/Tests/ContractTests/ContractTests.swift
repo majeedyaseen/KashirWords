@@ -1,8 +1,11 @@
 @testable import App
+import ContractKit
 import Crypto
 import Foundation
 import JSONSchema
 import Testing
+
+extension Contract.Example: CustomTestStringConvertible {}
 
 @Suite("Contract: openapi.yaml, schemas and examples")
 struct ContractTests {
@@ -175,5 +178,104 @@ struct ContractSeedTests {
             }
         }
         #expect(checked >= 11)
+    }
+}
+
+@Suite("Seed package (contracts/seed)")
+struct SeedPackageTests {
+    static func package() throws -> [String: Any] {
+        try JSONSerialization.jsonObject(with: Data(contentsOf: Contract.contractsDir.appending(path: "seed/content-package.json"))) as! [String: Any]
+    }
+
+    @Test("Is a valid ContentPackage with 61 words, 6 categories, 12 lessons and 61 recordings")
+    func isValidPackage() throws {
+        let package = try Self.package()
+        let result = try Contract.validate(try Contract.jsonString(package), against: try Contract.componentSchema("ContentPackage"))
+        #expect(result.isValid, "\(Contract.describe(result))")
+        for (key, count) in ["words": 61, "categories": 6, "lessons": 12, "assets": 61, "learningPaths": 1] {
+            #expect((package[key] as? [Any])?.count == count, "\(key)")
+        }
+    }
+
+    @Test("Every word is copied verbatim, with its ADR-0003 IDs")
+    func wordsAreVerbatim() throws {
+        let words = try #require(try Self.package()["words"] as? [[String: Any]])
+        #expect(Set(words.compactMap { $0["legacyKey"] as? String }) == Set(LegacyContent.lexicon.keys))
+        for word in words {
+            let entry = try #require(LegacyContent.lexicon[word["legacyKey"] as! String])
+            #expect(word["id"] as? String == UUIDv5.seedID(.word, entry.id).uuidString.lowercased())
+            #expect(word["audioAssetId"] as? String == UUIDv5.seedID(.asset, entry.audio).uuidString.lowercased())
+            #expect(word["categoryIds"] as? [String] == [UUIDv5.seedID(.category, entry.category).uuidString.lowercased()])
+            #expect(word["writtenForms"] as? [[String: String]] == [["script": "Latn", "value": entry.kashmiriRoman, "verificationStatus": "legacy"]])
+            #expect(word["translations"] as? [[String: String]] == [["language": "en", "value": entry.english]])
+        }
+    }
+
+    @Test("Every recording has the size and SHA-256 of the real MP3")
+    func recordingsMatchFiles() throws {
+        let file = try JSONSerialization.jsonObject(with: Data(contentsOf: Contract.contractsDir.appending(path: "seed/recordings.json"))) as! [String: Any]
+        let recordings = try #require(file["recordings"] as? [[String: Any]])
+        let assets = Dictionary(uniqueKeysWithValues: (try Self.package()["assets"] as! [[String: Any]]).map { ($0["id"] as! String, $0) })
+        #expect(recordings.count == 61)
+        for recording in recordings {
+            let data = try Data(contentsOf: LegacyContent.appRoot.appending(path: recording["legacyPath"] as! String))
+            let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+            let asset = try #require(assets[recording["assetId"] as! String])
+            #expect(recording["sha256"] as? String == hash && asset["sha256"] as? String == hash)
+            #expect(recording["byteSize"] as? Int == data.count && asset["byteSize"] as? Int == data.count)
+        }
+    }
+
+    @Test("Lessons keep the legacy words, order and exercise count")
+    func lessonsMatchCurriculum() throws {
+        struct Curriculum: Decodable {
+            struct Course: Decodable { let units: [Unit] }
+            struct Unit: Decodable { let id: String; let title: String; let lessons: [Lesson] }
+            struct Lesson: Decodable { let id: String; let title: String; let wordIds: [String]; let exerciseCount: Int }
+            let courses: [Course]
+        }
+        let curriculum = try JSONDecoder().decode(Curriculum.self, from: Data(contentsOf: LegacyContent.appRoot.appending(path: "Learning/Content/curriculum.json")))
+        let expected = curriculum.courses.flatMap(\.units).flatMap(\.lessons)
+        let lessons = try #require(try Self.package()["lessons"] as? [[String: Any]])
+        #expect(lessons.compactMap { $0["legacyKey"] as? String } == expected.map(\.id))
+        for (lesson, legacy) in zip(lessons, expected) {
+            #expect(lesson["title"] as? String == legacy.title)
+            #expect(lesson["wordIds"] as? [String] == legacy.wordIds.map { UUIDv5.seedID(.word, $0).uuidString.lowercased() })
+            let steps = try #require(lesson["exerciseSequence"] as? [[String: Any]])
+            #expect(steps.compactMap { $0["questionCount"] as? Int }.reduce(0, +) == legacy.exerciseCount)
+        }
+    }
+}
+
+@Suite("Exercise configuration rules")
+struct ExerciseConfigRulesTests {
+    /// Rebuilds the Swift rule table from a schema file. Fails on anything the table cannot express.
+    static func rules(fromSchema fileName: String) throws -> [String: ExerciseConfigRule] {
+        let schema = try JSONSerialization.jsonObject(with: Data(contentsOf: Contract.schemasDir.appending(path: fileName))) as! [String: Any]
+        #expect(schema["additionalProperties"] as? Bool == false && schema["required"] == nil)
+        return try (schema["properties"] as! [String: [String: Any]]).mapValues { property in
+            let types = (property["type"] as? [String]) ?? [property["type"] as? String ?? ""]
+            #expect(Set(property.keys).isSubset(of: ["type", "minimum", "maximum", "minLength", "maxLength", "enum", "uniqueItems", "items", "description"]))
+            if types.contains("integer") {
+                return .integer(try #require(property["minimum"] as? Int)...(try #require(property["maximum"] as? Int)), nullable: types.contains("null"))
+            }
+            if let options = property["enum"] as? [String] { return .choice(Set(options)) }
+            if types == ["string"] { return .text(length: try #require(property["minLength"] as? Int)...(try #require(property["maxLength"] as? Int))) }
+            if types == ["boolean"] { return .boolean }
+            #expect(types == ["array"] && property["uniqueItems"] as? Bool == true && (property["items"] as? [String: String])?["format"] == "uuid")
+            return .uniqueUUIDs
+        }
+    }
+
+    @Test("The server's rules equal contracts/schemas/exercise-<type>.schema.json", arguments: ExerciseType.allCases)
+    func rulesMatchSchema(_ type: ExerciseType) throws {
+        #expect(try Self.rules(fromSchema: "exercise-\(type.rawValue).schema.json") == ExerciseConfigRule.rules(for: type))
+    }
+
+    @Test("ExerciseType and Role list the contract's values")
+    func enumsMatch() throws {
+        func values(_ name: String) -> Set<String> { Set((Contract.componentSchemas[name] as? [String: Any])?["enum"] as? [String] ?? []) }
+        #expect(values("ExerciseType") == Set(ExerciseType.allCases.map(\.rawValue)))
+        #expect(values("Role") == Set(Role.allCases.map(\.rawValue)))
     }
 }

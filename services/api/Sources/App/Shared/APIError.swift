@@ -1,9 +1,11 @@
+import PostgresNIO
 import Vapor
 
 /// Body of every error response — `components.schemas.Error` in `contracts/openapi.yaml`.
 struct ErrorBody: Content, Equatable {
     var code: String
     var message: String
+    var details: [ValidationIssue]?
     var requestId: String?
 }
 
@@ -13,6 +15,40 @@ struct APIError: AbortError {
     var status: HTTPResponseStatus
     var code: String
     var reason: String
+    var details: [ValidationIssue]?
+    var headers: HTTPHeaders = [:]
+
+    static func badRequest(_ reason: String) -> APIError {
+        APIError(status: .badRequest, code: "bad_request", reason: reason)
+    }
+
+    static func unauthorized(_ reason: String = "Sign in to continue", code: String = "unauthorized") -> APIError {
+        APIError(status: .unauthorized, code: code, reason: reason)
+    }
+
+    static func forbidden(_ reason: String = "Your role does not allow this") -> APIError {
+        APIError(status: .forbidden, code: "forbidden", reason: reason)
+    }
+
+    static func notFound(_ reason: String = "Not found") -> APIError {
+        APIError(status: .notFound, code: "not_found", reason: reason)
+    }
+
+    static func conflict(_ reason: String, code: String = "conflict", details: [ValidationIssue]? = nil) -> APIError {
+        APIError(status: .conflict, code: code, reason: reason, details: details)
+    }
+
+    static func preconditionFailed() -> APIError {
+        APIError(status: .preconditionFailed, code: "precondition_failed", reason: "This item was changed by someone else. Reload it and try again.")
+    }
+
+    static func validation(_ issues: [ValidationIssue]) -> APIError {
+        APIError(status: .unprocessableEntity, code: "validation_failed", reason: "Some fields are not valid", details: issues)
+    }
+
+    static func rateLimited(retryAfter seconds: Int) -> APIError {
+        APIError(status: .tooManyRequests, code: "rate_limited", reason: "Too many attempts. Try again later.", headers: ["Retry-After": "\(seconds)"])
+    }
 
     static func notReady(_ reason: String) -> APIError {
         APIError(status: .serviceUnavailable, code: "not_ready", reason: reason)
@@ -36,6 +72,7 @@ struct APIErrorMiddleware: AsyncMiddleware {
         let status: HTTPResponseStatus
         let code: String
         let message: String
+        var details: [ValidationIssue]?
         var headers = HTTPHeaders()
 
         switch error {
@@ -43,6 +80,13 @@ struct APIErrorMiddleware: AsyncMiddleware {
             status = apiError.status
             code = apiError.code
             message = apiError.reason
+            details = apiError.details
+            headers = apiError.headers
+        case let error as PSQLError where error.serverInfo?[.sqlState] == "23505":
+            // Services check uniqueness first; this covers a race between two requests.
+            status = .conflict
+            code = "conflict"
+            message = "Another item already uses one of these values"
         case let abort as any AbortError:
             status = abort.status
             code = Self.code(for: abort.status)
@@ -62,7 +106,7 @@ struct APIErrorMiddleware: AsyncMiddleware {
             request.logger.debug("Request rejected", metadata: ["status": "\(status.code)", "code": "\(code)"])
         }
 
-        let body = ErrorBody(code: code, message: message, requestId: request.requestID)
+        let body = ErrorBody(code: code, message: message, details: details, requestId: request.requestID)
         let response = Response(status: status, headers: headers)
         do {
             try response.content.encode(body, as: .json)

@@ -1,5 +1,6 @@
 import Fluent
 import FluentPostgresDriver
+import JWT
 import Vapor
 
 /// Configures the application from environment variables (loaded by Vapor from `.env` /
@@ -41,6 +42,24 @@ func configure(_ app: Application, config: AppConfig) async throws {
         checks.append(HTTPReadinessCheck(name: "objectStorage", url: storageURL))
     }
     app.readinessChecks = checks
+
+    // Admin authentication: access tokens are signed with HMAC-SHA-256.
+    let signingKey: HMACKey
+    if let configured = config.jwtSigningKey {
+        signingKey = HMACKey(from: configured)
+    } else {
+        app.logger.warning("JWT_SIGNING_KEY is not set; using a random key, so access tokens stop working when the API restarts")
+        signingKey = HMACKey(from: OpaqueToken.generate())
+    }
+    await app.jwt.keys.add(hmac: signingKey, digestAlgorithm: .sha256)
+    app.useRateLimiter()
+    try await app.prepareDecoyPasswordHash()
+
+    // Learning paths can exceed Vapor's 16 KB default.
+    app.routes.defaultMaxBodySize = "1mb"
+
+    app.asyncCommands.use(CreateAdminCommand(), as: "create-admin")
+    app.asyncCommands.use(SeedCommand(), as: "seed")
 
     try routes(app)
 }
