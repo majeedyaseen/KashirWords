@@ -38,7 +38,7 @@ struct CelebrationView: View {
                                     ForEach(words) { word in
                                         VStack(spacing: 4) {
                                             WordIllustration(word: word, size: 64)
-                                            Text(word.kashmiriRoman)
+                                            Text(word.preferredForm ?? "")
                                                 .font(.caption.weight(.bold))
                                                 .lineLimit(1)
                                         }

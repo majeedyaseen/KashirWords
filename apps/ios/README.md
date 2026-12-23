@@ -25,7 +25,9 @@ apps/ios/
 │   │   └── Contract/            # Codable models matching contracts/openapi.yaml
 │   ├── Persistence/             # SwiftData progress schema + repository, V2 JSON import
 │   ├── Home/  LearningPath/     # home screen, adventure map, trail, lesson markers (M3)
-│   ├── Exercises/  Lessons/  Rewards/  Audio/
+│   ├── Exercises/               # ExerciseEngine (plan), LessonPlayModel (play state), planner (M4)
+│   ├── Lessons/                 # lesson player and one view per exercise family (M4)
+│   ├── Rewards/  Audio/
 │   ├── DesignSystem/  Mascot/  Environments/  Motion/
 │   ├── Debug/                   # design gallery (Debug builds only)
 │   ├── Learning/Content/        # bundled legacy JSON (lexicon, curriculum, features, economy, entitlements)
@@ -61,6 +63,20 @@ See [`docs/DESIGN_SYSTEM.md`](../../docs/DESIGN_SYSTEM.md) and
 [ADR-0012](../../docs/DECISIONS/ADR-0012-ios-native-illustrated-world.md). To review the art, run a
 Debug build with the launch argument `-KWGallery home` (other pages are listed there).
 `-KWOffline YES` turns content sync off for a Debug run; the UI tests use it.
+
+## Exercises
+
+See [ADR-0014](../../docs/DECISIONS/ADR-0014-ios-data-driven-exercise-engine.md).
+
+- `ExerciseEngine` turns a lesson's `exerciseSequence` into a `LessonPlan`. It is pure and seeded:
+  the same lesson, learner state and seed give the same plan. All nine contract types and the
+  options in `contracts/schemas/exercise-*.schema.json` are supported.
+- Lessons without a sequence (the bundled ones) use `ExerciseEngine.defaultSteps`.
+- Steps for the other mode are left out. Unknown types, and steps the content cannot support, are
+  skipped and logged (subsystem = bundle ID, category `exercises`).
+- `LessonPlayModel` holds the play state and checks answers; views only send intents.
+- Try one type with `-KWGallery exercise-<type>` (for example `exercise-audioMatching`) or a whole
+  lesson with `-KWGallery lesson`; add `-KWMode reader` for Words mode.
 
 ## Content and progress
 

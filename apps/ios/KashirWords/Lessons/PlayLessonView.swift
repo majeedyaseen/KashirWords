@@ -1,674 +1,468 @@
+import OSLog
 import SwiftUI
-import UIKit
 
+/// Prepares a lesson (its recordings, then its plan) and shows the player.
 struct PlayLessonView: View {
     var pathLesson: PathLesson
     @ObservedObject var session: LearningSession
     @Binding var route: PathLesson?
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @StateObject private var audio = WordAudioPlayer()
-    @Namespace private var choiceSpace
+    @State private var model: LessonPlayModel?
 
-    @State private var activities: [PlayActivity] = []
-    @State private var index = 0
-    @State private var answers: [LessonAnswer] = []
-    @State private var outcome: LessonOutcome?
-    @State private var nextAfter: PathLesson?
-    @State private var prepared = false
-    @State private var confirmExit = false
-    @State private var roundSettled = false
-    @State private var selectedId: UUID?
-    @State private var shake: CGFloat = 0
-    @State private var mood: MascotMood = .happy
-    @State private var hearts = 5
-    @State private var memoryPerfect = false
-    @State private var placed: [BuildTile] = []
-    @State private var buildMisses = 0
-    @State private var faceUp: [String] = []
-    @State private var matched: Set<UUID> = []
-    @State private var mismatches = 0
-    @State private var memoryLock = false
-    @State private var quickIndex = 0
-    @State private var quickRemaining = 0
-
-    private var lesson: CurriculumLesson { pathLesson.lesson }
-    private var activity: PlayActivity? {
-        activities.indices.contains(index) ? activities[index] : nil
-    }
+    private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "KashirWords", category: "exercises")
 
     var body: some View {
         ZStack {
             KashmirBackdrop()
-            VStack(spacing: 14) {
-                topBar
-                progressBar
-                if let outcome {
-                    CelebrationView(
-                        outcome: outcome,
-                        lessonTitle: lesson.title,
-                        words: lessonWords,
-                        showAchievements: session.content.features.badges,
-                        nextTitle: nextAfter?.lesson.title,
-                        onNext: {
-                            if let nextAfter {
-                                route = nextAfter
-                            } else {
-                                dismiss()
-                            }
-                        },
-                        onPath: { dismiss() }
-                    )
-                    .transition(.scale(scale: 0.96).combined(with: .opacity))
-                } else if let activity {
-                    ScrollView {
-                        VStack(spacing: 16) {
-                            mascotRow
-                            activityBody(activity)
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.bottom, 12)
-                    }
-                    if roundSettled {
-                        continueBar
-                            .padding(.horizontal, 20)
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
-                    }
-                } else {
-                    ProgressView("Preparing the lesson")
-                        .frame(maxHeight: .infinity)
+            if let model, !model.plan.activities.isEmpty {
+                LessonPlayer(model: model, pathLesson: pathLesson, session: session, route: $route)
+            } else {
+                VStack(spacing: KWSpace.l) {
+                    SheenMascot(state: model == nil ? .lookingAround : .encouraging, size: 150)
+                    Text(model == nil ? "Preparing the lesson" : "This lesson isn’t ready yet. Please try another one.")
+                        .font(KWType.heading)
+                        .foregroundStyle(KW.ink)
+                        .multilineTextAlignment(.center)
+                    if model == nil { ProgressView() }
+                    Button("Back to the path") { dismiss() }
+                        .font(KWType.bodyStrong)
+                        .foregroundStyle(KW.pineDeep)
+                        .frame(minHeight: KWSpace.touch)
                 }
-            }
-            .padding(.bottom, 8)
-            if confirmExit {
-                exitCover
+                .padding(KWSpace.xl)
             }
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear(perform: prepareIfNeeded)
-        .task {
-            // Lesson-on-demand: fetch this lesson's audio (and the next lesson's) if a downloaded
-            // package needs it. Bundled content returns at once.
-            session.startLesson(lesson.id)
-            await session.prepareAssets(for: lesson.id)
+        .task { await prepare() }
+    }
+
+    private func prepare() async {
+        guard model == nil else { return }
+        let lesson = pathLesson.lesson
+        session.startLesson(lesson.id)
+        // A downloaded package may still need this lesson's recordings. Wait for them briefly;
+        // after that, play with the exercises that don't need the missing ones.
+        let download = Task { await session.prepareAssets(for: lesson.id) }
+        let needed = lesson.wordIds.compactMap { session.content.wordsById[$0] }.filter { $0.audioAssetId != nil }
+        if needed.contains(where: { session.audioURL(for: $0) == nil }) {
+            await Self.wait(for: download, atMost: .seconds(8))
         }
-        .onChange(of: index) { _, _ in
-            beginRound(autoplay: true)
+        guard !Task.isCancelled else { return }
+
+        let profile = session.profile
+        let done = profile.completedLessonIds
+        let plan = ExerciseEngine().makePlan(ExerciseContext(
+            lesson: lesson,
+            mode: profile.mode ?? .picture,
+            wordsById: session.content.wordsById,
+            unitWords: session.content.words(in: pathLesson.unit),
+            completedLessons: session.content.allLessons.filter { $0.id != lesson.id && done.contains($0.id) },
+            wordStats: profile.wordStats,
+            seed: ExerciseEngine.stableSeed(for: lesson.seedKey) &+ UInt64(profile.lessonStats[lesson.id]?.attempts ?? 0),
+            quickSeconds: session.content.economy.quickChallengeSeconds,
+            canPlay: { session.audioURL(for: $0) != nil }
+        ))
+        for issue in plan.skipped { Self.log.notice("\(issue.code, privacy: .public): \(issue.message, privacy: .public)") }
+        model = LessonPlayModel(plan: plan)
+    }
+
+    /// Returns when `download` ends or time is up. The download itself keeps going.
+    private static func wait(for download: Task<Void, Never>, atMost limit: Duration) async {
+        let (stream, done) = AsyncStream.makeStream(of: Void.self)
+        let finish = Task { await download.value; done.finish() }
+        let timeout = Task { try? await Task.sleep(for: limit); done.finish() }
+        for await _ in stream {}
+        finish.cancel()
+        timeout.cancel()
+    }
+}
+
+/// Plays a prepared lesson: frame, prompt, exercise, feedback, and the finish.
+struct LessonPlayer: View {
+    @ObservedObject var model: LessonPlayModel
+    var pathLesson: PathLesson
+    @ObservedObject var session: LearningSession
+    @Binding var route: PathLesson?
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @StateObject private var audio = WordAudioPlayer()
+    @State private var outcome: LessonOutcome?
+    @State private var nextAfter: PathLesson?
+    @State private var confirmExit = false
+    @State private var hearts = 5
+    @State private var replays = 0
+    @State private var remaining = 0
+
+    private var lesson: CurriculumLesson { pathLesson.lesson }
+    /// Identifies what is on screen: one activity, or one round of a quick challenge.
+    private var stepId: String { "\(model.index)#\(model.quickIndex)" }
+
+    var body: some View {
+        ZStack {
+            VStack(spacing: KWSpace.m) {
+                topBar.zIndex(1)
+                if let outcome {
+                    celebration(outcome)
+                } else {
+                    stage
+                    if model.settled {
+                        feedbackBar.zIndex(1).transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+            }
+            .animation(KW.gentle, value: model.settled)
+            .accessibilityHidden(confirmExit)
+            if confirmExit { exitCover }
         }
-        .onChange(of: quickIndex) { _, _ in
-            beginRound(autoplay: true)
-        }
-        .task(id: timerToken) {
-            await runQuickTimer()
+        .foregroundStyle(KW.ink)
+        .onAppear(perform: beginStep)
+        .onChange(of: stepId) { beginStep() }
+        .onChange(of: model.feedbackCount) { react() }
+        .task(id: "\(stepId)#\(model.settled)#\(confirmExit)#\(scenePhase == .active)") { await runTimer() }
+        .sensoryFeedback(trigger: model.feedbackCount) { _, _ in
+            switch model.feedback {
+            case .correct: return .success
+            case .finished: return .impact(weight: .medium)
+            case .tryAgain, .notQuite: return .warning
+            case nil: return nil
+            }
         }
     }
 
-    private var lessonWords: [LexiconWord] {
-        lesson.wordIds.compactMap { session.content.wordsById[$0] }
-    }
+    // MARK: Frame
 
-    private var timerToken: String {
-        "\(index)#\(quickIndex)#\(roundSettled)"
+    /// Guide at the top, exercise centred in the space left. Scrolls only when it does not fit.
+    private var stage: some View {
+        GeometryReader { geo in
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(spacing: KWSpace.xl) {
+                        guide
+                        if case .quick(let quick)? = model.activity { quickHeader(quick) }
+                        Spacer(minLength: 0)
+                        exercise
+                            .id(stepId)
+                            .transition(reduceMotion ? .opacity : .asymmetric(
+                                insertion: .move(edge: .trailing).combined(with: .opacity),
+                                removal: .move(edge: .leading).combined(with: .opacity)
+                            ))
+                        Spacer(minLength: 0)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, KWSpace.s)
+                    .frame(minHeight: geo.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollClipDisabled()
+                .task(id: model.settled) {
+                    // Once the feedback panel has taken its room, bring the right answer into view.
+                    guard model.settled, let word = model.question?.word else { return }
+                    try? await Task.sleep(for: .milliseconds(120))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(reduceMotion ? nil : KW.gentle) { scroll.scrollTo(word.id, anchor: .bottom) }
+                }
+            }
+        }
     }
 
     private var topBar: some View {
-        HStack {
-            Button {
-                confirmExit = true
-            } label: {
+        HStack(spacing: KWSpace.m) {
+            Button { confirmExit = true } label: {
                 Image(systemName: "xmark")
-                    .font(.headline.weight(.bold))
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(KW.ink)
-                    .frame(width: 44, height: 44)
-                    .background(Color.white.opacity(0.92), in: Circle())
+                    .frame(width: KWSpace.touch, height: KWSpace.touch)
+                    .background(Circle().fill(KW.cream).shadow(color: KW.ink.opacity(0.15), radius: 4, y: 2))
             }
             .accessibilityLabel("Leave lesson")
-            Spacer()
-            Text(lesson.title)
-                .font(.headline)
-                .lineLimit(1)
-            Spacer()
+            .opacity(outcome == nil ? 1 : 0)
+            .disabled(outcome != nil)
+            progressRibbon
             if session.content.features.hearts {
-                HStack(spacing: 2) {
-                    Image(systemName: "heart.fill")
-                        .foregroundStyle(KW.chinar)
-                    Text("\(hearts)")
-                        .font(.headline)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(Color.white.opacity(0.92), in: Capsule())
-                .accessibilityLabel("\(hearts) hearts")
-            } else {
-                Text("\(min(index + 1, max(activities.count, 1)))/\(max(activities.count, 1))")
-                    .font(.headline)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Color.white.opacity(0.92), in: Capsule())
-                    .accessibilityLabel("Question \(index + 1) of \(activities.count)")
+                Label("\(hearts)", systemImage: "heart.fill")
+                    .font(KWType.counter)
+                    .foregroundStyle(KW.chinar)
+                    .accessibilityLabel("\(hearts) hearts")
             }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 8)
+        .padding(.top, KWSpace.s)
     }
 
-    private var progressBar: some View {
+    private var progressRibbon: some View {
         GeometryReader { geo in
-            let fraction = activities.isEmpty ? 0 : Double(index) / Double(activities.count)
+            let fraction = outcome == nil ? model.progress : 1
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.7))
+                Capsule().fill(KW.cream.opacity(0.85)).overlay(Capsule().strokeBorder(KW.goldDeep.opacity(0.4), lineWidth: 1))
                 Capsule()
                     .fill(LinearGradient(colors: [KW.saffron, KW.gold], startPoint: .leading, endPoint: .trailing))
-                    .frame(width: max(12, geo.size.width * (outcome == nil ? fraction : 1)))
+                    .frame(width: max(18, geo.size.width * fraction))
             }
         }
-        .frame(height: 14)
-        .padding(.horizontal, 20)
-        .animation(reduceMotion ? nil : KW.gentle, value: index)
+        .frame(height: 16)
+        .frame(height: KWSpace.touch)
+        .contentShape(.accessibility, Rectangle())
+        .animation(reduceMotion ? nil : KW.gentle, value: model.index)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Lesson progress")
+        .accessibilityValue("Exercise \(model.index + 1) of \(model.plan.activities.count)")
     }
 
-    private var mascotRow: some View {
-        HStack(spacing: 12) {
-            SheenMascot(mood: mood, size: 92, accent: KW.saffron)
+    private var guide: some View {
+        HStack(spacing: KWSpace.m) {
+            if !typeSize.isAccessibilitySize { SheenMascot(state: mascot, size: 96) }
             Text(promptLine)
-                .font(.title3.weight(.bold))
-                .foregroundStyle(KW.ink)
+                .font(KWType.heading)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, KWSpace.l)
+                .padding(.vertical, KWSpace.m)
+                .background { RoundedRectangle(cornerRadius: 18, style: .continuous).fill(KW.cream).shadow(color: KW.ink.opacity(0.12), radius: 5, y: 3) }
+                .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
         }
     }
 
+    private var mascot: MascotState {
+        switch model.feedback {
+        case .correct: return model.settled ? .celebrating : .jumping
+        case .finished: return .dancing
+        case .tryAgain, .notQuite: return .encouraging
+        case nil:
+            switch model.activity {
+            case .discover: return .waving
+            case .quick: return .lookingAround
+            default: return .thinking
+            }
+        }
+    }
+
     private var promptLine: String {
-        guard let activity else { return "Let’s play" }
-        switch activity {
-        case .choice(let exercise, let review):
-            if review { return "A word you know" }
-            switch exercise.kind {
-            case .listenChooseVisual: return "Tap the picture"
-            case .visualChooseRoman: return "Tap the Kashmiri word"
-            case .listenChooseRoman: return "Tap the word you hear"
-            case .romanChooseEnglish: return "Tap the meaning"
-            case .romanChooseVisual: return "Tap the matching picture"
-            }
-        case .memory: return "Match the pairs"
+        switch model.activity {
+        case .discover: return "Meet a new word. Say it with me!"
+        case .memory: return "Find the pairs"
         case .build: return "Build the word"
-        case .quick: return "Quick round"
+        case .match(let board):
+            if board.tokenFace == .audio { return "Listen, then match each sound" }
+            return board.targetFace == .picture ? "Drag each word to its picture" : "Drag each word to its meaning"
+        case .choice(let question): return (question.isReview ? "Remember this one? " : "") + instruction(question)
+        case .quick(let quick): return quick.rounds.indices.contains(model.quickIndex) ? instruction(quick.rounds[model.quickIndex]) : ""
+        case nil: return ""
         }
     }
 
-    @ViewBuilder
-    private func activityBody(_ activity: PlayActivity) -> some View {
-        switch activity {
-        case .choice(let exercise, let review):
-            choiceActivity(exercise, review: review)
+    private func instruction(_ question: ChoiceQuestion) -> String {
+        switch (question.prompt, question.answer) {
+        case (.audio, .picture): return "Tap the picture you hear"
+        case (.audio, _): return "Tap the word you hear"
+        case (_, .picture): return "Tap the matching picture"
+        case (_, .written): return "Tap the Kashmiri word"
+        default: return "Tap the meaning"
+        }
+    }
+
+    // MARK: Exercise
+
+    @ViewBuilder private var exercise: some View {
+        switch model.activity {
+        case .discover(let item):
+            DiscoveryView(word: item.word, playing: audio.isPlaying, hasAudio: session.audioURL(for: item.word) != nil) { play(item.word) }
+        case .match(let board):
+            MatchingExerciseView(model: model, board: board, play: play)
         case .memory(let challenge):
-            memoryActivity(challenge)
+            MemoryExerciseView(model: model, challenge: challenge)
         case .build(let challenge):
-            buildActivity(challenge)
-        case .quick(let challenge):
-            if challenge.rounds.indices.contains(quickIndex) {
-                VStack(spacing: 12) {
-                    HStack {
-                        Text("Round \(quickIndex + 1) of \(challenge.rounds.count)")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(KW.pine)
-                        Spacer()
-                        Text("\(quickRemaining)s")
-                            .font(.headline.monospacedDigit())
-                            .foregroundStyle(KW.saffronDeep)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Color.white, in: Capsule())
-                            .accessibilityLabel("\(quickRemaining) seconds")
+            BuildExerciseView(model: model, challenge: challenge)
+        case .choice, .quick:
+            if let question = model.question {
+                ChoiceExerciseView(model: model, question: question, playing: audio.isPlaying,
+                                   replaysLeft: question.maxReplays.map { max($0 - replays, 0) }) { word in
+                    if !model.settled { replays += 1 }
+                    play(word)
+                }
+            }
+        case nil:
+            EmptyView()
+        }
+    }
+
+    private func quickHeader(_ quick: QuickChallenge) -> some View {
+        HStack(spacing: KWSpace.m) {
+            Text("\(model.quickIndex + 1) of \(quick.rounds.count)").font(KWType.label)
+            if let seconds = quick.seconds, !voiceOver {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(KW.cream)
+                        Capsule().fill(remaining <= 3 ? KW.chinar : KW.lake)
+                            .frame(width: geo.size.width * CGFloat(remaining) / CGFloat(max(seconds, 1)))
+                            .animation(reduceMotion ? nil : .linear(duration: 1), value: remaining)
                     }
-                    choiceActivity(challenge.rounds[quickIndex], review: false)
                 }
-            }
-        }
-    }
-
-    private func choiceActivity(_ exercise: Exercise, review: Bool) -> some View {
-        VStack(spacing: 16) {
-            promptHeader(for: exercise)
-            let pictures = exercise.kind == .listenChooseVisual || exercise.kind == .romanChooseVisual
-            let columns = pictures
-                ? [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
-                : [GridItem(.flexible(), spacing: 12)]
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(Array(exercise.choices.enumerated()), id: \.element.id) { offset, word in
-                    Button {
-                        choose(word, exercise: exercise, review: review)
-                    } label: {
-                        choiceLabel(word, exercise: exercise)
-                    }
-                    .buttonStyle(ChoicePressStyle())
-                    .disabled(roundSettled)
-                    .modifier(ShakeEffect(shakes: word.id == selectedId && word.id != exercise.correctWordId ? shake : 0))
-                    .accessibilityLabel(choiceAccessibility(word, position: offset + 1, exercise: exercise))
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func promptHeader(for exercise: Exercise) -> some View {
-        VStack(spacing: 10) {
-            if exercise.kind == .visualChooseRoman {
-                WordIllustration(word: exercise.prompt, size: 148)
-            }
-            if exercise.kind == .romanChooseEnglish || exercise.kind == .romanChooseVisual {
-                Text(exercise.prompt.kashmiriRoman)
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
-                    .foregroundStyle(KW.pineDeep)
-                    .multilineTextAlignment(.center)
-            }
-            speaker(exercise.prompt)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
-    }
-
-    private func speaker(_ word: LexiconWord) -> some View {
-        Button {
-            audio.play(url: session.audioURL(for: word))
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "speaker.wave.2.fill")
-                AudioBars(playing: audio.isPlaying)
-            }
-            .foregroundStyle(Color.white)
-            .padding(.horizontal, 18)
-            .frame(height: 64)
-            .background(KW.pine, in: Capsule())
-        }
-        .accessibilityLabel("Play the Kashmiri word")
-        .buttonStyle(ChoicePressStyle())
-    }
-
-    private func choiceLabel(_ word: LexiconWord, exercise: Exercise) -> some View {
-        let tone = choiceTone(word, exercise: exercise)
-        return VStack(spacing: 8) {
-            if exercise.kind == .listenChooseVisual || exercise.kind == .romanChooseVisual {
-                WordIllustration(word: word, size: 86)
-                if roundSettled {
-                    Text(word.english)
-                        .font(.headline)
-                }
-            } else if exercise.kind == .listenChooseRoman || exercise.kind == .visualChooseRoman {
-                Text(word.kashmiriRoman)
-                    .font(.title2.weight(.bold))
-                    .multilineTextAlignment(.center)
+                .frame(height: 10)
+                Text("\(remaining)s").font(KWType.counter)
             } else {
-                Text(word.english)
-                    .font(.title2.weight(.bold))
-                    .multilineTextAlignment(.center)
+                Spacer()
             }
         }
-        .foregroundStyle(KW.ink)
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 92)
-        .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(tone.background)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(tone.border, lineWidth: word.id == selectedId ? 4 : 2)
-                .matchedGeometryEffect(id: word.id == selectedId ? "selected-choice" : word.id.uuidString, in: choiceSpace, isSource: word.id == selectedId)
-        )
     }
 
-    private func choiceTone(_ word: LexiconWord, exercise: Exercise) -> (background: Color, border: Color) {
-        guard roundSettled else { return (Color.white.opacity(0.95), Color.white) }
-        if word.id == exercise.correctWordId { return (KW.moss, KW.pine) }
-        if word.id == selectedId { return (KW.blush, KW.saffron) }
-        return (Color.white.opacity(0.9), Color.clear)
-    }
+    // MARK: Feedback
 
-    private func choiceAccessibility(_ word: LexiconWord, position: Int, exercise: Exercise) -> String {
-        if roundSettled {
-            let verdict = word.id == exercise.correctWordId ? "correct" : "not this one"
-            return "\(word.english), \(verdict)"
-        }
-        return "Choice \(position)"
-    }
-
-    private func memoryActivity(_ challenge: MemoryChallenge) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
-            ForEach(challenge.cards) { card in
-                let up = faceUp.contains(card.id) || matched.contains(card.wordId)
-                Button {
-                    flip(card, in: challenge)
-                } label: {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(up ? Color.white : KW.lake)
-                        if up {
-                            if card.showsPicture {
-                                WordIllustration(word: card.word, size: 58)
-                            } else {
-                                Text(card.word.kashmiriRoman)
-                                    .font(.headline.weight(.bold))
-                                    .multilineTextAlignment(.center)
-                                    .foregroundStyle(KW.ink)
-                                    .padding(6)
-                            }
-                        } else {
-                            ChinarLeaf()
-                                .fill(Color.white.opacity(0.9))
-                                .frame(width: 28, height: 24)
+    private var feedbackBar: some View {
+        VStack(spacing: KWSpace.m) {
+            if let line = feedbackLine {
+                HStack(spacing: KWSpace.m) {
+                    if let word = answeredWord, !typeSize.isAccessibilitySize {
+                        if word.visual != nil { WordIllustration(word: word, size: 52).accessibilityHidden(true) }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(line).font(KWType.label).foregroundStyle(model.feedback == .correct ? KW.pine : KW.saffronDeep)
+                            Text(word.preferredForm ?? "").font(KWType.title)
+                            Text(word.english).font(KWType.body)
                         }
+                        Spacer(minLength: 0)
+                        if session.audioURL(for: word) != nil {
+                            Button { play(word) } label: {
+                                Image(systemName: "speaker.wave.2.fill")
+                                    .font(.title3.weight(.bold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 52, height: 52)
+                                    .background(KW.pine, in: Circle())
+                            }
+                            .accessibilityLabel("Hear \(word.preferredForm ?? "the word") again")
+                        }
+                    } else {
+                        Text(line).font(KWType.heading).foregroundStyle(model.feedback == .correct ? KW.pine : KW.saffronDeep)
                     }
-                    .frame(height: 96)
-                    .rotation3DEffect(.degrees(up || reduceMotion ? 0 : 180), axis: (x: 0, y: 1, z: 0))
                 }
-                .buttonStyle(ChoicePressStyle())
-                .disabled(up || memoryLock || roundSettled)
-                .accessibilityLabel(up ? card.word.english : "Face-down card")
             }
+            Button(continueTitle, action: advance)
+                .buttonStyle(PlayfulButtonStyle(fill: KW.saffronDeep))
+                .accessibilityIdentifier("continue")
         }
+        .padding(KWSpace.l)
+        .background { PaperPanel() }
+        .padding(.horizontal, KWSpace.m)
+        .padding(.bottom, KWSpace.s)
     }
 
-    private func buildActivity(_ challenge: WordBuildChallenge) -> some View {
-        VStack(spacing: 16) {
-            WordIllustration(word: challenge.word, size: 110)
-            Text(challenge.word.english)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(KW.ink.opacity(0.7))
-            HStack(spacing: 8) {
-                ForEach(0..<challenge.solution.count, id: \.self) { slot in
-                    let text = placed.indices.contains(slot) ? placed[slot].text : ""
-                    Text(text.isEmpty ? " " : text)
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(KW.pineDeep)
-                        .frame(minWidth: 48, minHeight: 52)
-                        .padding(.horizontal, 6)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .stroke(KW.lake.opacity(0.4), lineWidth: 2)
-                        )
-                }
-            }
-            .modifier(ShakeEffect(shakes: shake))
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 8)], spacing: 8) {
-                ForEach(challenge.tiles) { tile in
-                    let used = placed.contains(tile)
-                    Button {
-                        place(tile, challenge: challenge)
-                    } label: {
-                        Text(tile.text)
-                            .font(.title3.weight(.bold))
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(used ? KW.mist : Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                    .buttonStyle(ChoicePressStyle())
-                    .disabled(used || roundSettled)
-                    .accessibilityLabel("Tile \(tile.text)")
-                }
-            }
-            if !roundSettled {
-                Button("Show me") {
-                    reveal(challenge)
-                }
-                .font(.headline)
-                .foregroundStyle(KW.pine)
-                .frame(minHeight: 44)
-            }
-        }
+    private var answeredWord: LexiconWord? {
+        if case .build(let challenge)? = model.activity { return challenge.word }
+        return model.question?.word
     }
 
-    private var continueBar: some View {
-        VStack(spacing: 8) {
-            Text(feedbackLine)
-                .font(.headline)
-                .foregroundStyle(mood == .gentle ? KW.saffronDeep : KW.pine)
-            Button(continueTitle) {
-                advance()
-            }
-            .buttonStyle(PlayfulButtonStyle(fill: KW.saffron))
+    private var feedbackLine: String? {
+        switch (model.feedback, model.activity) {
+        case (nil, _): return nil
+        case (.correct, .memory), (.correct, .match): return "Every pair matched!"
+        case (.finished, .build): return "You found the word"
+        case (.finished, _): return "You matched them all"
+        case (.correct, _): return "Wonderful!"
+        case (.tryAgain, _), (.notQuite, _): return model.ranOutOfTime ? "Time’s up. Here it is" : "Good try. Here it is"
         }
-        .padding(14)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-    }
-
-    private var feedbackLine: String {
-        if case .build = activity {
-            return buildMisses == 0 ? "You built it!" : "You found the word."
-        }
-        if case .memory = activity {
-            return mismatches == 0 ? "Every pair matched!" : "You matched them all."
-        }
-        if answers.last?.correct == true {
-            return "Wonderful!"
-        }
-        return "Good try. Here it is."
     }
 
     private var continueTitle: String {
-        if case .quick(let challenge) = activity, quickIndex + 1 < challenge.rounds.count {
-            return "Next"
-        }
-        return index + 1 < activities.count ? "Next" : "Finish"
+        if case .discover? = model.activity { return "I said it!" }
+        return model.isLast ? "Finish" : "Next"
+    }
+
+    private func celebration(_ outcome: LessonOutcome) -> some View {
+        CelebrationView(
+            outcome: outcome,
+            lessonTitle: lesson.title,
+            words: lesson.wordIds.compactMap { session.content.wordsById[$0] },
+            showAchievements: session.content.features.badges,
+            nextTitle: nextAfter?.lesson.title,
+            onNext: { if let nextAfter { route = nextAfter } else { dismiss() } },
+            onPath: { dismiss() }
+        )
+        .transition(reduceMotion ? .opacity : .scale(scale: 0.96).combined(with: .opacity))
     }
 
     private var exitCover: some View {
         ZStack {
-            Color.black.opacity(0.35).ignoresSafeArea()
-            VStack(spacing: 14) {
-                SheenMascot(mood: .encouraging, size: 120)
-                Text("Leave this lesson?")
-                    .font(.title2.weight(.bold))
-                Text("You can come back anytime. This round is saved when you finish.")
-                    .font(.body)
+            Color.black.opacity(0.4).ignoresSafeArea()
+            VStack(spacing: KWSpace.l) {
+                SheenMascot(state: .encouraging, size: 120)
+                Text("Leave this lesson?").font(KWType.title)
+                Text("Your answers are saved when you finish the lesson.")
+                    .font(KWType.body)
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(KW.ink.opacity(0.75))
                 Button("Keep playing") { confirmExit = false }
-                    .buttonStyle(PlayfulButtonStyle())
+                    .buttonStyle(PlayfulButtonStyle(fill: KW.saffronDeep))
                 Button("Leave") { dismiss() }
-                    .font(.headline)
-                    .foregroundStyle(KW.ink.opacity(0.7))
-                    .frame(minHeight: 44)
+                    .font(KWType.bodyStrong)
+                    .foregroundStyle(KW.ink)
+                    .frame(minWidth: 120, minHeight: KWSpace.touch)
             }
-            .padding(22)
-            .background(KW.cream, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .padding(24)
+            .padding(KWSpace.xl)
+            .background { PaperPanel() }
+            .padding(KWSpace.xl)
         }
+        .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { confirmExit = false }
     }
 
-    private func prepareIfNeeded() {
-        guard !prepared else { return }
-        prepared = true
-        let mode = session.profile.mode ?? .picture
-        let review = session.content.words.filter { word in
-            (session.profile.wordStats[word.id]?.correct ?? 0) > 0 && !lesson.wordIds.contains(word.id)
-        }
-        let attempts = session.profile.lessonStats[lesson.id]?.attempts ?? 0
-        activities = LessonComposer().makeActivities(
-            lesson: lesson,
-            wordsById: session.content.wordsById,
-            distractorPool: session.content.words(in: pathLesson.unit),
-            mode: mode,
-            reviewWords: review,
-            seed: ExerciseGenerator.stableSeed(for: lesson.seedKey) &+ UInt64(attempts),
-            quickSeconds: session.content.economy.quickChallengeSeconds
-        )
-        beginRound(autoplay: true)
+    // MARK: Actions
+
+    private func play(_ word: LexiconWord) { audio.play(url: session.audioURL(for: word)) }
+
+    private func beginStep() {
+        replays = 0
+        if let question = model.question, question.prompt == .audio { play(question.word) }
     }
 
-    private func beginRound(autoplay: Bool) {
-        roundSettled = false
-        selectedId = nil
-        placed = []
-        faceUp = []
-        mood = {
-            if case .quick = activity { return .excited }
-            return .happy
-        }()
-        guard autoplay, let activity else { return }
-        switch activity {
-        case .choice(let exercise, _):
-            if exercise.kind == .listenChooseVisual || exercise.kind == .listenChooseRoman {
-                audio.play(url: session.audioURL(for: exercise.prompt))
-            }
-        case .quick(let challenge):
-            if challenge.rounds.indices.contains(quickIndex) {
-                audio.play(url: session.audioURL(for: challenge.rounds[quickIndex].prompt))
-            }
-        case .memory, .build:
-            break
-        }
-    }
+    private func react() {
+        guard let feedback = model.feedback else { return }
+        if feedback == .notQuite || feedback == .tryAgain, session.content.features.hearts { hearts = max(1, hearts - 1) }
+        // Hearing the word closes every question that did not already start with it.
+        if model.settled, let word = answeredWord, model.question?.prompt != .audio { play(word) }
+        if case .memory(let challenge)? = model.activity, feedback == .correct || feedback == .finished,
+           let word = challenge.cards.first(where: { $0.wordId == model.lastMatched })?.word { play(word) }
 
-    private func choose(_ word: LexiconWord, exercise: Exercise, review: Bool) {
-        guard !roundSettled else { return }
-        let correct = AnswerCheck.choice(selectedId: word.id, exercise: exercise)
-        withAnimation(reduceMotion ? nil : KW.bouncy) {
-            selectedId = word.id
-            roundSettled = true
-            mood = correct ? .celebrating : .gentle
-        }
-        if !correct {
-            withAnimation(.linear(duration: 0.35)) { shake += 1 }
-            if session.content.features.hearts {
-                hearts = max(1, hearts - 1)
-            }
-        }
-        answers.append(LessonAnswer(wordId: exercise.prompt.id, correct: correct, isReview: review))
-        UINotificationFeedbackGenerator().notificationOccurred(correct ? .success : .warning)
-    }
-
-    private func place(_ tile: BuildTile, challenge: WordBuildChallenge) {
-        guard !roundSettled, !placed.contains(tile), placed.count < challenge.solution.count else { return }
-        placed.append(tile)
-        guard placed.count == challenge.solution.count else { return }
-        if AnswerCheck.build(placed: placed.map(\.text), solution: challenge.solution) {
-            finishBuild(challenge, correct: buildMisses == 0)
-        } else {
-            buildMisses += 1
-            withAnimation(.linear(duration: 0.35)) { shake += 1 }
-            mood = .gentle
-            placed = []
-            UINotificationFeedbackGenerator().notificationOccurred(.warning)
-        }
-    }
-
-    private func reveal(_ challenge: WordBuildChallenge) {
-        guard !roundSettled else { return }
-        var used: [BuildTile] = []
-        for piece in challenge.solution {
-            if let tile = challenge.tiles.first(where: { $0.text == piece && !used.contains($0) }) {
-                used.append(tile)
-            }
-        }
-        placed = used
-        buildMisses += 1
-        finishBuild(challenge, correct: false)
-    }
-
-    private func finishBuild(_ challenge: WordBuildChallenge, correct: Bool) {
-        withAnimation(reduceMotion ? nil : KW.gentle) {
-            roundSettled = true
-            mood = correct ? .celebrating : .encouraging
-        }
-        answers.append(LessonAnswer(wordId: challenge.word.id, correct: correct))
-        UINotificationFeedbackGenerator().notificationOccurred(correct ? .success : .warning)
-    }
-
-    private func flip(_ card: MemoryCard, in challenge: MemoryChallenge) {
-        guard !memoryLock, !roundSettled, !matched.contains(card.wordId), !faceUp.contains(card.id) else { return }
-        withAnimation(reduceMotion ? nil : KW.press) {
-            faceUp.append(card.id)
-        }
-        guard faceUp.count == 2 else { return }
-        let first = challenge.cards.first { $0.id == faceUp[0] }
-        let second = challenge.cards.first { $0.id == faceUp[1] }
-        if let first, let second, first.wordId == second.wordId {
-            matched.insert(first.wordId)
-            faceUp = []
-            let pairCount = Set(challenge.cards.map(\.wordId)).count
-            if matched.count == pairCount {
-                let perfect = mismatches == 0
-                memoryPerfect = memoryPerfect || perfect
-                answers.append(LessonAnswer(wordId: first.wordId, correct: perfect))
-                withAnimation(reduceMotion ? nil : KW.bouncy) {
-                    roundSettled = true
-                    mood = perfect ? .celebrating : .encouraging
-                }
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
-            }
-        } else {
-            mismatches += 1
-            memoryLock = true
-            mood = .gentle
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(reduceMotion ? 350 : 700))
-                withAnimation(reduceMotion ? nil : KW.gentle) {
-                    faceUp = []
-                    memoryLock = false
-                }
-            }
-        }
+        var words = [model.settled ? feedbackLine : feedback == .correct ? "Matched" : "Not that one. Try again"].compactMap { $0 }
+        if model.settled, let word = answeredWord { words.append("\(word.preferredForm ?? ""), \(word.english)") }
+        AccessibilityNotification.Announcement(words.joined(separator: ". ")).post()
     }
 
     private func advance() {
-        guard roundSettled, outcome == nil else { return }
-        if case .quick(let challenge) = activity, quickIndex + 1 < challenge.rounds.count {
-            withAnimation(reduceMotion ? nil : KW.gentle) {
-                quickIndex += 1
-            }
+        guard outcome == nil else { return }
+        var finished = false
+        withAnimation(reduceMotion ? nil : KW.gentle) { finished = model.advance() }
+        guard finished else {
+            AccessibilityNotification.ScreenChanged().post()
             return
         }
-        if index + 1 < activities.count {
-            withAnimation(reduceMotion ? nil : KW.gentle) {
-                index += 1
-                quickIndex = 0
-                buildMisses = 0
-                mismatches = 0
-                matched = []
-            }
-        } else if let recorded = session.record(
-            lessonId: lesson.id,
-            answers: answers,
-            economy: session.content.economy,
-            memoryPerfect: memoryPerfect
-        ) {
-            let upcoming = LessonPlanner().units(
-                content: session.content,
-                profile: session.profile,
-                entitlements: session.entitlements
-            )
+        // A lesson of new words only has nothing to score.
+        guard let recorded = session.record(lessonId: lesson.id, answers: model.answers, economy: session.content.economy, memoryPerfect: model.memoryPerfect) else { return }
+        let upcoming = LessonPlanner().units(content: session.content, profile: session.profile, entitlements: session.entitlements)
             .flatMap(\.lessons)
             .first { $0.availability.isPlayableNext && $0.id != lesson.id }
-            withAnimation(reduceMotion ? nil : KW.bouncy) {
-                nextAfter = upcoming
-                outcome = recorded
-                mood = .celebrating
-            }
+        withAnimation(reduceMotion ? nil : KW.bouncy) {
+            nextAfter = upcoming
+            outcome = recorded
         }
     }
 
-    private func runQuickTimer() async {
-        guard case .quick(let challenge) = activity, !roundSettled, outcome == nil else { return }
-        var remaining = challenge.seconds
-        quickRemaining = remaining
-        while remaining > 0, !Task.isCancelled {
+    /// Counts a quick round down. Pauses while the app is away or the exit question is open, and
+    /// is off for VoiceOver, where listening to the choices takes longer than the limit.
+    private func runTimer() async {
+        guard case .quick(let quick)? = model.activity, let seconds = quick.seconds, !voiceOver,
+              !model.settled, !confirmExit, scenePhase == .active, outcome == nil else { return }
+        if remaining <= 0 || timedStep != stepId { remaining = seconds; timedStep = stepId }
+        while remaining > 0 {
             try? await Task.sleep(for: .seconds(1))
-            if Task.isCancelled || roundSettled { return }
+            if Task.isCancelled { return }
             remaining -= 1
-            quickRemaining = remaining
         }
-        if Task.isCancelled || roundSettled { return }
-        guard challenge.rounds.indices.contains(quickIndex) else { return }
-        let exercise = challenge.rounds[quickIndex]
-        answers.append(LessonAnswer(wordId: exercise.prompt.id, correct: false))
-        withAnimation(reduceMotion ? nil : KW.gentle) {
-            selectedId = nil
-            roundSettled = true
-            mood = .encouraging
-        }
+        model.timeRanOut()
     }
+
+    @State private var timedStep = ""
 }

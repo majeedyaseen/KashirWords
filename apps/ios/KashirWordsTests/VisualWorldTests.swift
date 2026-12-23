@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import KashirWords
 
@@ -174,5 +175,28 @@ final class VisualWorldTests: XCTestCase {
         XCTAssertTrue(labels[0].contains("completed with"))
         XCTAssertTrue(labels[1].hasSuffix("ready to play"))
         XCTAssertTrue(labels[2].hasSuffix("locked"))
+    }
+
+    func testLessonTextHasEnoughContrast() {
+        func luminance(_ color: Color) -> Double {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+            let c = [r, g, b].map { $0 <= 0.03928 ? Double($0) / 12.92 : pow((Double($0) + 0.055) / 1.055, 2.4) }
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+        }
+        func ratio(_ a: Color, _ b: Color) -> Double {
+            let (x, y) = (luminance(a), luminance(b))
+            return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+        }
+        for tone in [CardTone.plain, .selected, .correct, .wrong] {
+            for fill in tone.fill {
+                XCTAssertGreaterThan(ratio(KW.pineDeep, fill), 4.5, "\(tone)")
+                XCTAssertGreaterThan(ratio(KW.ink, fill), 4.5, "\(tone)")
+            }
+        }
+        for text in [KW.pine, KW.saffronDeep] {
+            XCTAssertGreaterThan(ratio(text, CardTone.plain.fill[1]), 4.5, "feedback line")
+            XCTAssertGreaterThan(ratio(text, .white), 4.5, "white label on a button")
+        }
     }
 }

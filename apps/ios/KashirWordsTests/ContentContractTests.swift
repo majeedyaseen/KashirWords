@@ -61,7 +61,8 @@ final class ContentContractTests: XCTestCase {
 
         let content = try ContentPackageMapper().map(package, configuration: try AppContentConfiguration.bundled())
         XCTAssertEqual(content.contentVersion, 7)
-        XCTAssertEqual(content.words.compactMap(\.legacyKey).sorted(), ["vegetables.brinjal", "vegetables.peas"])
+        XCTAssertEqual(content.words.compactMap(\.legacyKey).sorted(), ["vegetables.brinjal", "vegetables.onion", "vegetables.peas"])
+        XCTAssertNil(content.wordsById[w("vegetables.onion")]?.visual, "a word without a picture is kept, without one")
 
         let brinjal = try XCTUnwrap(content.wordsById[w("vegetables.brinjal")])
         XCTAssertEqual(brinjal.english, "Brinjal")
@@ -73,7 +74,7 @@ final class ContentContractTests: XCTestCase {
 
         let lesson = try XCTUnwrap(content.allLessons.first)
         XCTAssertEqual(lesson.legacyKey, "vegetables-1")
-        XCTAssertEqual(lesson.wordIds, [w("vegetables.brinjal"), w("vegetables.peas")])
+        XCTAssertEqual(lesson.wordIds, [w("vegetables.brinjal"), w("vegetables.onion"), w("vegetables.peas")])
         XCTAssertEqual(lesson.exerciseSequence.map(\.type), [.listenAndIdentify, .pictureRecognition])
         XCTAssertEqual(lesson.exerciseCount, 3)
         XCTAssertEqual(content.courses[0].units[0].sceneKey, "dalLake", "locationKey picks the map region")
@@ -219,7 +220,7 @@ final class ContentContractTests: XCTestCase {
                     notes: nil,
                     categoryIds: [SeedIdentity.id(.category, word.categoryKey)],
                     audioAssetId: word.audioAssetId, imageAssetIds: [], primaryImageAssetId: nil,
-                    visual: Contract.Visual(kind: word.visual.kind.rawValue, value: word.visual.value),
+                    visual: word.visual.map { Contract.Visual(kind: $0.kind.rawValue, value: $0.value) },
                     revision: 1, updatedAt: nil
                 )
             },

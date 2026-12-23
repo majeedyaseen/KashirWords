@@ -34,7 +34,8 @@ struct WordVisual: Codable, Equatable, Hashable, Sendable {
 }
 
 /// A word as the learner experiences it. Built from a content package (or the bundled legacy
-/// seed) by the Content layer; only words with everything a lesson needs are included.
+/// seed) by the Content layer. Every word has a translation and a learner-visible written form;
+/// picture and recording may be missing, and exercises that need them then leave the word out.
 struct LexiconWord: Equatable, Hashable, Identifiable, Sendable {
     var id: UUID
     /// Legacy slug such as `vegetables.brinjal` (ADR-0003). Metadata only, never an identity.
@@ -44,7 +45,7 @@ struct LexiconWord: Equatable, Hashable, Identifiable, Sendable {
     var english: String
     var writtenForms: [Contract.WrittenForm]
     var audioAssetId: UUID?
-    var visual: WordVisual
+    var visual: WordVisual?
 
     init(
         id: UUID,
@@ -53,7 +54,7 @@ struct LexiconWord: Equatable, Hashable, Identifiable, Sendable {
         english: String,
         writtenForms: [Contract.WrittenForm],
         audioAssetId: UUID?,
-        visual: WordVisual
+        visual: WordVisual?
     ) {
         self.id = id
         self.legacyKey = legacyKey
@@ -84,7 +85,7 @@ struct CurriculumLesson: Equatable, Hashable, Identifiable, Sendable {
     var exerciseCount: Int
     var entitlement: String
     /// Server-provided exercise configuration (supported types only). Empty for legacy lessons,
-    /// which compose exercises from `exerciseCount` and the learner mode.
+    /// which use `ExerciseEngine.defaultSteps` for the learner mode.
     var exerciseSequence: [Contract.ExerciseStep]
 
     init(

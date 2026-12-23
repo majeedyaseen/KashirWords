@@ -52,6 +52,19 @@ falls back to the legacy unit mapping, then to a location by position (ADR-0012)
 After a lesson the map plays in order: marker pops, trail lights up, Sheen celebrates, the map
 travels on, and the mist lifts if a new location opened.
 
+## Lesson cards
+
+- Every answer, tile and board uses `CardSurface`: paper with a thick lower edge. Its `CardTone`
+  (plain, selected, correct, wrong, faded) carries the state; VoiceOver gets the same state as a value.
+- `FlipCard` turns in 3D, or cross-fades with Reduce Motion. The unseen side is hidden from
+  assistive technologies.
+- Right answer: the card dips, leaps and turns over to show the word with its picture, then
+  `GoldThread` is sewn around it and sparkles land. Wrong answer: a small shake, the card blushes,
+  and the right card turns over. No red crosses and no failure sound.
+- Matching can always be done by dragging or by tapping a card and then its place.
+- The feedback panel shows picture, word, meaning and a replay button, and never covers the right answer.
+- Quick rounds pause when the app is in the background and are untimed with VoiceOver.
+
 ## Accessibility
 - Reduce Motion: ambient motion and loops stop, Sheen holds a representative pose, changes apply at once.
 - Ambient motion also stops off screen and in locked locations.

@@ -76,7 +76,7 @@ final class ContentInventoryTests: XCTestCase {
                 [Contract.WrittenForm(script: .latin, value: expected.roman, verificationStatus: .legacy)],
                 "\(expected.id): legacy words carry only their legacy romanisation (no Kashmiri script)"
             )
-            XCTAssertEqual("\(word.visual.kind.rawValue):\(word.visual.value)", expected.visual, expected.id)
+            XCTAssertEqual(word.visual.map { "\($0.kind.rawValue):\($0.value)" }, expected.visual, expected.id)
             XCTAssertEqual(word.audioAssetId, SeedIdentity.id(.asset, expected.audio), expected.id)
             XCTAssertEqual(word.audioAssetId.flatMap { content.assets[$0]?.bundlePath }, expected.audio, expected.id)
             XCTAssertEqual(lessonByWord[word.id] ?? nil, expected.lesson, expected.id)

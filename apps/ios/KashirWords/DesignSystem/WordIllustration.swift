@@ -12,8 +12,11 @@ struct WordIllustration: View {
                 .fill(Color.white.opacity(0.28))
                 .frame(width: size * 0.42, height: size * 0.28)
                 .offset(x: -size * 0.16, y: -size * 0.22)
+            // The drawings are made for a 96-point circle and scale with it.
             glyph
-                .frame(width: size * 0.72, height: size * 0.72)
+                .frame(width: 69, height: 69)
+                .scaleEffect(size / 96)
+                .frame(width: size, height: size)
         }
         .frame(width: size, height: size)
         .shadow(color: KW.ink.opacity(0.08), radius: 6, y: 3)
@@ -27,17 +30,24 @@ struct WordIllustration: View {
         case "animals": return Color(red: 0.98, green: 0.90, blue: 0.78)
         case "relations": return Color(red: 0.86, green: 0.93, blue: 0.96)
         case "numbers": return Color(red: 1.0, green: 0.94, blue: 0.78)
-        case "colors": return Color(kwHex: word.visual.value).opacity(0.28)
+        case "colors": return word.visual.map { Color(kwHex: $0.value).opacity(0.28) } ?? KW.mist
         default: return KW.mist
         }
     }
 
     @ViewBuilder
     private var glyph: some View {
-        if word.visual.kind == .color {
-            ColorOrb(hex: word.visual.value)
-        } else if word.visual.kind == .numeral {
-            NumeralTile(value: word.visual.value)
+        if word.visual?.kind == .color {
+            ColorOrb(hex: word.visual?.value ?? "")
+        } else if word.visual?.kind == .numeral {
+            NumeralTile(value: word.visual?.value ?? "")
+        } else if word.illustrationKey.isEmpty {
+            // Words added after the drawings were made show the picture their editor chose.
+            if let visual = word.visual {
+                WordVisualView(visual: visual, size: 48)
+            } else {
+                ChinarLeaf().fill(KW.saffron.opacity(0.5)).padding(13)
+            }
         } else if word.categoryKey == "relations" {
             PersonGlyph(role: word.illustrationKey)
         } else if word.categoryKey == "animals" {

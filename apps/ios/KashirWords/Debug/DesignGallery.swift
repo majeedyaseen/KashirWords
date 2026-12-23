@@ -4,6 +4,8 @@ import SwiftUI
 /// Debug-only gallery for reviewing art, opened with `-KWGallery <page>`:
 /// `mascot`, `scenes`, `scenes2`, `markers`, `map`, `map-end`, `home`, or `home-finish` (home,
 /// where opening the next lesson finishes its whole location, to review the map's reveal).
+/// `exercise-<contract type>` plays a lesson made of that one exercise type and `lesson` plays a
+/// whole default lesson; add `-KWMode reader` for Words mode.
 /// It uses the bundled words with made-up, in-memory progress; nothing is saved.
 struct DesignGallery: View {
     var page: String
@@ -13,7 +15,7 @@ struct DesignGallery: View {
 
     init(page: String) {
         self.page = page
-        session = Self.demoSession(startsThird: page != "home-finish")
+        session = Self.demoSession(page: page)
     }
 
     var body: some View {
@@ -24,6 +26,8 @@ struct DesignGallery: View {
         case "markers": markers
         case "map", "map-end": GalleryMap(units: demoUnits, fromEnd: page == "map-end")
         case "home-finish": NavigationStack { JourneyHomeView(session: session) }.onReceive(session.$profile, perform: finishLocation)
+        case _ where page.hasPrefix("exercise-") || page == "lesson":
+            PlayLessonView(pathLesson: demoUnits[page.hasSuffix("pictureRecognition") ? 0 : 1].lessons[0], session: session, route: .constant(nil))
         default: NavigationStack { JourneyHomeView(session: session) }
         }
     }
@@ -78,17 +82,22 @@ struct DesignGallery: View {
         }
     }
 
-    private static func demoSession(startsThird: Bool) -> LearningSession {
+    private static func demoSession(page: String) -> LearningSession {
         do {
-            let content = try BundledContentRepository(bundle: .main).loadActiveContent()
+            var content = try BundledContentRepository(bundle: .main).loadActiveContent()
+            if page.hasPrefix("exercise-") {
+                let type = Contract.ExerciseType(rawValue: String(page.dropFirst("exercise-".count)))
+                let step = Contract.ExerciseStep(type: type, questionCount: 2, difficulty: "beginner", answerChoiceCount: nil, modes: nil, config: nil)
+                for unit in content.courses[0].units.indices { content.courses[0].units[unit].lessons[0].exerciseSequence = [step] }
+            }
             let store = try SwiftDataProgressRepository(storeURL: nil, legacyProfile: nil)
-            try store.setMode(.picture)
+            try store.setMode(UserDefaults.standard.string(forKey: "KWMode").flatMap(LearnerMode.init(rawValue:)) ?? .picture)
             let lessons = content.courses.flatMap(\.units).flatMap(\.lessons)
             for (index, lesson) in lessons.prefix(2).enumerated() {
                 let answers = lesson.wordIds.enumerated().map { LessonAnswer(wordId: $1, correct: index == 0 || $0 > 0) }
                 try store.recordSession(lessonId: lesson.id, answers: answers, economy: content.economy)
             }
-            if startsThird, lessons.count > 2 { try store.markLessonStarted(lessons[2].id) }
+            if page != "home-finish", lessons.count > 2 { try store.markLessonStarted(lessons[2].id) }
             let bundled = BundledAssetIndex(bundle: .main, content: content)
             return LearningSession(content: content, store: store, entitlements: ConfigEntitlementService(),
                                    assets: ContentAssetLocator(content: content, cache: AssetCache.live(), bundle: .main, bundled: bundled))

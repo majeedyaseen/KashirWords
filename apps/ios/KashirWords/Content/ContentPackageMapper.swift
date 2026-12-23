@@ -5,9 +5,11 @@ import Foundation
 /// Policy:
 /// - A *structurally broken* package (unsupported schema, duplicate IDs, references to words or
 ///   lessons that are not in the package) throws, so the caller keeps its last valid package.
-/// - Content this build cannot show (unpublished items, words without an English translation,
-///   a learner-visible written form, a visual or audio, unknown exercise types) is skipped and
-///   reported in `LearningContent.issues`, never shown half-built and never a crash.
+/// - Content this build cannot show (unpublished items, words without an English translation
+///   or a learner-visible written form, unknown exercise types) is skipped and reported in
+///   `LearningContent.issues`, never shown half-built and never a crash.
+/// - A word without a picture or recording is kept and reported: `ExerciseEngine` leaves it out of
+///   the exercises that need the missing part.
 struct ContentPackageMapper {
     func map(
         _ package: Contract.ContentPackage,
@@ -111,14 +113,18 @@ struct ContentPackageMapper {
             return skip("missing_translation", "Word has no English translation")
         }
         let forms = word.writtenForms.filter { $0.verificationStatus.isLearnerVisible && !$0.value.isEmpty }
-        guard forms.contains(where: { $0.script == .latin }) else {
-            return skip("missing_written_form", "Word has no learner-visible romanised form")
+        guard forms.contains(where: { LexiconWord.scriptPreference.contains($0.script) }) else {
+            return skip("missing_written_form", "Word has no learner-visible form in a supported script")
         }
-        guard let visual = word.visual, let kind = VisualKind(rawValue: visual.kind), !visual.value.isEmpty else {
-            return skip("missing_visual", "Word has no supported visual")
+        // A word without a picture or recording is still taught, by the exercises that don't need it.
+        var visual: WordVisual?
+        if let given = word.visual, let kind = VisualKind(rawValue: given.kind), !given.value.isEmpty {
+            visual = WordVisual(kind: kind, value: given.value)
+        } else {
+            issues.append(ContentIssue(code: "missing_visual", entityId: word.id, message: "Word has no supported visual"))
         }
-        guard let audio = word.audioAssetId else {
-            return skip("missing_audio", "Word has no pronunciation audio")
+        if word.audioAssetId == nil {
+            issues.append(ContentIssue(code: "missing_audio", entityId: word.id, message: "Word has no pronunciation audio"))
         }
         let category = word.categoryIds.lazy.compactMap { categories[$0] }.first
         return LexiconWord(
@@ -127,8 +133,8 @@ struct ContentPackageMapper {
             categoryKey: category?.legacyKey ?? category?.themeKey ?? "",
             english: english,
             writtenForms: forms,
-            audioAssetId: audio,
-            visual: WordVisual(kind: kind, value: visual.value)
+            audioAssetId: word.audioAssetId,
+            visual: visual
         )
     }
 
