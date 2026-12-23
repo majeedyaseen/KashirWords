@@ -45,5 +45,26 @@ func configure(_ app: Application, config: AppConfig) async throws {
     try routes(app)
 }
 
-/// Registers Fluent migrations. Empty in B0: core tables arrive in B1 (`docs/DATA_MODEL.md`).
-func registerMigrations(_ app: Application) {}
+/// Registers Fluent migrations in dependency order. Schema: docs/DATA_MODEL.md.
+func registerMigrations(_ app: Application) {
+    for migration in AppMigrations.all {
+        app.migrations.add(migration)
+    }
+}
+
+enum AppMigrations {
+    /// Every migration, in order. Never reorder or edit a released migration; add a new one.
+    static let all: [any AsyncMigration] = [
+        M001_Foundation(),
+        M002_Identity(),
+        M003_Assets(),
+        M004_Lexicon(),
+        M005_RewardConfiguration(),
+        M006_LearningContent(),
+        M007_Configuration(),
+        M008_ContentPublishing(),
+        M009_Achievements(),
+        M010_Progress(),
+        M011_AuditLog(),
+    ]
+}

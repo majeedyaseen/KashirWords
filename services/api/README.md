@@ -3,8 +3,10 @@
 Owner: Backend stream. Swift 6 (language mode 6) · Vapor 4 · Fluent + PostgreSQL 16 · S3-compatible
 storage (RustFS locally, ADR-0008). Modular monolith — see `docs/BACKEND_IMPLEMENTATION.md`.
 
-Status: **B0 skeleton** — health endpoints, configuration, structured logging, request IDs,
-contract-shaped errors, Docker stack. No domain endpoints, tables or auth yet.
+Status: **B1** — B0 skeleton (health endpoints, configuration, structured logging, request IDs,
+contract-shaped errors, Docker stack) plus the full database schema (11 migrations, 32 tables,
+`docs/DATA_MODEL.md`) and contract tests for `contracts/` v1.0.0-rc.1. No domain endpoints or
+auth yet (B2).
 
 ## Requirements
 
@@ -41,7 +43,7 @@ All ports bind to `127.0.0.1`. The compose file has throwaway **local-only** def
 cd services/api
 cp ../../.env.example .env        # git-ignored; Vapor loads .env from the working directory
 swift run App serve               # http://127.0.0.1:8080
-swift run App migrate --yes       # no migrations in B0
+swift run App migrate --yes       # apply the schema (docs/DATA_MODEL.md)
 ```
 
 With the Docker stack running, `DATABASE_URL` from `.env.example` reaches its Postgres. Add
@@ -88,7 +90,14 @@ scripts/ci.sh                     # swift build --build-tests && swift test
 TEST_DATABASE_URL='postgres://kashir:kashir@localhost:5432/kashir_words_test?sslmode=disable' swift test
 ```
 
-Integration tests are skipped (and reported as skipped) when `TEST_DATABASE_URL` is unset.
+PostgreSQL tests (migrations up/down/up, schema constraints) are skipped, and reported as
+skipped, when `TEST_DATABASE_URL` is unset. They wipe the `public` schema of that database and
+refuse to run unless its name ends in `_test`.
+
+`Tests/ContractTests` validates every file in `contracts/examples/` against `openapi.yaml` and
+`contracts/schemas/` (Draft 2020-12, formats asserted), checks seed IDs are the ADR-0003 UUIDv5
+values, and checks that every Kashmiri/English value and MP3 checksum in the fixtures matches the
+legacy files verbatim.
 
 ## Layout
 
@@ -96,7 +105,10 @@ Integration tests are skipped (and reported as skipped) when `TEST_DATABASE_URL`
 Sources/App/
   entrypoint.swift  configure.swift  routes.swift
   Shared/            AppConfig, APIError (+ middleware), RequestIDMiddleware, JSONLogHandler
+  Shared/Database/   SQLMigration helper, M001 foundation
   Modules/Health/    HealthController, ReadinessCheck implementations
-Tests/AppTests/      health, middleware, configuration/logging, PostgreSQL integration
+  Modules/<Module>/Migrations/   M002–M011 (one per domain module)
+Tests/AppTests/      health, middleware, configuration/logging, UUIDv5, PostgreSQL (migrations, constraints)
+Tests/ContractTests/ contracts/ validation and seed-fixture checks
 Migrations/          pointer to per-module migrations
 ```
