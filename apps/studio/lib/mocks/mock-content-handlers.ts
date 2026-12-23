@@ -165,7 +165,7 @@ export function createMockContentHandlers(baseUrl: string) {
       return Response.json({
         wordCount: words.filter((w) => w.status !== "archived").length,
         categoryCount: categories.filter((c) => c.status !== "archived").length,
-        lessonCount: store.lessonCount,
+        lessonCount: [...store.lessons.values()].filter((l) => l.status !== "archived").length,
         draftChangeCount: store.changed.size,
         activeVersion: null,
         assetsPendingCount: [...store.assets.values()].filter(

@@ -33,3 +33,13 @@ export type UploadIntentInput =
   paths["/admin/assets/upload-intents"]["post"]["requestBody"]["content"]["application/json"];
 export type UploadIntent =
   paths["/admin/assets/upload-intents"]["post"]["responses"]["201"]["content"]["application/json"];
+
+export type Lesson = Schemas["Lesson"];
+export type LessonInput = Schemas["LessonInput"];
+export type ExerciseStep = Schemas["ExerciseStep"];
+export type ExerciseType = Schemas["ExerciseType"];
+export type Difficulty = ExerciseStep["difficulty"];
+export type Entitlement = NonNullable<Lesson["entitlement"]>;
+export type LearningPath = Schemas["LearningPath"];
+export type LearningPathUnit = LearningPath["units"][number];
+export type RewardConfiguration = Schemas["RewardConfiguration"];

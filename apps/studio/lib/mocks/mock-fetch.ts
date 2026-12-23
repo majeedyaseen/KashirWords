@@ -8,6 +8,7 @@ import type { ApiErrorBody } from "@/lib/api/types";
 
 import { createMockAssetHandlers } from "./mock-asset-handlers";
 import { createMockContentHandlers } from "./mock-content-handlers";
+import { createMockLessonHandlers } from "./mock-lesson-handlers";
 import { createMockHandlers } from "./mock-handlers";
 
 export function createMockFetch(
@@ -18,6 +19,7 @@ export function createMockFetch(
     ...createMockHandlers(baseUrl, options),
     ...createMockContentHandlers(baseUrl),
     ...createMockAssetHandlers(baseUrl),
+    ...createMockLessonHandlers(baseUrl),
   ];
 
   return async (input, init) => {

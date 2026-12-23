@@ -5,9 +5,21 @@
  */
 import { createHash } from "node:crypto";
 
-import type { Asset, Category, Word } from "@/lib/api/types";
+import type {
+  Asset,
+  Category,
+  LearningPath,
+  Lesson,
+  RewardConfiguration,
+  Word,
+} from "@/lib/api/types";
 
-import { LEGACY_LESSONS, LEGACY_UNITS, LEGACY_WORDS } from "./fixtures/legacy-content";
+import {
+  LEGACY_COURSE,
+  LEGACY_REWARDS,
+  LEGACY_UNITS,
+  LEGACY_WORDS,
+} from "./fixtures/legacy-content";
 
 /** ADR-0003 namespace. */
 const SEED_NAMESPACE = "90626f4a-f67a-45bd-aac6-bec0b6a517c2";
@@ -26,7 +38,9 @@ export function uuidV5(name: string, namespace = SEED_NAMESPACE): string {
 export interface MockContentStore {
   words: Map<string, Word>;
   categories: Map<string, Category>;
-  lessonCount: number;
+  lessons: Map<string, Lesson>;
+  learningPaths: LearningPath[];
+  rewards: RewardConfiguration;
   /** Words/categories created or edited since the seed (drives draftChangeCount). */
   changed: Set<string>;
   /** Newest first. Legacy recordings have real sizes/SHA-256 but no bytes in the mock. */
@@ -92,10 +106,55 @@ function seed(): MockContentStore {
     });
   }
 
+  // Legacy lessons: titles and ordered word lists from curriculum.json. The legacy app recorded
+  // only an exercise *count*, not types, so exercise sequences start empty (never invented).
+  const lessons = new Map<string, Lesson>();
+  for (const unit of LEGACY_COURSE.units) {
+    for (const legacy of unit.lessons) {
+      const id = uuidV5(`lesson:${legacy.key}`);
+      lessons.set(id, {
+        id,
+        legacyKey: legacy.key,
+        title: legacy.title,
+        categoryId: uuidV5(`category:${unit.key}`),
+        wordIds: legacy.wordKeys.map((key) => uuidV5(`word:${key}`)),
+        exerciseSequence: [],
+        rewardConfigurationId: null,
+        entitlement: unit.entitlement,
+        status: "published",
+        revision: 1,
+      });
+    }
+  }
+  // ADR-0003 has no kind for units or reward configurations; these names are mock-only.
+  const learningPaths: LearningPath[] = [
+    {
+      id: uuidV5(`course:${LEGACY_COURSE.key}`),
+      legacyKey: LEGACY_COURSE.key,
+      title: LEGACY_COURSE.title,
+      units: LEGACY_COURSE.units.map((unit, index) => ({
+        id: uuidV5(`unit:${unit.key}`),
+        title: unit.title,
+        categoryId: uuidV5(`category:${unit.key}`),
+        locationKey: null,
+        lessonIds: unit.lessons.map((lesson) => uuidV5(`lesson:${lesson.key}`)),
+        sortOrder: (index + 1) * 10,
+      })),
+    },
+  ];
+  const rewards: RewardConfiguration = {
+    id: uuidV5("mock-reward-configuration:economy"),
+    ...structuredClone(LEGACY_REWARDS),
+    starThresholds: LEGACY_REWARDS.starThresholds.map((t) => ({ ...t })),
+    dailyGoalOptions: [...LEGACY_REWARDS.dailyGoalOptions],
+  };
+
   return {
     words,
     categories,
-    lessonCount: LEGACY_LESSONS.length,
+    lessons,
+    learningPaths,
+    rewards,
     changed: new Set(),
     assets,
     blobs: new Map(),

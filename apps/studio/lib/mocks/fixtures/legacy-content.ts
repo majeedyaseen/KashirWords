@@ -947,3 +947,200 @@ export const LEGACY_WORDS = [
     audioDurationMs: 1344,
   },
 ] as const;
+
+/** curriculum.json course (lesson word order as shipped). exerciseCount has no exercise types. */
+export const LEGACY_COURSE = {
+  key: "kashmiri-basics",
+  title: "Kashmiri Basics",
+  units: [
+    {
+      key: "vegetables",
+      title: "Vegetables",
+      entitlement: "free",
+      lessons: [
+        {
+          key: "vegetables-1",
+          title: "In the garden",
+          wordKeys: [
+            "vegetables.brinjal",
+            "vegetables.capsicum",
+            "vegetables.carrot",
+            "vegetables.cucumber",
+            "vegetables.onion",
+          ],
+          exerciseCount: 6,
+        },
+        {
+          key: "vegetables-2",
+          title: "More vegetables",
+          wordKeys: [
+            "vegetables.peas",
+            "vegetables.potato",
+            "vegetables.spinach",
+            "vegetables.tomato",
+            "vegetables.turnip",
+          ],
+          exerciseCount: 6,
+        },
+      ],
+    },
+    {
+      key: "relations",
+      title: "Family",
+      entitlement: "free",
+      lessons: [
+        {
+          key: "relations-1",
+          title: "My family",
+          wordKeys: ["relations.brother", "relations.father", "relations.grandfather"],
+          exerciseCount: 5,
+        },
+        {
+          key: "relations-2",
+          title: "More family",
+          wordKeys: ["relations.grandmother", "relations.mother", "relations.sister"],
+          exerciseCount: 5,
+        },
+      ],
+    },
+    {
+      key: "numbers",
+      title: "Numbers",
+      entitlement: "free",
+      lessons: [
+        {
+          key: "numbers-1",
+          title: "Count to ten",
+          wordKeys: [
+            "numbers.one",
+            "numbers.two",
+            "numbers.three",
+            "numbers.four",
+            "numbers.five",
+            "numbers.six",
+            "numbers.seven",
+            "numbers.eight",
+            "numbers.nine",
+            "numbers.ten",
+          ],
+          exerciseCount: 8,
+        },
+        {
+          key: "numbers-2",
+          title: "Eleven to twenty",
+          wordKeys: [
+            "numbers.eleven",
+            "numbers.twelve",
+            "numbers.thirteen",
+            "numbers.fourteen",
+            "numbers.fifteen",
+            "numbers.sixteen",
+            "numbers.seventeen",
+            "numbers.eighteen",
+            "numbers.nineteen",
+            "numbers.twenty",
+          ],
+          exerciseCount: 8,
+        },
+      ],
+    },
+    {
+      key: "fruits",
+      title: "Fruits",
+      entitlement: "free",
+      lessons: [
+        {
+          key: "fruits-1",
+          title: "Fruit basket",
+          wordKeys: [
+            "fruits.apple",
+            "fruits.banana",
+            "fruits.grapes",
+            "fruits.mango",
+            "fruits.melon",
+          ],
+          exerciseCount: 6,
+        },
+        {
+          key: "fruits-2",
+          title: "More fruit",
+          wordKeys: [
+            "fruits.orange",
+            "fruits.pear",
+            "fruits.plum",
+            "fruits.pomegranade",
+            "fruits.watermelon",
+          ],
+          exerciseCount: 6,
+        },
+      ],
+    },
+    {
+      key: "colors",
+      title: "Colors",
+      entitlement: "free",
+      lessons: [
+        {
+          key: "colors-1",
+          title: "Bright colors",
+          wordKeys: ["colors.black", "colors.blonde", "colors.green"],
+          exerciseCount: 4,
+        },
+        {
+          key: "colors-2",
+          title: "More colors",
+          wordKeys: ["colors.red", "colors.white"],
+          exerciseCount: 4,
+        },
+      ],
+    },
+    {
+      key: "animals",
+      title: "Animals",
+      entitlement: "free",
+      lessons: [
+        {
+          key: "animals-1",
+          title: "Animal friends",
+          wordKeys: ["animals.bear", "animals.cat", "animals.cow", "animals.dog", "animals.horse"],
+          exerciseCount: 6,
+        },
+        {
+          key: "animals-2",
+          title: "More animals",
+          wordKeys: [
+            "animals.monkey",
+            "animals.rabbit",
+            "animals.rat",
+            "animals.tiger",
+            "animals.wolf",
+          ],
+          exerciseCount: 6,
+        },
+      ],
+    },
+  ],
+} as const;
+
+/** economy.json fields that exist in the contract's RewardConfiguration. */
+export const LEGACY_REWARDS = {
+  xpPerCorrect: 10,
+  perfectLessonBonus: 15,
+  reviewBonus: 5,
+  replayXpScale: 0,
+  starThresholds: [
+    {
+      minimumAccuracy: 0,
+      stars: 1,
+    },
+    {
+      minimumAccuracy: 0.6,
+      stars: 2,
+    },
+    {
+      minimumAccuracy: 0.85,
+      stars: 3,
+    },
+  ],
+  dailyGoalOptions: [10, 20, 40],
+} as const;

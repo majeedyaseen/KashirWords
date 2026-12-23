@@ -11,6 +11,10 @@ import type {
   Category,
   CategoryInput,
   DashboardSummary,
+  LearningPath,
+  Lesson,
+  LessonInput,
+  RewardConfiguration,
   UploadIntent,
   UploadIntentInput,
   Word,
@@ -103,4 +107,53 @@ export async function completeAsset(id: string): Promise<Asset> {
   return unwrap(
     await client.POST("/admin/assets/{id}/complete", { headers, params: { path: { id } } }),
   );
+}
+
+export async function listLessons(): Promise<Lesson[]> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/lessons", { headers }));
+}
+
+export async function createLesson(input: LessonInput): Promise<Lesson> {
+  const { client, headers } = await authed();
+  return unwrap(await client.POST("/admin/lessons", { headers, body: input }));
+}
+
+/** Contract v0.1 has no If-Match for lessons: last write wins (reported as a contract gap). */
+export async function updateLesson(id: string, input: LessonInput): Promise<Lesson> {
+  const { client, headers } = await authed();
+  return unwrap(
+    await client.PATCH("/admin/lessons/{id}", { headers, params: { path: { id } }, body: input }),
+  );
+}
+
+export async function listLearningPaths(): Promise<LearningPath[]> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/learning-paths", { headers }));
+}
+
+/** Replaces the whole draft structure. The API answers 200 with no body. */
+export async function saveLearningPaths(paths: LearningPath[]): Promise<void> {
+  const { client, headers } = await authed();
+  const result = await client.PUT("/admin/learning-paths", { headers, body: paths });
+  if (!result.response.ok) throw ApiError.from(result.response.status, result.error);
+}
+
+/** The active reward configuration (the contract has no admin list of configurations yet). */
+export async function getActiveRewardConfiguration(): Promise<RewardConfiguration> {
+  const { client } = await authed();
+  return unwrap(await client.GET("/config/rewards"));
+}
+
+/** All words, following cursors (lesson builder word picker). */
+export async function listAllWords(): Promise<Word[]> {
+  const words: Word[] = [];
+  let cursor: string | undefined;
+  for (let page = 0; page < 50; page++) {
+    const result = await listWords({ limit: 200, ...(cursor ? { cursor } : {}) });
+    words.push(...(result.items ?? []));
+    if (!result.nextCursor) break;
+    cursor = result.nextCursor;
+  }
+  return words;
 }

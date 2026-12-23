@@ -50,6 +50,49 @@ for (const line of inventory.split("\n")) {
   });
 }
 
+// Course structure (ordered lesson word lists) and reward economy, read verbatim from the legacy
+// app's content files and cross-checked against the inventory.
+const contentDir = [
+  `${root}KashirWords/Learning/Content/`,
+  `${root}apps/ios/KashirWords/Learning/Content/`,
+].find((dir) => existsSync(`${dir}curriculum.json`));
+if (!contentDir) throw new Error("Legacy curriculum.json not found");
+const curriculum = JSON.parse(readFileSync(`${contentDir}curriculum.json`, "utf8"));
+const economy = JSON.parse(readFileSync(`${contentDir}economy.json`, "utf8"));
+const courseJson = curriculum.courses[0];
+const course = {
+  key: courseJson.id,
+  title: courseJson.title,
+  units: courseJson.units.map((unit) => ({
+    key: unit.id,
+    title: unit.title,
+    entitlement: unit.entitlement,
+    lessons: unit.lessons.map((lesson) => ({
+      key: lesson.id,
+      title: lesson.title,
+      wordKeys: lesson.wordIds,
+      exerciseCount: lesson.exerciseCount,
+    })),
+  })),
+};
+const courseLessons = course.units.flatMap((unit) => unit.lessons);
+const wordKeys = new Set(words.map((w) => w.legacyKey));
+if (
+  courseLessons.length !== lessons.length ||
+  courseLessons.some((l, i) => l.key !== lessons[i].key || l.title !== lessons[i].title) ||
+  courseLessons.some((l) => l.wordKeys.some((key) => !wordKeys.has(key)))
+) {
+  throw new Error("curriculum.json does not match the inventory's lessons and words");
+}
+const rewards = {
+  xpPerCorrect: economy.xpPerCorrect,
+  perfectLessonBonus: economy.perfectLessonBonus,
+  reviewBonus: economy.reviewBonus,
+  replayXpScale: economy.replayXpScale,
+  starThresholds: economy.starThresholds,
+  dailyGoalOptions: economy.dailyGoalOptions,
+};
+
 if (words.length !== 61 || units.length !== 6 || lessons.length !== 12) {
   throw new Error(`Expected 61/6/12, got ${words.length}/${units.length}/${lessons.length}`);
 }
@@ -62,6 +105,12 @@ export const LEGACY_UNITS = ${JSON.stringify(units, null, 2)} as const;
 export const LEGACY_LESSONS = ${JSON.stringify(lessons, null, 2)} as const;
 
 export const LEGACY_WORDS = ${JSON.stringify(words, null, 2)} as const;
+
+/** curriculum.json course (lesson word order as shipped). exerciseCount has no exercise types. */
+export const LEGACY_COURSE = ${JSON.stringify(course, null, 2)} as const;
+
+/** economy.json fields that exist in the contract's RewardConfiguration. */
+export const LEGACY_REWARDS = ${JSON.stringify(rewards, null, 2)} as const;
 `;
 writeFileSync(new URL("../lib/mocks/fixtures/legacy-content.ts", import.meta.url), out);
 console.log(`Wrote ${words.length} words, ${units.length} units, ${lessons.length} lessons`);
