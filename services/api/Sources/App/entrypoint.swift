@@ -31,6 +31,11 @@ enum Entrypoint {
         do {
             try await configure(app)
             try await app.execute()
+        } catch let failure as CommandFailure {
+            // A mistake by the operator, not a crash: say what is wrong and exit with an error.
+            app.console.error(failure.description)
+            try? await app.asyncShutdown()
+            exit(1)
         } catch {
             app.logger.report(error: error)
             try? await app.asyncShutdown()
