@@ -32,12 +32,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     roles: EDITORIAL,
   },
   { label: "Assets", href: "/assets", milestone: "S3", implemented: true, roles: EDITORIAL },
-  { label: "Lessons", href: "/lessons", milestone: "S4", implemented: false, roles: EDITORIAL },
+  { label: "Lessons", href: "/lessons", milestone: "S4", implemented: true, roles: EDITORIAL },
   {
     label: "Learning paths",
     href: "/learning-paths",
     milestone: "S4",
-    implemented: false,
+    implemented: true,
     roles: EDITORIAL,
   },
   {
