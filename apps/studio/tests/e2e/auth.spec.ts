@@ -129,7 +129,7 @@ test("signing out clears the session and protects pages again", async ({ page })
 test("unknown routes render the not-found page", async ({ page }) => {
   await signIn(page, accounts.editor);
   await expect(page).toHaveURL(/\/dashboard$/);
-  const response = await page.goto("/lessons");
+  const response = await page.goto("/publishing");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });

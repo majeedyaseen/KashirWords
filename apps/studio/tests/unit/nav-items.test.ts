@@ -11,6 +11,8 @@ describe("NAV_ITEMS", () => {
       "/words",
       "/categories",
       "/assets",
+      "/lessons",
+      "/learning-paths",
     ]);
   });
 

@@ -6,8 +6,8 @@
 
 ## Editor side (Studio)
 
-Status: words, categories, the dashboard (S2) and audio/image uploads (S3) exist. Lessons and
-learning paths (S4) and validation/publishing (S5) are shown in Studio as "Not yet implemented".
+Status: words, categories, the dashboard (S2), audio/image uploads (S3), lessons and learning paths
+(S4) exist. Validation and publishing (S5) are shown in Studio as "Not yet implemented".
 
 ### Golden rule
 
@@ -62,7 +62,28 @@ conversion or pronunciation. Every written form is typed by a person from a veri
 - **Reorder** with the ↑/↓ buttons. The contract has no bulk reorder, so a move is two updates;
   if the second fails, reload and check the order.
 - **Archive** (with confirmation) instead of deleting; archived categories can be restored as
-  drafts. Category illustrations arrive with S3.
+  drafts. Category illustrations are not implemented yet.
+
+### Lessons
+
+- A lesson needs a title and at least one word. Words are taught in the order listed; only existing
+  words can be added.
+- The **exercise sequence** is played in order. Each step has a type, 1–20 questions, a difficulty,
+  2–6 answer choices (only for types that use them) and optionally pictures and/or words.
+- **Check before publishing** lists problems that do not block saving a draft: no exercises, words
+  without a written form, audio or a picture an exercise needs, too many answer choices.
+- **Rewards:** use the active configuration, or pin the lesson to the current one.
+- Lessons have no conflict detection yet (contract v0.1): if two people edit one lesson, the last
+  save wins.
+
+### Learning paths
+
+- A path is an ordered list of units. Each unit has a title, a category, an optional **map location
+  key** (camelCase, agreed with the iOS stream) and its ordered lessons. A lesson can appear once
+  per path.
+- Nothing is saved until **Save learning paths**, which replaces the whole draft structure. The
+  last save wins here too, so agree who is editing.
+- Removing a unit does not delete its lessons; Studio warns about lessons that are in no unit.
 
 ### Dashboard
 
