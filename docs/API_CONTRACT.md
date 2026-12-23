@@ -102,6 +102,8 @@ Small, bounded collections (categories, lessons, learning paths, publications) r
   `PATCH`/`PUT` require `If-Match` with that value (428 if missing, 412 if stale).
 - `PATCH` endpoints take the full `*Input` object (replace semantics); omitted optional fields
   are cleared.
+- Omitting `status` in an input makes the item a `draft`; an item that is already `archived` stays
+  archived until `status: "draft"` is sent.
 - The whole draft has a `draftRevision` that increases on every draft change; publish with
   `expectedDraftRevision` to avoid publishing changes you have not validated.
 - Public content: `ETag` = SHA-256 of the body; send `If-None-Match` for `304`.
@@ -116,6 +118,13 @@ Small, bounded collections (categories, lessons, learning paths, publications) r
   it atomically. Published versions never change. Rollback publishes an old snapshot as a new
   version (`rolledBackFromVersion`).
 - Learners only receive written forms with `verificationStatus` `legacy` or `verified`.
+- `legacy` marks spellings imported from the released app. It is accepted only for a form that
+  already has it, with the same value; otherwise `422`. New or changed text starts as `unverified`.
+- Sending back an unchanged `verified` form is allowed for every editing role; setting it, or
+  changing its value while keeping `verified`, needs publisher or superAdmin (`403` otherwise).
+- A word or category may only start using an asset that is `ready`; one it already
+  uses may stay whatever its status.
+- A lesson belongs to at most one learning path and appears in it once.
 
 ## 8. Assets
 
@@ -156,3 +165,4 @@ installation. Exceeding returns `429 rate_limited` with `Retry-After`.
 |---|---|
 | 0.1.0-draft | Phase 0 draft |
 | 1.0.0-rc.1 | Backend B1: named body schemas; health bodies; `/auth/password`; logout body; admin users; word duplicates endpoint and `status` on inputs; category `revision`/`If-Match`/reorder; lesson and learning-path `revision`/`If-Match`/GET by id; learning paths edited per path (`PUT /admin/learning-paths/{id}`) instead of a whole-array `PUT`; asset pagination, GET/PATCH by id; typed feature/reward/entitlement config; audit entries; `legacyProgressImported`; `ProgressSnapshot.achievementIds` → `achievementKeys`; `TokenPair.refreshTokenExpiresAt`; schemas and examples |
+| 1.0.0-rc.1 (clarified) | Backend B2: seed package in `contracts/seed/`; rules for an omitted `status`, `legacy` and `verified` forms, asset references and lesson placement written down. No schema changes |
