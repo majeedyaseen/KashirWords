@@ -13,7 +13,7 @@
     {
       "severity": "warning",
       "code": "missing_image",
-      "message": "Word has no image; the legacy visual will be used",
+      "message": "Word has no image or visual; exercises that show pictures skip it",
       "entityType": "word",
       "entityId": "079abb20-7c2a-5eb2-9faf-ae4dd0745241",
       "field": "imageAssetIds"

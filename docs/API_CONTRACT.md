@@ -1,7 +1,7 @@
 # API Contract — conventions
 
 Owner: Backend stream. Companion to [`contracts/openapi.yaml`](../contracts/openapi.yaml)
-(**1.0.0-rc.1**). The OpenAPI file is the only definition of endpoints and shapes; this document
+(**1.0.0-rc.2**). The OpenAPI file is the only definition of endpoints and shapes; this document
 explains the rules that a schema cannot express. Decisions are recorded in ADR-0009.
 
 ## 1. Basics
@@ -106,7 +106,8 @@ Small, bounded collections (categories, lessons, learning paths, publications) r
   archived until `status: "draft"` is sent.
 - The whole draft has a `draftRevision` that increases on every draft change; publish with
   `expectedDraftRevision` to avoid publishing changes you have not validated.
-- Public content: `ETag` = SHA-256 of the body; send `If-None-Match` for `304`.
+- Public content and configuration: `ETag` = SHA-256 of the body; send `If-None-Match` for `304`.
+  They all come from the active version and answer `404 not_found` until something is published.
   `/content/versions/{version}` is immutable (`Cache-Control: public, max-age=31536000, immutable`).
 
 ## 7. Content lifecycle
@@ -118,6 +119,19 @@ Small, bounded collections (categories, lessons, learning paths, publications) r
   it atomically. Published versions never change. Rollback publishes an old snapshot as a new
   version (`rolledBackFromVersion`).
 - Learners only receive written forms with `verificationStatus` `legacy` or `verified`.
+- Validation reports every problem of the draft at once. Items a learner can reach from a learning
+  path must be complete, otherwise the issue is an `error` and nothing is published:
+  a word needs an English translation, a `legacy` or `verified` form and a `ready` recording; a
+  lesson needs exercises, each with at least two usable words; and nothing may refer to an archived
+  item. An incomplete word or lesson that is in no learning path is a `warning`: it is left out and
+  stays a `draft`.
+- In a package every item is `published`. Editor-only data is removed: `Word.notes` and
+  `Asset.originalFilename` are `null`. `Asset.deliveryUrl` is `null` too: locations are in the
+  manifest, so the package does not depend on where files are hosted.
+- The first `rewardConfigurations` entry is the default one.
+- After publishing or rolling back, an item is `published` if learners now get exactly its draft
+  content, otherwise `draft`. This changes neither its `revision` nor the `draftRevision`. Rolling
+  back does not change the draft: fix it before publishing again.
 - `legacy` marks spellings imported from the released app. It is accepted only for a form that
   already has it, with the same value; otherwise `422`. New or changed text starts as `unverified`.
 - Sending back an unchanged `verified` form is allowed for every editing role; setting it, or
@@ -130,7 +144,11 @@ Small, bounded collections (categories, lessons, learning paths, publications) r
 
 - Upload: `POST /admin/assets/upload-intents` → `PUT` the bytes to `uploadUrl` with exactly
   `uploadHeaders` before `expiresAt` → `POST /admin/assets/{id}/complete`. The server verifies
-  size, SHA-256 and magic bytes and sets `ready` or `failed` with `failureReasons`.
+  size, SHA-256 and magic bytes and sets `ready` or `failed` with `failureReasons`
+  (`object_missing`, `size_mismatch`, `checksum_mismatch`, `mime_mismatch`, `unreadable_audio`,
+  `unreadable_image`, `dimensions_too_large`).
+- Completing a `ready` asset again returns it unchanged, so a retry is safe. A `failed` asset stays
+  failed (`409`): start a new upload.
 - Policy: `audio/mpeg` ≤ 5 MiB; `image/png|jpeg|webp` ≤ 5 MiB and ≤ 4096 px per side.
 - Assets are immutable. Replacing creates a new asset with `replacesAssetId` and `version + 1`.
 - `deliveryUrl` / manifest `url` are locations, never identities: key caches on asset `id` +
@@ -166,3 +184,4 @@ installation. Exceeding returns `429 rate_limited` with `Retry-After`.
 | 0.1.0-draft | Phase 0 draft |
 | 1.0.0-rc.1 | Backend B1: named body schemas; health bodies; `/auth/password`; logout body; admin users; word duplicates endpoint and `status` on inputs; category `revision`/`If-Match`/reorder; lesson and learning-path `revision`/`If-Match`/GET by id; learning paths edited per path (`PUT /admin/learning-paths/{id}`) instead of a whole-array `PUT`; asset pagination, GET/PATCH by id; typed feature/reward/entitlement config; audit entries; `legacyProgressImported`; `ProgressSnapshot.achievementIds` → `achievementKeys`; `TokenPair.refreshTokenExpiresAt`; schemas and examples |
 | 1.0.0-rc.1 (clarified) | Backend B2: seed package in `contracts/seed/`; rules for an omitted `status`, `legacy` and `verified` forms, asset references and lesson placement written down. No schema changes |
+| 1.0.0-rc.2 | Backend B3: `Publication.publishedBy` may be `null` (published by the seed command); `ETag`/`304`/`404` on every public content and config endpoint; publishing rules, package contents and upload failure codes written down |
