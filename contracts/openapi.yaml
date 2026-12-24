@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
   title: Kashir Words API
-  version: 1.0.0-rc.1
+  version: 1.0.0-rc.2
   description: |
-    Release candidate of contract v1 (Backend B1). Frozen as 1.0.0 at checkpoint I-1 (after
-    Backend B2); until then changes still go through `contract/*` branches (contracts/README.md).
+    Release candidate of contract v1 (Backend B1, B3). Frozen as 1.0.0 at checkpoint I-1; until
+    then changes still go through `contract/*` branches (contracts/README.md).
     Conventions — errors, pagination, concurrency, versioning, auth — are in docs/API_CONTRACT.md
     and ADR-0009. Authoritative product source: docs/MASTER_BUILD_PLAN.md (§5.6, §7).
 
@@ -250,44 +250,61 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/IfNoneMatch'
       responses:
         '200':
           description: Page of words
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/WordPage' }
+        '304': { description: Unchanged }
+        '404': { $ref: '#/components/responses/Error' }
   /content/categories:
     get:
       tags: [content]
       security: []
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
       responses:
         '200':
           description: Categories of the active version, ordered by sortOrder
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Category' } }
+        '304': { description: Unchanged }
+        '404': { $ref: '#/components/responses/Error' }
   /content/learning-paths:
     get:
       tags: [content]
       security: []
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
       responses:
         '200':
           description: Learning paths of the active version
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/LearningPath' } }
+        '304': { description: Unchanged }
+        '404': { $ref: '#/components/responses/Error' }
   /content/lessons/{id}:
     get:
       tags: [content]
       security: []
       parameters:
         - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IfNoneMatch'
       responses:
         '200':
           description: Lesson of the active version
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Lesson' }
+        '304': { description: Unchanged }
         '404': { $ref: '#/components/responses/Error' }
 
   # ---------- Configuration (public, active published values) ----------
@@ -295,32 +312,47 @@ paths:
     get:
       tags: [config]
       security: []
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
       responses:
         '200':
           description: Feature flags
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FeatureFlags' }
+        '304': { description: Unchanged }
+        '404': { $ref: '#/components/responses/Error' }
   /config/rewards:
     get:
       tags: [config]
       security: []
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
       responses:
         '200':
           description: Default reward configuration
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RewardConfiguration' }
+        '304': { description: Unchanged }
+        '404': { $ref: '#/components/responses/Error' }
   /config/entitlements:
     get:
       tags: [config]
       security: []
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
       responses:
         '200':
           description: Entitlement configuration
+          headers: { ETag: { $ref: '#/components/headers/ETag' } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/EntitlementConfiguration' }
+        '304': { description: Unchanged }
+        '404': { $ref: '#/components/responses/Error' }
 
   # ---------- Progress (installation token) ----------
   /progress:
@@ -877,7 +909,7 @@ components:
         severity: { type: string, enum: [error, warning] }
         code:
           type: string
-          examples: [required, invalid_value, too_long, missing_audio, missing_image, broken_reference, duplicate_word, unverified_written_form, unknown_exercise_type, insufficient_words, empty_lesson]
+          examples: [required, invalid_value, too_long, missing_audio, missing_image, broken_reference, duplicate_word, missing_translation, missing_written_form, unverified_written_form, insufficient_words, empty_lesson, empty_unit, not_in_learning_path, nothing_to_publish]
         message: { type: string }
         entityType: { $ref: '#/components/schemas/AuditEntityType' }
         entityId: { type: string, format: uuid }
@@ -1218,7 +1250,12 @@ components:
         altText: { type: [string, 'null'] }
         status: { $ref: '#/components/schemas/AssetStatus' }
         deliveryUrl: { type: [string, 'null'], format: uri, description: CDN/controlled URL; never an identity }
-        failureReasons: { type: array, items: { type: string } }
+        failureReasons:
+          type: array
+          description: |
+            Why verification failed: object_missing, size_mismatch, checksum_mismatch, mime_mismatch,
+            unreadable_audio, unreadable_image, dimensions_too_large. Tolerate unknown codes.
+          items: { type: string }
         createdAt: { type: string, format: date-time }
     AssetPage:
       type: object
@@ -1366,7 +1403,7 @@ components:
       properties:
         version: { type: integer, minimum: 1 }
         publishedAt: { type: string, format: date-time }
-        publishedBy: { type: string, format: uuid }
+        publishedBy: { type: [string, 'null'], format: uuid, description: null when published by a command (the seed import) or when the user no longer exists }
         notes: { type: string }
         packageSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
         manifestSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
