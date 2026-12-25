@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { formatBytes, formatDuration } from "@/lib/assets/format";
 import { imageDimensions, mp3DurationMs, sniffMime } from "@/lib/assets/media";
 import { failureReasonText } from "@/lib/assets/policy";
-import { LEGACY_WORDS } from "@/lib/mocks/fixtures/legacy-content";
 
 import { jpegHeader, mp3Bytes, mp3DurationOf, pngBytes, webpVp8xHeader } from "../fixtures/media";
 
@@ -42,8 +41,10 @@ describe("mp3DurationMs", () => {
   });
 
   it("reads a real legacy recording (read-only)", () => {
-    const legacy = LEGACY_WORDS[0];
-    const path = new URL(`../../../../KashirWords/${legacy.audioPath}`, import.meta.url);
+    const path = new URL(
+      `../../../../KashirWords/SoundResource/Vegetables/brinjal.mp3`,
+      import.meta.url,
+    );
     let bytes: Uint8Array;
     try {
       bytes = new Uint8Array(readFileSync(path));

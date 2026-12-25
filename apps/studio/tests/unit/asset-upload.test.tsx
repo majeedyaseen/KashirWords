@@ -33,6 +33,7 @@ const asset = (overrides: Partial<Asset> = {}): Asset => ({
   version: 1,
   status: "ready",
   failureReasons: [],
+  createdAt: "2026-12-16T00:00:00Z",
   ...overrides,
 });
 
@@ -89,6 +90,7 @@ describe("AssetUploadButton", () => {
       byteSize: bytes.length,
       sha256: asset().sha256,
       replacesAssetId: "old-asset",
+      originalFilename: "word.mp3",
     });
     expect(putWithProgress.mock.calls[0]![0]).toMatchObject({
       url: "https://storage.test/put",

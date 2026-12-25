@@ -17,7 +17,10 @@ const session: Session = {
   user: {
     id: "00000000-0000-4000-8000-000000000002",
     email: "editor@mock.kashirwords.test",
+    displayName: "Editor",
     roles: ["contentEditor"],
+    isActive: true,
+    revision: 1,
   },
 };
 

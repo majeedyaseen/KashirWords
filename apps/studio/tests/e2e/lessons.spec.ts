@@ -72,6 +72,31 @@ test("build a lesson: validation, words, exercises, save, edit, reload", async (
   ).toHaveValue("pictureRecognition");
 });
 
+test("a stale lesson opens the conflict dialog and can load the latest version", async ({
+  browser,
+}) => {
+  const first = await browser.newPage();
+  const second = await browser.newPage();
+  await signIn(first, accounts.editor);
+  await signIn(second, accounts.publisher);
+  await first.goto("/lessons");
+  await first.getByRole("link", { name: "More fruit" }).click();
+  const title = (page: typeof first) => page.getByRole("textbox", { name: "Title" });
+  await expect(title(first)).toHaveValue("More fruit");
+  await second.goto(first.url());
+  await expect(title(second)).toHaveValue("More fruit");
+
+  await title(first).fill("More fruit (first)");
+  await first.getByRole("button", { name: "Save draft" }).click();
+  await expect(first.getByText("Revision 2")).toBeVisible();
+  await title(second).fill("More fruit (second)");
+  await second.getByRole("button", { name: "Save draft" }).click();
+  const dialog = second.getByRole("dialog", { name: "This lesson was changed by someone else" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Load latest version" }).click();
+  await expect(title(second)).toHaveValue("More fruit (first)");
+});
+
 test("an unknown lesson shows not found", async ({ page }) => {
   await signIn(page, accounts.editor);
   await page.goto("/lessons/00000000-0000-4000-8000-000000000000");

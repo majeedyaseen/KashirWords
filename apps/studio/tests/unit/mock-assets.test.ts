@@ -7,10 +7,11 @@ import { createApiClient } from "@/lib/api/client";
 import type { Asset, UploadIntent } from "@/lib/api/types";
 import { signIn } from "@/lib/auth/flows";
 import { MOCK_PASSWORD } from "@/lib/mocks/mock-accounts";
-import { mockStore, resetMockStore, uuidV5 } from "@/lib/mocks/mock-content-store";
+import { mockStore, resetMockStore } from "@/lib/mocks/mock-content-store";
 import { createMockFetch } from "@/lib/mocks/mock-fetch";
 
 import { mp3Bytes, mp3DurationOf, pngBytes } from "../fixtures/media";
+import { uuidV5 } from "../fixtures/uuid";
 
 const BASE = "http://localhost:8080/v1";
 const client = createApiClient({
@@ -73,7 +74,13 @@ describe("mock asset API", () => {
       headers,
       params: { query: { kind: "audio" } },
     });
-    expect(data).toHaveLength(61);
+    expect(data!.items).toHaveLength(50);
+    const rest = await client.GET("/admin/assets", {
+      headers,
+      params: { query: { kind: "audio", cursor: data!.nextCursor! } },
+    });
+    expect(rest.data).toMatchObject({ nextCursor: null });
+    expect(rest.data!.items).toHaveLength(11);
     const wolf = mockStore().assets.get(uuidV5("asset:SoundResource/Animals/wolf.mp3"))!;
     expect(wolf.byteSize).toBe(31844);
     expect(wolf.sha256.startsWith("64f9328a4039")).toBe(true);
@@ -157,6 +164,22 @@ describe("mock asset API", () => {
     expect(done.id).not.toBe(legacyId);
   });
 
+  it("edits alt text without touching the file, and refuses to retry a failed upload", async () => {
+    const bytes = pngBytes(2, 2);
+    const { data } = await intentFor(bytes, { kind: "image", mimeType: "image/png" });
+    const id = data.asset.id;
+    expect((await complete(id)).status).toBe("failed");
+    const again = await client.POST("/admin/assets/{id}/complete", {
+      headers,
+      params: { path: { id } },
+    });
+    expect(again.response.status).toBe(409);
+    const params = { path: { id } };
+    await client.PATCH("/admin/assets/{id}", { headers, params, body: { altText: " A bear " } });
+    const { data: stored } = await client.GET("/admin/assets/{id}", { headers, params });
+    expect(stored).toMatchObject({ altText: "A bear", sha256: data.asset.sha256, version: 1 });
+  });
+
   it("only lets words reference ready assets of the right kind", async () => {
     const wordId = uuidV5("word:animals.wolf");
     const word = mockStore().words.get(wordId)!;
@@ -165,8 +188,13 @@ describe("mock asset API", () => {
     const patch = (imageAssetIds: string[], revision: number) =>
       client.PATCH("/admin/words/{id}", {
         headers,
-        params: { path: { id: wordId }, header: { "If-Match": String(revision) } },
-        body: { ...word, imageAssetIds, primaryImageAssetId: imageAssetIds[0] ?? null },
+        params: { path: { id: wordId }, header: { "If-Match": `"${revision}"` } },
+        body: {
+          ...word,
+          status: undefined,
+          imageAssetIds,
+          primaryImageAssetId: imageAssetIds[0] ?? null,
+        },
       });
     expect((await patch([pending.data.asset.id], word.revision)).response.status).toBe(422);
     store(pending.data.asset.id, bytes);

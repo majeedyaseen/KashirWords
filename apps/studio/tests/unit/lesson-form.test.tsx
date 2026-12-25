@@ -15,7 +15,9 @@ vi.mock("@/features/lessons/actions", () => ({
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
-const categories: Category[] = [{ id: "c1", title: "Fruits", sortOrder: 10, status: "published" }];
+const categories: Category[] = [
+  { id: "c1", title: "Fruits", sortOrder: 10, status: "published", revision: 1 },
+];
 const word = (id: string, english: string): Word => ({
   id,
   schemaVersion: 1,
@@ -26,12 +28,16 @@ const word = (id: string, english: string): Word => ({
   imageAssetIds: [],
   audioAssetId: `a-${id}`,
   revision: 1,
+  updatedAt: "2026-12-16T00:00:00Z",
 });
 const words = [word("w1", "Apple"), word("w2", "Banana"), word("w3", "Grapes")];
 const rewards: RewardConfiguration = {
   id: "11111111-1111-4111-8111-111111111111",
   xpPerCorrect: 10,
   perfectLessonBonus: 15,
+  reviewBonus: 5,
+  replayXpScale: 0,
+  dailyGoalOptions: [10],
   starThresholds: [{ minimumAccuracy: 0.6, stars: 2 }],
 };
 const lesson: Lesson = {
@@ -115,6 +121,20 @@ describe("LessonForm", () => {
     await user.click(screen.getByRole("button", { name: "Save draft" }));
     await waitFor(() => expect(saveLessonAction).toHaveBeenCalledTimes(2));
     expect(saveLessonAction.mock.calls[1]![1].exerciseSequence[1].config).toBeUndefined();
+  });
+
+  it("sends the loaded revision and explains a conflict", async () => {
+    saveLessonAction.mockResolvedValue({ ok: false, kind: "conflict", message: "changed" });
+    const user = userEvent.setup();
+    renderForm({ lesson: { ...lesson, revision: 7 } });
+    await user.type(screen.getByLabelText(/^Title/), "!");
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
+    expect(
+      await screen.findByRole("dialog", { name: "This lesson was changed by someone else" }),
+    ).toBeInTheDocument();
+    expect(saveLessonAction.mock.calls[0]![0]).toEqual({ id: "l1", revision: 7 });
+    await user.click(screen.getByRole("button", { name: "Keep my edits on screen" }));
+    expect(screen.getByLabelText(/^Title/)).toHaveValue("Fruit basket!");
   });
 
   it("blocks invalid lessons and shows API field errors", async () => {

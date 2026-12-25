@@ -8,15 +8,15 @@ import type { Category, LearningPath, Lesson } from "@/lib/api/types";
 
 import { expectNoAxeViolations } from "./axe";
 
-const saveLearningPathsAction = vi.fn();
+const saveLearningPathAction = vi.fn();
 vi.mock("@/features/learning-paths/actions", () => ({
-  saveLearningPathsAction: (...args: unknown[]) => saveLearningPathsAction(...args),
+  saveLearningPathAction: (...args: unknown[]) => saveLearningPathAction(...args),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 const categories: Category[] = [
-  { id: "c1", title: "Fruits", sortOrder: 10, status: "published" },
-  { id: "c2", title: "Colors", sortOrder: 20, status: "published" },
+  { id: "c1", title: "Fruits", sortOrder: 10, status: "published", revision: 1 },
+  { id: "c2", title: "Colors", sortOrder: 20, status: "published", revision: 1 },
 ];
 const lesson = (id: string, title: string, categoryId: string): Lesson => ({
   id,
@@ -26,6 +26,7 @@ const lesson = (id: string, title: string, categoryId: string): Lesson => ({
   exerciseSequence: [],
   entitlement: "free",
   status: "published",
+  revision: 1,
 });
 const lessons = [
   lesson("l1", "First", "c1"),
@@ -51,6 +52,8 @@ const paths: LearningPath[] = [
   {
     id: "p1",
     title: "Basics",
+    status: "published",
+    revision: 3,
     units: [unit("u2", "Colors", "c2", [], 20), unit("u1", "Fruits", "c1", ["l1", "l2"], 10)],
   },
 ];
@@ -62,9 +65,22 @@ const renderEditor = (initialPaths = paths) =>
   );
 const saveButton = () => screen.getByRole("button", { name: "Save learning paths" });
 
-beforeEach(() =>
-  saveLearningPathsAction.mockReset().mockResolvedValue({ ok: true, data: undefined }),
-);
+beforeEach(() => {
+  saveLearningPathAction.mockReset().mockImplementation(async (target, input) => ({
+    ok: true,
+    data: {
+      id: target?.id ?? "new",
+      title: input.title,
+      status: "draft",
+      revision: (target?.revision ?? 0) + 1,
+      units: input.units.map((u: object, sortOrder: number) => ({
+        id: `u-${sortOrder}`,
+        ...u,
+        sortOrder,
+      })),
+    },
+  }));
+});
 
 describe("PathEditor", () => {
   it("shows units in sort order with warnings, and passes axe", async () => {
@@ -84,9 +100,12 @@ describe("PathEditor", () => {
     await user.click(within(colors).getByRole("button", { name: "Add lesson" }));
     await user.click(screen.getByRole("button", { name: "Move unit 2 up" }));
     await user.click(saveButton());
-    await waitFor(() => expect(saveLearningPathsAction).toHaveBeenCalledOnce());
-    const [saved] = saveLearningPathsAction.mock.calls[0]![0] as LearningPath[];
-    expect(saved!.units.map((u) => [u.id, u.lessonIds])).toEqual([
+    await waitFor(() => expect(saveLearningPathAction).toHaveBeenCalledOnce());
+    const [target, input] = saveLearningPathAction.mock.calls[0]!;
+    expect(target).toEqual({ id: "p1", revision: 3 });
+    expect(
+      input.units.map((u: { id: string; lessonIds: string[] }) => [u.id, u.lessonIds]),
+    ).toEqual([
       ["u2", ["l3"]],
       ["u1", ["l2", "l1"]],
     ]);
@@ -106,11 +125,11 @@ describe("PathEditor", () => {
   });
 
   it("shows field errors on the right unit", async () => {
-    saveLearningPathsAction.mockResolvedValue({
+    saveLearningPathAction.mockResolvedValue({
       ok: false,
       kind: "validation",
       message: "Some fields need attention.",
-      fieldErrors: { "0.units.1.locationKey": "Use a camelCase key." },
+      fieldErrors: { "units.1.locationKey": "Use a camelCase key." },
     });
     const user = userEvent.setup();
     renderEditor();
@@ -126,9 +145,29 @@ describe("PathEditor", () => {
     ).toBeInTheDocument();
   });
 
-  it("can start a path when none exists", async () => {
+  it("creates a path without sending local ids", async () => {
+    const user = userEvent.setup();
     renderEditor([]);
-    await userEvent.click(screen.getByRole("button", { name: "Create a learning path" }));
-    expect(screen.getByLabelText(/^Learning path title/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Create a learning path" }));
+    await user.type(screen.getByLabelText(/^Learning path title/), "New path");
+    await user.click(screen.getByRole("button", { name: "Add unit" }));
+    await user.type(screen.getByLabelText(/^Unit title/), "Start");
+    await user.click(saveButton());
+    await waitFor(() => expect(saveButton()).toBeDisabled());
+    expect(saveLearningPathAction).toHaveBeenCalledWith(null, {
+      title: "New path",
+      units: [{ title: "Start", categoryId: "", locationKey: null, lessonIds: [] }],
+    });
+  });
+
+  it("explains a conflict and keeps the edits", async () => {
+    saveLearningPathAction.mockResolvedValue({ ok: false, kind: "conflict", message: "changed" });
+    const user = userEvent.setup();
+    renderEditor();
+    await user.click(screen.getByRole("button", { name: "Move unit 2 up" }));
+    await user.click(saveButton());
+    await user.click(await screen.findByRole("button", { name: "Keep my edits on screen" }));
+    expect(screen.getByRole("listitem", { name: "Unit 1" })).toHaveTextContent("Colors");
+    expect(saveButton()).toBeEnabled();
   });
 });

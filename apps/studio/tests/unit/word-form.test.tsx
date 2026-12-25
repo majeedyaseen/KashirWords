@@ -18,8 +18,8 @@ vi.mock("@/features/words/actions", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const categories: Category[] = [
-  { id: "c1", title: "Fruits", sortOrder: 10, status: "published" },
-  { id: "c2", title: "Colors", sortOrder: 20, status: "published" },
+  { id: "c1", title: "Fruits", sortOrder: 10, status: "published", revision: 1 },
+  { id: "c2", title: "Colors", sortOrder: 20, status: "published", revision: 1 },
 ];
 const word: Word = {
   id: "w1",
@@ -34,6 +34,7 @@ const word: Word = {
   imageAssetIds: [],
   visual: { kind: "emoji", value: "🍎" },
   revision: 4,
+  updatedAt: "2026-12-16T00:00:00Z",
 };
 
 function renderForm(props: Partial<Parameters<typeof WordForm>[0]> = {}) {

@@ -126,6 +126,10 @@ test("images: upload, dimensions, primary selection, replace as new version, rem
   await fileInput(page, "Upload image").setInputFiles(pngFile("bear-b.png", 32, 32));
   await expect(images.getByText("32×32 px")).toBeVisible();
   await images.getByRole("listitem").nth(1).getByRole("radio", { name: "Primary image" }).check();
+  const first = images.getByRole("listitem").first();
+  await first.getByLabel("Alt text for image 1").fill("Test image");
+  await first.getByRole("button", { name: "Save alt text" }).click();
+  await expect(first.getByRole("img", { name: "Test image" })).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Preview" }).getByRole("img").first(),
   ).toBeVisible();
@@ -136,6 +140,7 @@ test("images: upload, dimensions, primary selection, replace as new version, rem
   await expect(page.getByText("Word saved").first()).toBeVisible();
   await page.reload();
   await expect(images.getByRole("listitem")).toHaveCount(2);
+  await expect(first.getByLabel("Alt text for image 1")).toHaveValue("Test image");
   await expect(images.getByRole("listitem").nth(1).getByRole("radio")).toBeChecked();
 
   await fileInput(page, "Replace image 1").setInputFiles(pngFile("bear-a2.png", 80, 60));
@@ -158,8 +163,12 @@ test("asset library lists recordings and images with filters", async ({ page }) 
   await signIn(page, accounts.editor);
   await page.goto("/assets?kind=audio");
   const table = page.getByRole("table", { name: "Assets" });
-  await expect(table.getByText("31.8 kB").first()).toBeVisible();
-  await expect(page.getByText(/^\d+ assets$/)).toBeVisible();
+  await expect(page.getByText(/^50 assets on this page$/)).toBeVisible();
+  await page.getByRole("link", { name: "Next page →" }).click();
+  await expect(page).toHaveURL(/kind=audio&cursor=/);
+  await expect(table.getByText("audio/mpeg").first()).toBeVisible();
+  await page.getByRole("link", { name: "← First page" }).click();
+  await expect(page).not.toHaveURL(/cursor=/);
   await expectAccessible(page);
   await page.screenshot({ path: "test-results/screenshots/s3-assets.png" });
 

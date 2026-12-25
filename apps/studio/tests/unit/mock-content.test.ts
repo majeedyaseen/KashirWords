@@ -5,8 +5,10 @@ import { createApiClient } from "@/lib/api/client";
 import type { Word, WordInput } from "@/lib/api/types";
 import { signIn } from "@/lib/auth/flows";
 import { MOCK_PASSWORD } from "@/lib/mocks/mock-accounts";
-import { mockStore, resetMockStore, uuidV5 } from "@/lib/mocks/mock-content-store";
+import { mockStore, resetMockStore } from "@/lib/mocks/mock-content-store";
 import { createMockFetch } from "@/lib/mocks/mock-fetch";
+
+import { uuidV5 } from "../fixtures/uuid";
 
 const BASE = "http://localhost:8080/v1";
 const client = createApiClient({
@@ -63,7 +65,7 @@ describe("mock admin API", () => {
       categoryCount: 6,
       lessonCount: 12,
       draftChangeCount: 0,
-      activeVersion: null,
+      activeVersion: 1,
     });
   });
 
@@ -81,7 +83,7 @@ describe("mock admin API", () => {
     const search = (
       await client.GET("/admin/words", { headers, params: { query: { q: "chount" } } })
     ).data!;
-    expect(search.items?.map((w) => w.legacyKey)).toEqual(["fruits.apple"]);
+    expect(search.items.map((w) => w.legacyKey)).toEqual(["fruits.apple"]);
     const fruits = (
       await client.GET("/admin/words", {
         headers,
@@ -117,19 +119,23 @@ describe("mock admin API", () => {
     const headers = await as("editor@mock.kashirwords.test");
     const id = uuidV5("word:fruits.apple");
     const word = mockStore().words.get(id)!;
-    const body: WordInput = { ...word, notes: "Reviewed against source X" };
+    const body: WordInput = { ...word, status: undefined, notes: "Reviewed against source X" };
     const stale = await client.PATCH("/admin/words/{id}", {
       headers,
-      params: { path: { id }, header: { "If-Match": "0" } },
+      params: { path: { id }, header: { "If-Match": '"0"' } },
       body,
     });
     expect(stale.response.status).toBe(412);
     const ok = await client.PATCH("/admin/words/{id}", {
       headers,
-      params: { path: { id }, header: { "If-Match": "1" } },
+      params: { path: { id }, header: { "If-Match": '"1"' } },
       body,
     });
-    expect(ok.data).toMatchObject({ revision: 2, notes: "Reviewed against source X" });
+    expect(ok.data).toMatchObject({
+      status: "draft",
+      revision: 2,
+      notes: "Reviewed against source X",
+    });
   });
 
   it("lets only reviewers verify written forms (403 for content editors)", async () => {
@@ -137,9 +143,10 @@ describe("mock admin API", () => {
     const word: Word = mockStore().words.get(id)!;
     const body: WordInput = {
       ...word,
+      status: undefined,
       writtenForms: [{ script: "Latn", value: "Chount", verificationStatus: "verified" }],
     };
-    const params = { path: { id }, header: { "If-Match": "1" } };
+    const params = { path: { id }, header: { "If-Match": '"1"' } };
     const editor = await client.PATCH("/admin/words/{id}", {
       headers: await as("editor@mock.kashirwords.test"),
       params,
@@ -167,9 +174,37 @@ describe("mock admin API", () => {
     expect(created.data).toMatchObject({ title: "Kitchen", status: "draft" });
     const archived = await client.PATCH("/admin/categories/{id}", {
       headers,
-      params: { path: { id: created.data!.id } },
+      params: { path: { id: created.data!.id }, header: { "If-Match": '"1"' } },
       body: { title: "Kitchen", sortOrder: 70, status: "archived" },
     });
     expect(archived.data?.status).toBe("archived");
+  });
+
+  it("reorders all categories at once and refuses an incomplete list", async () => {
+    const headers = await as("editor@mock.kashirwords.test");
+    const ids = [...mockStore().categories.values()].map((c) => c.id);
+    const swapped = [ids[1]!, ids[0]!, ...ids.slice(2)];
+    const { data } = await client.POST("/admin/categories/reorder", {
+      headers,
+      body: { categoryIds: swapped },
+    });
+    expect(data!.map((c) => c.id)).toEqual(swapped);
+    expect(data!.map((c) => c.revision)).toEqual([2, 2, 1, 1, 1, 1]);
+    const short = await client.POST("/admin/categories/reorder", {
+      headers,
+      body: { categoryIds: ids.slice(1) },
+    });
+    expect(short.response.status).toBe(409);
+  });
+
+  it("finds duplicate written forms by script, ignoring case and the word being edited", async () => {
+    const headers = await as("editor@mock.kashirwords.test");
+    const wordId = uuidV5("word:fruits.apple");
+    const find = async (query: { script: "Latn" | "Arab"; value: string; excludeId?: string }) =>
+      (await client.GET("/admin/words/duplicates", { headers, params: { query } })).data!
+        .duplicates;
+    expect(await find({ script: "Latn", value: " chount " })).toMatchObject([{ wordId }]);
+    expect(await find({ script: "Arab", value: "chount" })).toEqual([]);
+    expect(await find({ script: "Latn", value: "chount", excludeId: wordId })).toEqual([]);
   });
 });

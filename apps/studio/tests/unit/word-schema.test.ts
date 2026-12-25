@@ -22,6 +22,7 @@ const word: Word = {
   primaryImageAssetId: "i1",
   visual: { kind: "emoji", value: "🍎" },
   revision: 3,
+  updatedAt: "2026-12-16T00:00:00Z",
 };
 
 describe("wordFormSchema", () => {

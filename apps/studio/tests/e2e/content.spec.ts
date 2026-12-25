@@ -23,8 +23,9 @@ test("dashboard shows figures from the API, not invented ones", async ({ page })
   await expect(stats.getByText("Words", { exact: true })).toBeVisible();
   await expect(stats.getByText(/^\d+$/).first()).toBeVisible();
   await expect(stats.getByText("Lessons")).toBeVisible();
-  await expect(page.getByText("Nothing published from Studio yet")).toBeVisible();
-  await expect(page.getByText("No publications yet")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Recent publications" })).toContainText(
+    "Content of the released app",
+  );
   await expectAccessible(page);
   await page.screenshot({ path: "test-results/screenshots/s2-dashboard.png", fullPage: true });
 });

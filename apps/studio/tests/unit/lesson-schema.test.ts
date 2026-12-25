@@ -22,6 +22,7 @@ const word = (id: string, english: string, extra: Partial<Word> = {}): Word => (
   audioAssetId: `audio-${id}`,
   visual: { kind: "emoji", value: "🙂" },
   revision: 1,
+  updatedAt: "2026-12-16T00:00:00Z",
   ...extra,
 });
 const words = new Map(
@@ -119,6 +120,7 @@ describe("lessonInputFrom", () => {
       rewardConfigurationId: "r1",
       entitlement: "plus",
       status: "draft",
+      revision: 1,
     };
     expect(lessonInputFrom(lessonFormValuesFrom(lesson))).toEqual({
       title: "Stored",
