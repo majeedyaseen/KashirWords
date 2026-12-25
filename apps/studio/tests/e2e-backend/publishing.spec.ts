@@ -83,7 +83,13 @@ test("create, upload, add to a lesson, validate, publish, roll back", async ({ p
       .setInputFiles({ name, mimeType, buffer: Buffer.from(bytes) });
     await expect(visible(page, `Uploaded and verified: ${name}`)).toBeVisible({ timeout: 20_000 });
   };
+  // The signed URL only accepts the headers of the upload intent, including the checksum.
+  const put = page.waitForRequest((request) => request.method() === "PUT");
   await upload("Upload MP3", "word.mp3", "audio/mpeg", mp3Bytes(40));
+  expect(await (await put).allHeaders()).toMatchObject({
+    "content-type": "audio/mpeg",
+    "x-amz-checksum-sha256": createHash("sha256").update(mp3Bytes(40)).digest("base64"),
+  });
   await upload("Upload image", "word.png", "image/png", pngBytes(64, 48));
   await page.getByLabel("Alt text for image 1").fill("Test picture");
   await page.getByRole("button", { name: "Save alt text" }).click();
@@ -141,6 +147,10 @@ test("create, upload, add to a lesson, validate, publish, roll back", async ({ p
     .filter({ hasText: "Live" });
   await expect(live).toContainText(`v${version + 1}`);
   await expect(live).toContainText(`Same content as v${before.manifest.version}`);
+  // Version 1 comes from the seed command, so `publishedBy` is null.
+  await expect(
+    page.getByRole("row").filter({ hasText: "Content of the released app" }),
+  ).toContainText("System or removed user");
   await page.getByRole("button", { name: "Dismiss" }).last().click();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: "test-results/backend/live-publishing.png", fullPage: true });

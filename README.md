@@ -62,7 +62,7 @@ Status: S5 — sign-in ([ADR-0007](docs/DECISIONS/ADR-0007-studio-session-and-mo
 dashboard, words, categories, lessons, learning paths, publishing, version history, audit log
 ([editor workflow](docs/CONTENT_WORKFLOW.md)) and audio/image uploads
 ([ADR-0016](docs/DECISIONS/ADR-0016-studio-asset-upload-pipeline.md)). Works with the local
-API (`STUDIO_API_BASE_URL=http://localhost:8080/v1`); uploads and publishing need Backend B3. Without a backend, use the opt-in mock: `STUDIO_API_MODE=mock` (shows a
+API (`STUDIO_API_BASE_URL=http://localhost:8080/v1`); contract 1.0.0-rc.3. Without a backend, use the opt-in mock: `STUDIO_API_MODE=mock` (shows a
 "MOCK DATA" banner). Requires Node.js ≥ 24.15 and pnpm 10.
 
 ```bash

@@ -912,7 +912,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit progress events; idempotent per eventId. Partial success is normal (per-event results). */
+        /**
+         * Submit progress events; idempotent per eventId. Partial success is normal (per-event results).
+         * @description Results are in request order. Events are applied in occurredAt order. 422 only when `events` or an `eventId` is unusable; every other problem rejects that one event. 413 above 500 events or 1 MB. On 5xx, 429 or no answer, send the same events again.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -939,6 +942,7 @@ export interface paths {
                 413: components["responses"]["Error"];
                 422: components["responses"]["Error"];
                 429: components["responses"]["RateLimited"];
+                503: components["responses"]["Error"];
             };
         };
         delete?: never;
@@ -2644,6 +2648,7 @@ export interface components {
             status: "accepted" | "duplicate" | "rejected";
             /**
              * @description Present when rejected
+             * @example invalid_event
              * @example invalid_payload
              * @example unknown_event_type
              * @example unsupported_payload_version
@@ -2651,6 +2656,7 @@ export interface components {
              * @example unknown_content_version
              * @example event_id_conflict
              * @example already_imported
+             * @example already_recorded
              * @example occurred_in_future
              */
             reason?: string;
@@ -2663,7 +2669,13 @@ export interface components {
         };
         ProgressSnapshot: {
             totalXp: number;
+            /** @description Days with a finished lesson; one rest day in between keeps the streak */
             currentStreakDays: number;
+            /**
+             * Format: date
+             * @description Latest local day with a finished lesson. Clients use it to decide in local time whether the streak is still running
+             */
+            lastActiveDate?: string | null;
             lessons: {
                 /** Format: uuid */
                 lessonId: string;

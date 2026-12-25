@@ -28,6 +28,12 @@ export const MOCK_STORAGE_PATH = "/api/mock-storage";
 
 const invalid = (field: string, message: string) => unprocessable([issue(field, message, "asset")]);
 
+/** The headers the backend signs into the upload URL; storage refuses a PUT without them. */
+export const mockUploadHeaders = ({ mimeType, sha256 }: Asset): Record<string, string> => ({
+  "Content-Type": mimeType,
+  "x-amz-checksum-sha256": Buffer.from(sha256, "hex").toString("base64"),
+});
+
 /** What the backend's `complete` checks, applied to the bytes in mock storage. */
 export function verifyUpload(asset: Asset, bytes: Uint8Array | undefined): Asset {
   if (!bytes) return { ...asset, status: "failed", failureReasons: ["object_missing"] };
@@ -145,7 +151,7 @@ export function createMockAssetHandlers(baseUrl: string) {
           asset,
           uploadUrl: `${MOCK_STORAGE_PATH}/${asset.id}?token=${token}`,
           uploadMethod: "PUT",
-          uploadHeaders: { "Content-Type": asset.mimeType },
+          uploadHeaders: mockUploadHeaders(asset),
           expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
         } satisfies UploadIntent,
         { status: 201 },

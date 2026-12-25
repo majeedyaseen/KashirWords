@@ -7,7 +7,7 @@ Source of truth: [`docs/MASTER_BUILD_PLAN.md`](../../docs/MASTER_BUILD_PLAN.md) 
 mock mode: [ADR-0007](../../docs/DECISIONS/ADR-0007-studio-session-and-mock-mode.md); components:
 [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 
-**Status: milestone S5 (publishing), on contract 1.0.0-rc.2.** Sign-in with httpOnly sessions and refresh
+**Status: milestone S5 (publishing), on contract 1.0.0-rc.3.** Sign-in with httpOnly sessions and refresh
 rotation, role-aware navigation, the dashboard (real counts), the words list (search, filters,
 pagination), the word editor (written forms per script, verification, translations, categories,
 notes, duplicate warnings, live preview, revision conflicts) and category management (create,
@@ -19,7 +19,7 @@ have a list and a builder (ordered words, exercise sequence, reward selection, q
 preview), and learning paths have an editor for units, lesson order and map location keys.
 Publishing has a draft check with links to
 each problem, a publish confirmation with notes, version history and rollback, and there is an audit
-log. All of this is tested against the real API with object storage (Backend B3, see
+log. All of this is tested against the real API with object storage (Backend B0–B4 as merged, see
 [Backend integration tests](#backend-integration-tests)). Not yet implemented: category
 illustrations and type-specific exercise settings. Editor workflow:
 [docs/CONTENT_WORKFLOW.md](../../docs/CONTENT_WORKFLOW.md).
