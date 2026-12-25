@@ -1,0 +1,22 @@
+{
+  "valid": false,
+  "draftRevision": 42,
+  "issues": [
+    {
+      "severity": "error",
+      "code": "missing_audio",
+      "message": "Word has no pronunciation audio",
+      "entityType": "word",
+      "entityId": "079abb20-7c2a-5eb2-9faf-ae4dd0745241",
+      "field": "audioAssetId"
+    },
+    {
+      "severity": "warning",
+      "code": "missing_image",
+      "message": "Word has no image or visual; exercises that show pictures skip it",
+      "entityType": "word",
+      "entityId": "079abb20-7c2a-5eb2-9faf-ae4dd0745241",
+      "field": "imageAssetIds"
+    }
+  ]
+}

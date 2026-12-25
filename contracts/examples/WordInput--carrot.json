@@ -1,0 +1,27 @@
+{
+  "writtenForms": [
+    {
+      "script": "Latn",
+      "value": "Gaazri",
+      "verificationStatus": "legacy"
+    }
+  ],
+  "translations": [
+    {
+      "language": "en",
+      "value": "Carrot"
+    }
+  ],
+  "notes": null,
+  "categoryIds": [
+    "136ba0a1-9850-5ac7-8c88-155565da755a"
+  ],
+  "audioAssetId": "a1fe8d15-fbfc-58dd-b231-4ad454e076d3",
+  "imageAssetIds": [],
+  "primaryImageAssetId": null,
+  "visual": {
+    "kind": "emoji",
+    "value": "🥕"
+  },
+  "status": "draft"
+}

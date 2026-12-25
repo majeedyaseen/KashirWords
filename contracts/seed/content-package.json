@@ -1,0 +1,3659 @@
+{
+  "version": 1,
+  "schemaVersion": 1,
+  "publishedAt": "2026-12-16T00:00:00Z",
+  "words": [
+    {
+      "id": "910c9ba8-1945-5240-b5a2-c05472e4e571",
+      "legacyKey": "vegetables.brinjal",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Vaangan",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Brinjal"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "299ee0fe-064b-5e2e-9638-79f7f91fdbd0",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🍆"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "231b788d-e59c-5fc5-b41e-1f17d156b6a7",
+      "legacyKey": "vegetables.capsicum",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Shimla Marchivangun",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Capsicum"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "9030c7f7-c234-5a97-8278-c6b1b72ee066",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🫑"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "079abb20-7c2a-5eb2-9faf-ae4dd0745241",
+      "legacyKey": "vegetables.carrot",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Gaazri",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Carrot"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "a1fe8d15-fbfc-58dd-b231-4ad454e076d3",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🥕"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "3be34b75-a177-542b-9f82-8876f2510fb9",
+      "legacyKey": "vegetables.cucumber",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Laier",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Cucumber"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "330c31f9-6e56-57bc-bf8d-f8ccd3016af3",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🥒"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "aca900b6-ff2c-5d26-aee1-ed13bdfdd680",
+      "legacyKey": "vegetables.onion",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Gandi",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Onion"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "2cb8ae54-6cd1-5c2d-8587-b4dcf339adf5",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🧅"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "99457866-8c5e-5a17-ac32-30b2867b1e5d",
+      "legacyKey": "vegetables.peas",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Mattar",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Peas"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "4fa5d260-5b8b-55e9-a26f-2c86ccf661b2",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🟢"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "228c7733-92c6-5c78-a997-c6f6363e1b1a",
+      "legacyKey": "vegetables.potato",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Aaelvi",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Potato"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "6586cacc-d47d-55e9-a025-ce1b41ddddce",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🥔"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "0a7fa6c4-b6fa-50e8-aff4-51840c865d37",
+      "legacyKey": "vegetables.spinach",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Paalak",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Spinach"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "cb165daf-ee9c-59d5-a90d-a50a9dcfd145",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🥬"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "fb437b88-81cd-5a55-99ca-f2567a3d2ad4",
+      "legacyKey": "vegetables.tomato",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Ruvaangan",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Tomato"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "8b0d79b3-167a-5683-92e1-51b26fa798de",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🍅"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "c0d240a2-2acb-5938-9881-765f97a4a89e",
+      "legacyKey": "vegetables.turnip",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Goagji",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Turnip"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "750b1552-8ebd-510e-8470-eae18f5ae266",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🟡"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "c9b2130e-560c-50e8-88ab-d548debe2725",
+      "legacyKey": "relations.brother",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Boi",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Brother"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "cb436150-6c73-5d0c-a7d2-2e615ae9dd8e"
+      ],
+      "audioAssetId": "7edf5886-fc9c-5352-b36c-d1a02d9a10ba",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "👦"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "e291ea93-609c-5113-b235-94dc1bfbc0e4",
+      "legacyKey": "relations.father",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Moul",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Father"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "cb436150-6c73-5d0c-a7d2-2e615ae9dd8e"
+      ],
+      "audioAssetId": "455747e8-4515-589a-9dd1-731d989e2060",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "👨"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "3c59f9ab-b8b9-5efa-9c87-59ff355c2a01",
+      "legacyKey": "relations.grandfather",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Bidibab",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Grandfather"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "cb436150-6c73-5d0c-a7d2-2e615ae9dd8e"
+      ],
+      "audioAssetId": "84422770-ae5e-5e44-8aa0-c7e46dbde443",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "👴"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "fce853c5-bc20-5ca3-b258-f3c33208df26",
+      "legacyKey": "relations.grandmother",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Nain",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Grandmother"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "cb436150-6c73-5d0c-a7d2-2e615ae9dd8e"
+      ],
+      "audioAssetId": "a13a7626-c9a1-5417-b113-aaf6f64fd39d",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "👵"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "1b71451a-8921-5e14-85be-fcd8978338ca",
+      "legacyKey": "relations.mother",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Moaj",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Mother"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "cb436150-6c73-5d0c-a7d2-2e615ae9dd8e"
+      ],
+      "audioAssetId": "aa4b0e37-957d-56f3-9c72-ac1c7035c61c",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "👩"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "b9772c4e-e17a-58af-a651-047ee9d3e956",
+      "legacyKey": "relations.sister",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Beni",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Sister"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "cb436150-6c73-5d0c-a7d2-2e615ae9dd8e"
+      ],
+      "audioAssetId": "4e2cac9b-7025-5c6e-9b22-6794d205c1b3",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "👧"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "0e9e012d-6ba3-5a25-9885-a9efd5dd9512",
+      "legacyKey": "colors.black",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Kruhun",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Black"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "babbc4b9-4b34-51b1-950c-2c24b2093916"
+      ],
+      "audioAssetId": "66bec1d8-1028-5bc1-9d62-646e41d5d6e5",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "color",
+        "value": "#1A1A1A"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "851f27a1-7be5-525f-a9a3-51721e687515",
+      "legacyKey": "colors.blonde",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Kaachur",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Blonde"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "babbc4b9-4b34-51b1-950c-2c24b2093916"
+      ],
+      "audioAssetId": "5d5a923c-d3fb-5ada-a066-29764b6bb32f",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "color",
+        "value": "#E2B657"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "cc39f138-f2ef-5049-8954-8f2c21ce7746",
+      "legacyKey": "colors.green",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Sabz",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Green"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "babbc4b9-4b34-51b1-950c-2c24b2093916"
+      ],
+      "audioAssetId": "8dac56b6-ae65-5347-9458-ba734e131a61",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "color",
+        "value": "#2F7D4A"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "660b485a-b7a1-5abb-bc03-4343aba5fa65",
+      "legacyKey": "colors.red",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Vozul",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Red"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "babbc4b9-4b34-51b1-950c-2c24b2093916"
+      ],
+      "audioAssetId": "d6c524a0-661f-5a57-b427-bdf908743617",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "color",
+        "value": "#C0392B"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "38ee5ba7-a1d2-55bd-a65f-9e0aeeabd757",
+      "legacyKey": "colors.white",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Safaied",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "White"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "babbc4b9-4b34-51b1-950c-2c24b2093916"
+      ],
+      "audioAssetId": "8bdc8587-c493-586e-bca9-b1f985629f20",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "color",
+        "value": "#F4F6F8"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "d91150c8-1765-51eb-b26d-78759428482a",
+      "legacyKey": "numbers.one",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Akh",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "One"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "2b56df04-8603-5195-ae65-9f7fed271115",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "1"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "8137cb21-e2c3-5077-9df3-aee957b889dd",
+      "legacyKey": "numbers.two",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Zi",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Two"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "717b40ca-6fa1-57a9-a863-7f2ce477fc4b",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "2"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "c16ffd3d-b8ce-527c-8187-1b408ccf8b18",
+      "legacyKey": "numbers.three",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Trei",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Three"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "1513a3da-a242-5da6-bd54-1f57b3cf00b5",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "3"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "2948e093-3afd-5763-b229-ee732c443364",
+      "legacyKey": "numbers.four",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Chour",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Four"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "85a8dd1a-e986-5600-a846-9e28ea787fcd",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "4"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "af997df7-8a39-572c-a10f-26ea7925e0f0",
+      "legacyKey": "numbers.five",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Paanch",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Five"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "2319cb72-f734-59ab-bda2-75e5736bec9a",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "5"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "5d28e5c4-de27-5539-b4ab-b7b32cf97049",
+      "legacyKey": "numbers.six",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Shei",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Six"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "b675a360-33d6-5900-b9ba-0630701f9722",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "6"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "31d7e762-4a1a-54c4-8770-8abdc67ed0ce",
+      "legacyKey": "numbers.seven",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Sath",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Seven"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "8b760e7d-9103-5fe4-acca-877bfbd147d4",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "7"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "67fea499-c080-5c14-97c5-e6ea11d051aa",
+      "legacyKey": "numbers.eight",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Aeeth",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Eight"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "4311109b-3d09-52de-898a-268430760b22",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "8"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "167b1014-e991-5cd2-bc17-56c277316f75",
+      "legacyKey": "numbers.nine",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Nav",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Nine"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "399c5e2e-bd5c-559c-9b56-31aaf638ea5e",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "9"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "c72863cc-1c2e-5f99-8350-c3d7eb91d41f",
+      "legacyKey": "numbers.ten",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Dah",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Ten"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "2235b515-aad1-5fce-a581-410a47b05ddd",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "10"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "05f921ce-c6f0-52dd-9be4-630a36009ae5",
+      "legacyKey": "numbers.eleven",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Kah",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Eleven"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "e30ef646-283a-57f3-b4de-d19ca17869aa",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "11"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "e04780d3-a99d-5916-a12f-968b0fdcd72d",
+      "legacyKey": "numbers.twelve",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Bah",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Twelve"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "bb180619-037e-518a-a066-6fbbeef4eaf1",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "12"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "ae84052c-f863-5643-9a75-e70674736fce",
+      "legacyKey": "numbers.thirteen",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Truva",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Thirteen"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "37f9a697-9868-5f2f-93f8-fa81fe13567d",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "13"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "186dfd3c-2f3f-5214-962c-f433798f83da",
+      "legacyKey": "numbers.fourteen",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Choddah",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Fourteen"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "ab4e8ca8-ad2e-5a13-b6d6-13a27595b62e",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "14"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "16a046db-dab9-5ff7-aeb1-a43d4e859e4e",
+      "legacyKey": "numbers.fifteen",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Pandah",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Fifteen"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "c9e2a465-acef-5edd-81d9-2d8aec406b23",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "15"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "88d23dd2-59da-5398-b708-0f2835c94fc0",
+      "legacyKey": "numbers.sixteen",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Shurah",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Sixteen"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "3166e83a-7300-5eab-8693-af44f89490aa",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "16"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "bc291033-d238-559c-ba43-c98eb9004360",
+      "legacyKey": "numbers.seventeen",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Sadah",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Seventeen"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "d333aa8f-0a1f-5dcd-a6b4-8d40a36e3dac",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "17"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "4d543d5d-7a49-5299-8431-d8d62b5af241",
+      "legacyKey": "numbers.eighteen",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Ardah",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Eighteen"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "4b7b8035-8e47-50d2-9838-8b13e2404057",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "18"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "b0c60398-ad8f-53f8-8620-02192987b110",
+      "legacyKey": "numbers.nineteen",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Kunwuh",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Nineteen"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "471e7065-326e-5c7c-b2e4-1f0ddb4af801",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "19"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "5460bb10-3875-5704-a70f-6348c376d99c",
+      "legacyKey": "numbers.twenty",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Wuh",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Twenty"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "fe88fe89-28d1-5c60-9cbb-884e0c4e2547"
+      ],
+      "audioAssetId": "6db51f0c-6c56-5d90-8881-bdf2796266e2",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "numeral",
+        "value": "20"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "ecbfed3b-a111-57ad-b9da-cb0a360bb4f0",
+      "legacyKey": "fruits.apple",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Chount",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Apple"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "73d0127d-25f4-5571-8613-931e6bc18ff7"
+      ],
+      "audioAssetId": "b9b23876-36cc-53bf-9af2-529e78508d1d",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🍎"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "dedaadf7-8b8f-5a80-80af-bffbafb251f2",
+      "legacyKey": "fruits.banana",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Keal",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Banana"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "73d0127d-25f4-5571-8613-931e6bc18ff7"
+      ],
+      "audioAssetId": "06c6041d-a103-55ac-b655-32e9c7ca1e6c",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🍌"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "6fd39271-9a97-529d-a125-68b8e360f553",
+      "legacyKey": "fruits.grapes",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Dachh",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Grapes"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "73d0127d-25f4-5571-8613-931e6bc18ff7"
+      ],
+      "audioAssetId": "20f58336-553c-5812-8850-29c812cf14a7",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🍇"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "9c9cebfa-dbce-5c7e-9c28-8226f24f8c72",
+      "legacyKey": "fruits.mango",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Ambb",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Mango"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "73d0127d-25f4-5571-8613-931e6bc18ff7"
+      ],
+      "audioAssetId": "abfea038-d27f-5c69-bc4d-4fca6d49241d",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🥭"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "8fb3701c-e5c4-557d-a879-6f282add1dc1",
+      "legacyKey": "fruits.melon",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Kharbuz",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Melon"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "73d0127d-25f4-5571-8613-931e6bc18ff7"
+      ],
+      "audioAssetId": "b4df23ca-4f8e-5cc7-b951-64c4f63997b8",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🍈"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "aedf6e3b-21ac-5fe3-ac1c-031b23b911e6",
+      "legacyKey": "fruits.orange",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Sangtar",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Orange"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "73d0127d-25f4-5571-8613-931e6bc18ff7"
+      ],
+      "audioAssetId": "1aaaf325-9d29-5aa7-8c19-3aeeccdfb2c2",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🍊"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "4c021cb6-0fa0-5a86-b441-b2531e96111a",
+      "legacyKey": "fruits.pear",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Tang",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Pear"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "73d0127d-25f4-5571-8613-931e6bc18ff7"
+      ],
+      "audioAssetId": "e004a7d2-f729-5158-91b8-28d068b97927",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🍐"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "0b6c90e6-37ec-551c-8390-837b283ac99f",
+      "legacyKey": "fruits.plum",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Aeer",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Plum"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "73d0127d-25f4-5571-8613-931e6bc18ff7"
+      ],
+      "audioAssetId": "9d6ae704-3463-5a6d-a5fe-f4250b23a025",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🟣"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "3dd56571-323b-54e6-ab60-46f93abb2243",
+      "legacyKey": "fruits.pomegranade",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Daen",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Pomegranade"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "73d0127d-25f4-5571-8613-931e6bc18ff7"
+      ],
+      "audioAssetId": "306e8464-b5b6-5e2e-a2c2-7b8612cb71eb",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🔴"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "4cb24415-3e65-529f-8c57-ed186c06c2b6",
+      "legacyKey": "fruits.watermelon",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Hendwend",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Watermelon"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "73d0127d-25f4-5571-8613-931e6bc18ff7"
+      ],
+      "audioAssetId": "736da958-899a-5773-a705-1395d0a57030",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🍉"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "5a3726e1-ceae-510a-b86b-d6abcf6cc04a",
+      "legacyKey": "animals.bear",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Haput",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Bear"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "0f530929-323d-5c4f-8628-eae97d9e7838"
+      ],
+      "audioAssetId": "e11c3863-d519-52a2-9dcd-5c4c9ea1b9aa",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🐻"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "28dd5d21-8395-5863-8538-5175454c54ca",
+      "legacyKey": "animals.cat",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Beair",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Cat"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "0f530929-323d-5c4f-8628-eae97d9e7838"
+      ],
+      "audioAssetId": "433efbee-28de-5d74-b2cb-ec489770ea8b",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🐱"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "5fabc3da-1e5b-56ea-9362-d9cef7ccf314",
+      "legacyKey": "animals.cow",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Gaw",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Cow"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "0f530929-323d-5c4f-8628-eae97d9e7838"
+      ],
+      "audioAssetId": "e0206c29-1a39-5164-8bc1-a53129d04103",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🐄"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "560d4eb4-bbce-523b-82ca-6016aa9acad2",
+      "legacyKey": "animals.dog",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Hoon",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Dog"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "0f530929-323d-5c4f-8628-eae97d9e7838"
+      ],
+      "audioAssetId": "d554fcc3-9b19-5202-afc0-060dc02c9fa9",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🐕"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "b78a0353-5c76-51b2-85b3-6b25e07aa11e",
+      "legacyKey": "animals.horse",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Gur",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Horse"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "0f530929-323d-5c4f-8628-eae97d9e7838"
+      ],
+      "audioAssetId": "f39e1b5b-f02d-5274-b421-ab2841e2c578",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🐴"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "3cd54901-5414-5510-b777-41dee31fa670",
+      "legacyKey": "animals.monkey",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Ponz",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Monkey"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "0f530929-323d-5c4f-8628-eae97d9e7838"
+      ],
+      "audioAssetId": "54bd1ca2-a6ca-5921-96af-9470ed640428",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🐵"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "f686a9c1-c5fd-5cdf-8afb-c8752160a1e9",
+      "legacyKey": "animals.rabbit",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Khargosh",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Rabbit"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "0f530929-323d-5c4f-8628-eae97d9e7838"
+      ],
+      "audioAssetId": "e8bc3a15-b5ee-5631-abeb-6e84bb33abdc",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🐰"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "68140422-f169-5068-87c3-2acb01aa854e",
+      "legacyKey": "animals.rat",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Gagur",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Rat"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "0f530929-323d-5c4f-8628-eae97d9e7838"
+      ],
+      "audioAssetId": "39101268-508b-5c20-9ab0-fb9e328e282a",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🐭"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "78cd2db3-019f-5370-9d29-792fd466cedf",
+      "legacyKey": "animals.tiger",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Sehh",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Tiger"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "0f530929-323d-5c4f-8628-eae97d9e7838"
+      ],
+      "audioAssetId": "7868a3f7-9605-56f0-98d5-4a3a636cf82f",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🐯"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "1b8ba872-fd61-510b-8d87-1f9e59f6a8c6",
+      "legacyKey": "animals.wolf",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Shaal",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Wolf"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "0f530929-323d-5c4f-8628-eae97d9e7838"
+      ],
+      "audioAssetId": "dbe4c351-bed2-55fe-8e7a-c9bdb7ab4591",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🐺"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "136ba0a1-9850-5ac7-8c88-155565da755a",
+      "legacyKey": "vegetables",
+      "title": "Vegetables",
+      "description": null,
+      "themeKey": null,
+      "illustrationAssetId": null,
+      "sortOrder": 0,
+      "status": "published",
+      "revision": 1
+    },
+    {
+      "id": "cb436150-6c73-5d0c-a7d2-2e615ae9dd8e",
+      "legacyKey": "relations",
+      "title": "Family",
+      "description": null,
+      "themeKey": null,
+      "illustrationAssetId": null,
+      "sortOrder": 1,
+      "status": "published",
+      "revision": 1
+    },
+    {
+      "id": "fe88fe89-28d1-5c60-9cbb-884e0c4e2547",
+      "legacyKey": "numbers",
+      "title": "Numbers",
+      "description": null,
+      "themeKey": null,
+      "illustrationAssetId": null,
+      "sortOrder": 2,
+      "status": "published",
+      "revision": 1
+    },
+    {
+      "id": "73d0127d-25f4-5571-8613-931e6bc18ff7",
+      "legacyKey": "fruits",
+      "title": "Fruits",
+      "description": null,
+      "themeKey": null,
+      "illustrationAssetId": null,
+      "sortOrder": 3,
+      "status": "published",
+      "revision": 1
+    },
+    {
+      "id": "babbc4b9-4b34-51b1-950c-2c24b2093916",
+      "legacyKey": "colors",
+      "title": "Colors",
+      "description": null,
+      "themeKey": null,
+      "illustrationAssetId": null,
+      "sortOrder": 4,
+      "status": "published",
+      "revision": 1
+    },
+    {
+      "id": "0f530929-323d-5c4f-8628-eae97d9e7838",
+      "legacyKey": "animals",
+      "title": "Animals",
+      "description": null,
+      "themeKey": null,
+      "illustrationAssetId": null,
+      "sortOrder": 5,
+      "status": "published",
+      "revision": 1
+    }
+  ],
+  "learningPaths": [
+    {
+      "id": "15faf3ad-a58a-5dc3-8e7b-34f37f744367",
+      "legacyKey": "kashmiri-basics",
+      "title": "Kashmiri Basics",
+      "units": [
+        {
+          "id": "d1551da5-e254-5cd6-a9e3-25f7c7776756",
+          "legacyKey": "vegetables",
+          "title": "Vegetables",
+          "categoryId": "136ba0a1-9850-5ac7-8c88-155565da755a",
+          "locationKey": null,
+          "lessonIds": [
+            "deeb0660-d051-5b41-a23a-ec898ab21fb3",
+            "05636047-b63f-57a3-b404-d21a40ec1108"
+          ],
+          "sortOrder": 0
+        },
+        {
+          "id": "dc96e300-279d-5d5d-96aa-a440556737fc",
+          "legacyKey": "relations",
+          "title": "Family",
+          "categoryId": "cb436150-6c73-5d0c-a7d2-2e615ae9dd8e",
+          "locationKey": null,
+          "lessonIds": [
+            "a4e788ea-1973-512d-91ba-c40f94ba448a",
+            "addf66d3-91e3-5b64-9317-d7f1974a5f42"
+          ],
+          "sortOrder": 1
+        },
+        {
+          "id": "8f16c4d0-40d1-5179-9e11-fd4c6549f1cc",
+          "legacyKey": "numbers",
+          "title": "Numbers",
+          "categoryId": "fe88fe89-28d1-5c60-9cbb-884e0c4e2547",
+          "locationKey": null,
+          "lessonIds": [
+            "778c61bb-c352-58aa-9eff-f00790fc0fb8",
+            "837f617c-55be-5448-9314-0a3a726e9d1d"
+          ],
+          "sortOrder": 2
+        },
+        {
+          "id": "99b466a7-9c01-5baa-9ea7-a3e4fd6afb72",
+          "legacyKey": "fruits",
+          "title": "Fruits",
+          "categoryId": "73d0127d-25f4-5571-8613-931e6bc18ff7",
+          "locationKey": null,
+          "lessonIds": [
+            "b653098f-8790-531b-86ad-b049bc090b39",
+            "cced6b8a-9e98-59a3-ba97-905b8d4b92b5"
+          ],
+          "sortOrder": 3
+        },
+        {
+          "id": "fc0cdcb5-a595-5628-add2-f34610d1ee75",
+          "legacyKey": "colors",
+          "title": "Colors",
+          "categoryId": "babbc4b9-4b34-51b1-950c-2c24b2093916",
+          "locationKey": null,
+          "lessonIds": [
+            "fc4d0256-2ac8-5fab-b58a-1f89a054b7c7",
+            "5a422003-9a33-5068-99ca-621f17b72998"
+          ],
+          "sortOrder": 4
+        },
+        {
+          "id": "ef7505af-b8e1-5bc5-b709-22662da1ebd9",
+          "legacyKey": "animals",
+          "title": "Animals",
+          "categoryId": "0f530929-323d-5c4f-8628-eae97d9e7838",
+          "locationKey": null,
+          "lessonIds": [
+            "12e48efc-9c85-5096-a729-b6df4decbb30",
+            "ac46f492-ed67-5a18-b533-2f14914aef9e"
+          ],
+          "sortOrder": 5
+        }
+      ],
+      "status": "published",
+      "revision": 1
+    }
+  ],
+  "lessons": [
+    {
+      "id": "deeb0660-d051-5b41-a23a-ec898ab21fb3",
+      "legacyKey": "vegetables-1",
+      "title": "In the garden",
+      "categoryId": "136ba0a1-9850-5ac7-8c88-155565da755a",
+      "wordIds": [
+        "910c9ba8-1945-5240-b5a2-c05472e4e571",
+        "231b788d-e59c-5fc5-b41e-1f17d156b6a7",
+        "079abb20-7c2a-5eb2-9faf-ae4dd0745241",
+        "3be34b75-a177-542b-9f82-8876f2510fb9",
+        "aca900b6-ff2c-5d26-aee1-ed13bdfdd680"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "05636047-b63f-57a3-b404-d21a40ec1108",
+      "legacyKey": "vegetables-2",
+      "title": "More vegetables",
+      "categoryId": "136ba0a1-9850-5ac7-8c88-155565da755a",
+      "wordIds": [
+        "99457866-8c5e-5a17-ac32-30b2867b1e5d",
+        "228c7733-92c6-5c78-a997-c6f6363e1b1a",
+        "0a7fa6c4-b6fa-50e8-aff4-51840c865d37",
+        "fb437b88-81cd-5a55-99ca-f2567a3d2ad4",
+        "c0d240a2-2acb-5938-9881-765f97a4a89e"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "a4e788ea-1973-512d-91ba-c40f94ba448a",
+      "legacyKey": "relations-1",
+      "title": "My family",
+      "categoryId": "cb436150-6c73-5d0c-a7d2-2e615ae9dd8e",
+      "wordIds": [
+        "c9b2130e-560c-50e8-88ab-d548debe2725",
+        "e291ea93-609c-5113-b235-94dc1bfbc0e4",
+        "3c59f9ab-b8b9-5efa-9c87-59ff355c2a01"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 2,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "addf66d3-91e3-5b64-9317-d7f1974a5f42",
+      "legacyKey": "relations-2",
+      "title": "More family",
+      "categoryId": "cb436150-6c73-5d0c-a7d2-2e615ae9dd8e",
+      "wordIds": [
+        "fce853c5-bc20-5ca3-b258-f3c33208df26",
+        "1b71451a-8921-5e14-85be-fcd8978338ca",
+        "b9772c4e-e17a-58af-a651-047ee9d3e956"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 2,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "778c61bb-c352-58aa-9eff-f00790fc0fb8",
+      "legacyKey": "numbers-1",
+      "title": "Count to ten",
+      "categoryId": "fe88fe89-28d1-5c60-9cbb-884e0c4e2547",
+      "wordIds": [
+        "d91150c8-1765-51eb-b26d-78759428482a",
+        "8137cb21-e2c3-5077-9df3-aee957b889dd",
+        "c16ffd3d-b8ce-527c-8187-1b408ccf8b18",
+        "2948e093-3afd-5763-b229-ee732c443364",
+        "af997df7-8a39-572c-a10f-26ea7925e0f0",
+        "5d28e5c4-de27-5539-b4ab-b7b32cf97049",
+        "31d7e762-4a1a-54c4-8770-8abdc67ed0ce",
+        "67fea499-c080-5c14-97c5-e6ea11d051aa",
+        "167b1014-e991-5cd2-bc17-56c277316f75",
+        "c72863cc-1c2e-5f99-8350-c3d7eb91d41f"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 4,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 4,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "837f617c-55be-5448-9314-0a3a726e9d1d",
+      "legacyKey": "numbers-2",
+      "title": "Eleven to twenty",
+      "categoryId": "fe88fe89-28d1-5c60-9cbb-884e0c4e2547",
+      "wordIds": [
+        "05f921ce-c6f0-52dd-9be4-630a36009ae5",
+        "e04780d3-a99d-5916-a12f-968b0fdcd72d",
+        "ae84052c-f863-5643-9a75-e70674736fce",
+        "186dfd3c-2f3f-5214-962c-f433798f83da",
+        "16a046db-dab9-5ff7-aeb1-a43d4e859e4e",
+        "88d23dd2-59da-5398-b708-0f2835c94fc0",
+        "bc291033-d238-559c-ba43-c98eb9004360",
+        "4d543d5d-7a49-5299-8431-d8d62b5af241",
+        "b0c60398-ad8f-53f8-8620-02192987b110",
+        "5460bb10-3875-5704-a70f-6348c376d99c"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 4,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 4,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "b653098f-8790-531b-86ad-b049bc090b39",
+      "legacyKey": "fruits-1",
+      "title": "Fruit basket",
+      "categoryId": "73d0127d-25f4-5571-8613-931e6bc18ff7",
+      "wordIds": [
+        "ecbfed3b-a111-57ad-b9da-cb0a360bb4f0",
+        "dedaadf7-8b8f-5a80-80af-bffbafb251f2",
+        "6fd39271-9a97-529d-a125-68b8e360f553",
+        "9c9cebfa-dbce-5c7e-9c28-8226f24f8c72",
+        "8fb3701c-e5c4-557d-a879-6f282add1dc1"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "cced6b8a-9e98-59a3-ba97-905b8d4b92b5",
+      "legacyKey": "fruits-2",
+      "title": "More fruit",
+      "categoryId": "73d0127d-25f4-5571-8613-931e6bc18ff7",
+      "wordIds": [
+        "aedf6e3b-21ac-5fe3-ac1c-031b23b911e6",
+        "4c021cb6-0fa0-5a86-b441-b2531e96111a",
+        "0b6c90e6-37ec-551c-8390-837b283ac99f",
+        "3dd56571-323b-54e6-ab60-46f93abb2243",
+        "4cb24415-3e65-529f-8c57-ed186c06c2b6"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "fc4d0256-2ac8-5fab-b58a-1f89a054b7c7",
+      "legacyKey": "colors-1",
+      "title": "Bright colors",
+      "categoryId": "babbc4b9-4b34-51b1-950c-2c24b2093916",
+      "wordIds": [
+        "0e9e012d-6ba3-5a25-9885-a9efd5dd9512",
+        "851f27a1-7be5-525f-a9a3-51721e687515",
+        "cc39f138-f2ef-5049-8954-8f2c21ce7746"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 2,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 2,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "5a422003-9a33-5068-99ca-621f17b72998",
+      "legacyKey": "colors-2",
+      "title": "More colors",
+      "categoryId": "babbc4b9-4b34-51b1-950c-2c24b2093916",
+      "wordIds": [
+        "660b485a-b7a1-5abb-bc03-4343aba5fa65",
+        "38ee5ba7-a1d2-55bd-a65f-9e0aeeabd757"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 2,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 2,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "12e48efc-9c85-5096-a729-b6df4decbb30",
+      "legacyKey": "animals-1",
+      "title": "Animal friends",
+      "categoryId": "0f530929-323d-5c4f-8628-eae97d9e7838",
+      "wordIds": [
+        "5a3726e1-ceae-510a-b86b-d6abcf6cc04a",
+        "28dd5d21-8395-5863-8538-5175454c54ca",
+        "5fabc3da-1e5b-56ea-9362-d9cef7ccf314",
+        "560d4eb4-bbce-523b-82ca-6016aa9acad2",
+        "b78a0353-5c76-51b2-85b3-6b25e07aa11e"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "ac46f492-ed67-5a18-b533-2f14914aef9e",
+      "legacyKey": "animals-2",
+      "title": "More animals",
+      "categoryId": "0f530929-323d-5c4f-8628-eae97d9e7838",
+      "wordIds": [
+        "3cd54901-5414-5510-b777-41dee31fa670",
+        "f686a9c1-c5fd-5cdf-8afb-c8752160a1e9",
+        "68140422-f169-5068-87c3-2acb01aa854e",
+        "78cd2db3-019f-5370-9d29-792fd466cedf",
+        "1b8ba872-fd61-510b-8d87-1f9e59f6a8c6"
+      ],
+      "exerciseSequence": [
+        {
+          "type": "listenAndIdentify",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        },
+        {
+          "type": "pictureRecognition",
+          "questionCount": 3,
+          "difficulty": "beginner",
+          "config": {}
+        }
+      ],
+      "rewardConfigurationId": null,
+      "entitlement": "free",
+      "status": "published",
+      "revision": 1,
+      "updatedAt": "2026-12-16T00:00:00Z"
+    }
+  ],
+  "rewardConfigurations": [
+    {
+      "id": "17b08c8c-6887-5962-804d-864bfa638a22",
+      "key": "default",
+      "xpPerCorrect": 10,
+      "perfectLessonBonus": 15,
+      "reviewBonus": 5,
+      "replayXpScale": 0,
+      "quickChallengeSeconds": 12,
+      "explorerWordCount": 15,
+      "lessonMilestone": 5,
+      "starThresholds": [
+        {
+          "minimumAccuracy": 0.0,
+          "stars": 1
+        },
+        {
+          "minimumAccuracy": 0.6,
+          "stars": 2
+        },
+        {
+          "minimumAccuracy": 0.85,
+          "stars": 3
+        }
+      ],
+      "dailyGoalOptions": [
+        10,
+        20,
+        40
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "299ee0fe-064b-5e2e-9638-79f7f91fdbd0",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27376,
+      "sha256": "bad3d7e0cf8dff1dfae43bfa4cfd5d0eff2245e0815bc1d30f9108a207a56b9a",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "brinjal.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "9030c7f7-c234-5a97-8278-c6b1b72ee066",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 45092,
+      "sha256": "b8d783bae14825b939fc38862d256c84137badcf88c35d9cabbdda858219c1bb",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "capsicum.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "a1fe8d15-fbfc-58dd-b231-4ad454e076d3",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27819,
+      "sha256": "026f81563fc772cdbc59ce0e303b976d06592ed33243bc155ff6a3081c2cd5a9",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "carrot.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "330c31f9-6e56-57bc-bf8d-f8ccd3016af3",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 46263,
+      "sha256": "bddbf3eaddcf8d7a24d4a9494b4fa38e9261beaa1e9f99d55973af2cee2e8610",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "cucumber.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "2cb8ae54-6cd1-5c2d-8587-b4dcf339adf5",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27812,
+      "sha256": "e3445715c0e0b5b06e79960d1147ea54302e9f542c267f9382fb3de85beb9a7e",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "onion.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "4fa5d260-5b8b-55e9-a26f-2c86ccf661b2",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27812,
+      "sha256": "25399240b1eab468d458ce7e502c9e56a80cd65cdaa740fbeae5cf8e3dbeb2d7",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "peas.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "6586cacc-d47d-55e9-a025-ce1b41ddddce",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 28964,
+      "sha256": "93005e40d44df36202ad3b5329f6439d704e0621ae367cf9e20b265a1ca64033",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "potato.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "cb165daf-ee9c-59d5-a90d-a50a9dcfd145",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27299,
+      "sha256": "1d3580a8ac85e5154d6ecab07921770de9bc1c470418639167e2a0d58b27cf12",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "spinach.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "8b0d79b3-167a-5683-92e1-51b26fa798de",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 30923,
+      "sha256": "21bade902f47c2205015723512dfa41041f85ccd99dac5f6eb9871d00323d577",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "tomato.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "750b1552-8ebd-510e-8470-eae18f5ae266",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27845,
+      "sha256": "a88ff6b0cfdcc5eb8e472190b5e927ab59658b4b003475077c8929796c47244a",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "turnip.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "7edf5886-fc9c-5352-b36c-d1a02d9a10ba",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 36488,
+      "sha256": "a800e06bf1783ef4f280eb9a99fbecd7449b10b775aedb5bea9ca0b8d9defbc4",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "brother.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "455747e8-4515-589a-9dd1-731d989e2060",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 35901,
+      "sha256": "2cb1870accfc94c38b300694bfa651e77d11554ecfb2631c51a0c54c4f19610c",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "father.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "84422770-ae5e-5e44-8aa0-c7e46dbde443",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 22121,
+      "sha256": "0711dee80482f97f34e786abcd84be4ba30bfc47d55554997b9a0d56bff0ccb0",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "grandfather.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "a13a7626-c9a1-5417-b113-aaf6f64fd39d",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27845,
+      "sha256": "14923e1a7abdda55d800bb58d49212423c612579bcfbf0ce076e72511d090b31",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "grandmother.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "aa4b0e37-957d-56f3-9c72-ac1c7035c61c",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 32996,
+      "sha256": "3f4312c2b3d0a6e74a40469b03c2b80feca1aa272a9d45b0ef6884df59b2d7a6",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "mother.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "4e2cac9b-7025-5c6e-9b22-6794d205c1b3",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 33028,
+      "sha256": "4e0815a9faee5ac66bbf734607437c1941c941aecca8b22ffa62040b728d771b",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "sister.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "66bec1d8-1028-5bc1-9d62-646e41d5d6e5",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 33033,
+      "sha256": "97335504e5066b2e48613f50fee89957b8127249d8301ef57ead092e6613fe2f",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "black.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "5d5a923c-d3fb-5ada-a066-29764b6bb32f",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 31874,
+      "sha256": "5152730d818eb0c75cccd95a95119f88f548f83e555fd0b6c46ec9a69c8333a3",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "blonde.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "8dac56b6-ae65-5347-9458-ba734e131a61",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 34792,
+      "sha256": "c2bac7d2a4a3cdcb421f5e8b958aafffd19ab69c6490c492958f6da792813daa",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "green.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "d6c524a0-661f-5a57-b427-bdf908743617",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 33629,
+      "sha256": "b8a29087a6ffbf0b5860620120e0be75b4d737a514827769387111e01e5b3786",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "red.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "8bdc8587-c493-586e-bca9-b1f985629f20",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 30176,
+      "sha256": "39c96fecaa8b1b500495160b3d377371e605ddb04eae1c79484748c5672f9e6f",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "white.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "2b56df04-8603-5195-ae65-9f7fed271115",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27314,
+      "sha256": "eaef85756a6a5c777b453823054813fda81db51be00ec52166348baed8238276",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "one.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "717b40ca-6fa1-57a9-a863-7f2ce477fc4b",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 26157,
+      "sha256": "4db30d9f803bf6f9eee64ce8945d259a44778b04fdae1c0337012b8149d8aed9",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "two.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "1513a3da-a242-5da6-bd54-1f57b3cf00b5",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 30717,
+      "sha256": "2301e2ff8f258dfb83b8f6fb7c075af6a856af40f2129f4d6638debe017784da",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "three.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "85a8dd1a-e986-5600-a846-9e28ea787fcd",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 28964,
+      "sha256": "cf45d83b03e4c89ee15e31baf46ce325220b5e8f04f19aefb5737427298da3d6",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "four.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "2319cb72-f734-59ab-bda2-75e5736bec9a",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 22073,
+      "sha256": "cdf08e34d221d9b45852a92687cc3c7ea41cd26198742b7932acffb9f2981bad",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "five.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "b675a360-33d6-5900-b9ba-0630701f9722",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 24385,
+      "sha256": "c09dc94c80b82ffbaa7e903ebd910e4069d1b1234e11aadf44467f8fdadbace4",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "six.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "8b760e7d-9103-5fe4-acca-877bfbd147d4",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 24356,
+      "sha256": "28cb6e33f4418e6480c57ed40de36f19cb3f6c61b38765a7e129afe5f433e40c",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "seven.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "4311109b-3d09-52de-898a-268430760b22",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 28964,
+      "sha256": "96d2caecf6b7b091083f5bd9fb8ac0ffd3602e499cc399d1f2363410ebf6915a",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "eight.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "399c5e2e-bd5c-559c-9b56-31aaf638ea5e",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27272,
+      "sha256": "402968b8338aef510c9530e42254febc1acc1e439a87578980c24152aaf6f245",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "nine.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "2235b515-aad1-5fce-a581-410a47b05ddd",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 23220,
+      "sha256": "7b0da86b32cd57cae3f63916a97dc1edd820ec6225e350d3326d1202c153020f",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "ten.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "e30ef646-283a-57f3-b4de-d19ca17869aa",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27282,
+      "sha256": "ccd2b7108a596869ce511e4124f5a29d3e9f7b905ed989163adeefc701b903d4",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "eleven.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "bb180619-037e-518a-a066-6fbbeef4eaf1",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 35932,
+      "sha256": "71493606940e478f623720271aecdfa6b093bd784786c3b780816c010bbdd81a",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "twelve.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "37f9a697-9868-5f2f-93f8-fa81fe13567d",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 32996,
+      "sha256": "d132389642d1f44c8f5642e2f2b461de28b47ede03a12c3a7377fddb95c5856e",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "thirteen.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "ab4e8ca8-ad2e-5a13-b6d6-13a27595b62e",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 35952,
+      "sha256": "7e049ba93237d725744964c5bc1be95c67eaba75541eb1f50bad01dd5bbdb243",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "fourteen.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "c9e2a465-acef-5edd-81d9-2d8aec406b23",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 35920,
+      "sha256": "0f9a4c1aa1fda0782abdca9d282f4e72f953e2bb123ca69b35e3cb692d401ba1",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "fifteen.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "3166e83a-7300-5eab-8693-af44f89490aa",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 31906,
+      "sha256": "5fc974ba9e944302a280608e83819a0893b9dd6b98a9a11d476af046eb72f811",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "sixteen.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "d333aa8f-0a1f-5dcd-a6b4-8d40a36e3dac",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 43412,
+      "sha256": "61dad81f422a89f63203f5d30f6aa14366be41bc9fa426579d463077f535915c",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "seventeen.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "4b7b8035-8e47-50d2-9838-8b13e2404057",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 36505,
+      "sha256": "87f3cc0e8bc379a8c9ab227b983f024d28f567aba8b856954c9bb480e5e7e57a",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "eighteen.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "471e7065-326e-5c7c-b2e4-1f0ddb4af801",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27261,
+      "sha256": "161ec9bf5bd9c0597ac825ee050ef401f27131e0e5571d4ff9e4b00df198c920",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "nineteen.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "6db51f0c-6c56-5d90-8881-bdf2796266e2",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 23240,
+      "sha256": "88f9229e7aa37b3cabd95aa9356b0b9b519880b93a53563ae4878d77e767a682",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "twenty.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "b9b23876-36cc-53bf-9af2-529e78508d1d",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 33049,
+      "sha256": "dfcdf52f3de8e9c92c431b3aca0fe36056c458cc8fd26c1409d2db0ee32a0864",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "apple.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "06c6041d-a103-55ac-b655-32e9c7ca1e6c",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 29005,
+      "sha256": "3557f5eadb431d01c793a6ebde4c0873a0dff765e1afa10a9bf47b45d9f50a55",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "banana.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "20f58336-553c-5812-8850-29c812cf14a7",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27865,
+      "sha256": "7e77a226f966bd6bd27a16c819c8f4dda9f614c823333fe60bb89d9ddfa342f0",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "grapes.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "abfea038-d27f-5c69-bc4d-4fca6d49241d",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 29102,
+      "sha256": "7f737e4c9f0584fd8641c39eef15d543125c8af04c9c7db7493c85e7586604c9",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "mango.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "b4df23ca-4f8e-5cc7-b951-64c4f63997b8",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27258,
+      "sha256": "424532e21a632a5901ddb87b274e063a3e06fc8dc9a3bbbe87cd03beb474e39a",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "melon.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "1aaaf325-9d29-5aa7-8c19-3aeeccdfb2c2",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 33052,
+      "sha256": "8d69bfa1c1013b4f48a30c06ab9581dd2dbad740636b213645afd0123b29f4c9",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "orange.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "e004a7d2-f729-5158-91b8-28d068b97927",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 30692,
+      "sha256": "1e537efc8d6ae8f776b1bb9741f45e7abe61b6e50e4ffadef425e680d2cc2eba",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "pear.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "9d6ae704-3463-5a6d-a5fe-f4250b23a025",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 33605,
+      "sha256": "06923f8d8ecfba5dcbafe7d0650756a79c582178b2eb907cc20051231fca4dee",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "plum.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "306e8464-b5b6-5e2e-a2c2-7b8612cb71eb",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 34775,
+      "sha256": "999a6545a5cdb22735ce4aa9ad7fd1e508415b9ba1604fb33fc127e8977b0680",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "pomegranade.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "736da958-899a-5773-a705-1395d0a57030",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27870,
+      "sha256": "968f78f0f028eb82a91f73a9aac197251e595c7aa18585cb62213eceb950373c",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "watermelon.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "e11c3863-d519-52a2-9dcd-5c4c9ea1b9aa",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 30116,
+      "sha256": "d3642690c10c2dcba7f6e31ac762351d55713eb3323307460001498a11e8de4f",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "bear.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "433efbee-28de-5d74-b2cb-ec489770ea8b",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 27286,
+      "sha256": "e3f535c066850ce3c75fa43698806e766d576541536336c5bc356b7aacb2f99e",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "cat.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "e0206c29-1a39-5164-8bc1-a53129d04103",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 30155,
+      "sha256": "af789d26a88fe4ccc2c5c75ce55e9e6304b69ffa4a068f7451cc5e538626313c",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "cow.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "d554fcc3-9b19-5202-afc0-060dc02c9fa9",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 44532,
+      "sha256": "c1e8367e5f829cac59e0af24f8cc9be31a5c147dec153016a34dd3a16c38f1d4",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "dog.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "f39e1b5b-f02d-5274-b421-ab2841e2c578",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 24932,
+      "sha256": "7e2db46be4402e2d15c218fb335979e6ffd410433ae2f6770f81b78f4f2aa92e",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "horse.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "54bd1ca2-a6ca-5921-96af-9470ed640428",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 33600,
+      "sha256": "397dd180683835fa582f5046ff7e4489187f167c960422998b3a2366e1bed9b6",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "monkey.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "e8bc3a15-b5ee-5631-abeb-6e84bb33abdc",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 39374,
+      "sha256": "5273cd8c3691632d90bde119833652e70a7ba358ac4f46a7d9054f8c91adf34a",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "rabbit.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "39101268-508b-5c20-9ab0-fb9e328e282a",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 36511,
+      "sha256": "d06d073a94b76bc62feb6f31456f43f6884ee3401330d6c5ffde1c94d5118131",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "rat.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "7868a3f7-9605-56f0-98d5-4a3a636cf82f",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 30744,
+      "sha256": "860e5ef3adede7006d66577a98a47d9fc4de78e27006d78b0ec9fa9e7715114c",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "tiger.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    },
+    {
+      "id": "dbe4c351-bed2-55fe-8e7a-c9bdb7ab4591",
+      "kind": "audio",
+      "mimeType": "audio/mpeg",
+      "byteSize": 31844,
+      "sha256": "64f9328a403961806772ec5cd4b68c7f88d183d7497c3ecd80073490a0cac72e",
+      "version": 1,
+      "replacesAssetId": null,
+      "originalFilename": "wolf.mp3",
+      "durationMs": null,
+      "width": null,
+      "height": null,
+      "altText": null,
+      "status": "ready",
+      "deliveryUrl": null,
+      "failureReasons": [],
+      "createdAt": "2026-12-16T00:00:00Z"
+    }
+  ],
+  "features": {
+    "learnerModePicker": true,
+    "streaks": false,
+    "badges": false,
+    "dailyGoal": false,
+    "parentalGate": false,
+    "subscriptions": false,
+    "hearts": false
+  },
+  "entitlements": {
+    "entitlements": [
+      {
+        "key": "free",
+        "products": []
+      },
+      {
+        "key": "plus",
+        "products": [
+          {
+            "productId": "com.KashmiriWords.plus.monthly",
+            "displayName": "Kashir Plus Monthly"
+          },
+          {
+            "productId": "com.KashmiriWords.plus.yearly",
+            "displayName": "Kashir Plus Yearly"
+          }
+        ]
+      }
+    ]
+  }
+}

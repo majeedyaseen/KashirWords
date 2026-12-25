@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:exercise-dragDropMatching.schema.json",
+  "title": "ExerciseStep.config for dragDropMatching (v1)",
+  "description": "Drag words onto their pictures or translations. Additive changes only within v1; unknown properties are rejected by the backend.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "pairCount": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 6
+    }
+  }
+}

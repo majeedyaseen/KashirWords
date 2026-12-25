@@ -1,0 +1,57 @@
+{
+  "results": [
+    {
+      "eventId": "e1a1b2c3-0001-4a00-8000-000000000001",
+      "status": "accepted",
+      "xpAwarded": 0
+    },
+    {
+      "eventId": "e1a1b2c3-0002-4a00-8000-000000000002",
+      "status": "accepted",
+      "xpAwarded": 50
+    },
+    {
+      "eventId": "e1a1b2c3-0003-4a00-8000-000000000003",
+      "status": "duplicate"
+    },
+    {
+      "eventId": "e1a1b2c3-0004-4a00-8000-000000000004",
+      "status": "accepted",
+      "xpAwarded": 0
+    },
+    {
+      "eventId": "e1a1b2c3-0005-4a00-8000-000000000005",
+      "status": "accepted",
+      "xpAwarded": 0
+    },
+    {
+      "eventId": "e1a1b2c3-0006-4a00-8000-000000000006",
+      "status": "rejected",
+      "reason": "already_imported"
+    }
+  ],
+  "snapshot": {
+    "totalXp": 150,
+    "currentStreakDays": 1,
+    "lessons": [
+      {
+        "lessonId": "deeb0660-d051-5b41-a23a-ec898ab21fb3",
+        "bestStars": 2,
+        "bestAccuracy": 0.8333,
+        "completedCount": 2,
+        "lastCompletedAt": "2026-12-16T09:03:00Z"
+      },
+      {
+        "lessonId": "05636047-b63f-57a3-b404-d21a40ec1108",
+        "bestStars": 3,
+        "bestAccuracy": 1,
+        "completedCount": 2,
+        "lastCompletedAt": "2026-12-11T09:00:00Z"
+      }
+    ],
+    "achievementKeys": [
+      "firstLesson"
+    ],
+    "lastEventReceivedAt": "2026-12-16T09:11:00Z"
+  }
+}

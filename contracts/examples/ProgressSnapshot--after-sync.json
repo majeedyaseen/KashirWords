@@ -1,0 +1,24 @@
+{
+  "totalXp": 150,
+  "currentStreakDays": 1,
+  "lessons": [
+    {
+      "lessonId": "deeb0660-d051-5b41-a23a-ec898ab21fb3",
+      "bestStars": 2,
+      "bestAccuracy": 0.8333,
+      "completedCount": 2,
+      "lastCompletedAt": "2026-12-16T09:03:00Z"
+    },
+    {
+      "lessonId": "05636047-b63f-57a3-b404-d21a40ec1108",
+      "bestStars": 3,
+      "bestAccuracy": 1,
+      "completedCount": 2,
+      "lastCompletedAt": "2026-12-11T09:00:00Z"
+    }
+  ],
+  "achievementKeys": [
+    "firstLesson"
+  ],
+  "lastEventReceivedAt": "2026-12-16T09:11:00Z"
+}

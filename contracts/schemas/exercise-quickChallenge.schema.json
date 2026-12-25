@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:exercise-quickChallenge.schema.json",
+  "title": "ExerciseStep.config for quickChallenge (v1)",
+  "description": "Answer a short sequence of quick questions. Additive changes only within v1; unknown properties are rejected by the backend.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "timeLimitSeconds": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 5,
+      "maximum": 60,
+      "description": "Per-question time limit; null means untimed"
+    }
+  }
+}

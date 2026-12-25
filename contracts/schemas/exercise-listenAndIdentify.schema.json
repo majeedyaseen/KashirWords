@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:exercise-listenAndIdentify.schema.json",
+  "title": "ExerciseStep.config for listenAndIdentify (v1)",
+  "description": "Play a recording; pick the matching picture or word. Additive changes only within v1; unknown properties are rejected by the backend.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "maxReplays": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Omitted means unlimited replays"
+    }
+  }
+}
