@@ -1,0 +1,3 @@
+// Kashir Words iOS build settings shared by every configuration.
+// Values here reach Swift only through Info.plist (see Configuration/AppConfiguration.swift).
+// Never put secrets or credentials in these files.

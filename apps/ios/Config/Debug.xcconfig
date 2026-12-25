@@ -1,0 +1,4 @@
+#include "Shared.xcconfig"
+
+// Local development API (docs/PROJECT_ORGANISATION.md §5.3). `$()` keeps `//` from starting a comment.
+KW_API_BASE_URL = http:/$()/localhost:8080/v1
