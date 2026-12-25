@@ -10,7 +10,6 @@ extension AppConfig {
             host: "127.0.0.1",
             port: 8080,
             databaseURL: databaseURL,
-            storageHealthcheckURL: nil,
             readinessTimeoutSeconds: timeout,
             serviceVersion: "test",
             jwtSigningKey: "test-only-signing-key-0123456789abcdef",

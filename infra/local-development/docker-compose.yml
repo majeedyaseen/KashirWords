@@ -47,7 +47,10 @@ services:
       timeout: 3s
       retries: 20
 
-  # One-shot: creates the private asset bucket with the official AWS CLI. Exits when done.
+  # One-shot: creates the bucket with the official AWS CLI. Exits when done.
+  # - Anyone may download verified, published-style objects (assets/, packages/, manifests/), as a
+  #   CDN would serve them. uploads/ (not yet verified) stays private, and nothing can be listed.
+  # - Browsers on the Studio origin may PUT to the presigned upload URLs.
   storage-init:
     image: amazon/aws-cli:2.44.0
     depends_on:
@@ -58,15 +61,19 @@ services:
       AWS_SECRET_ACCESS_KEY: ${S3_LOCAL_SECRET_KEY:-kashir-local-only}
       AWS_DEFAULT_REGION: us-east-1
       S3_BUCKET: ${S3_BUCKET:-kashir-words-assets}
-    entrypoint: ["/bin/sh", "-c"]
+      STUDIO_ORIGIN: ${STUDIO_ORIGIN:-http://localhost:3000}
+    entrypoint: ["/bin/sh", "-ec"]
     command:
-      - >
-        { aws --endpoint-url http://storage:9000 s3api head-bucket --bucket "$$S3_BUCKET" 2>/dev/null
-        || aws --endpoint-url http://storage:9000 s3 mb "s3://$$S3_BUCKET"; }
-        && echo "bucket $$S3_BUCKET ready"
+      - |
+        s3api() { aws --endpoint-url http://storage:9000 s3api "$$@"; }
+        s3api head-bucket --bucket "$$S3_BUCKET" 2>/dev/null || s3api create-bucket --bucket "$$S3_BUCKET"
+        s3api put-bucket-policy --bucket "$$S3_BUCKET" --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":["s3:GetObject"],"Resource":["arn:aws:s3:::'"$$S3_BUCKET"'/assets/*","arn:aws:s3:::'"$$S3_BUCKET"'/packages/*","arn:aws:s3:::'"$$S3_BUCKET"'/manifests/*"]}]}'
+        s3api put-bucket-cors --bucket "$$S3_BUCKET" --cors-configuration '{"CORSRules":[{"AllowedOrigins":["'"$$STUDIO_ORIGIN"'"],"AllowedMethods":["PUT","GET","HEAD"],"AllowedHeaders":["content-type","x-amz-checksum-sha256"],"MaxAgeSeconds":3000}]}'
+        echo "bucket $$S3_BUCKET ready"
 
-  # One-shot: applies migrations and imports the seed content (contracts/seed) as drafts. Safe to
-  # run on every start: existing items, including edits made in Studio, are left alone.
+  # One-shot: applies migrations, imports the seed content (contracts/seed), uploads the released
+  # app's recordings and publishes version 1. Safe to run on every start: existing items, including
+  # edits made in Studio, are left alone, and it only publishes if nothing has been published.
   api-setup:
     build:
       context: ../../services/api
@@ -74,6 +81,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
     environment: &api-environment
       APP_VERSION: ${APP_VERSION:-local}
       API_HOST: 0.0.0.0
@@ -85,14 +94,23 @@ services:
       # (refresh tokens keep working). Set it in infra/local-development/.env to keep them.
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-}
       S3_ENDPOINT: http://storage:9000
+      # Browsers and the simulator reach storage through the published port.
+      S3_PUBLIC_ENDPOINT: http://localhost:9000
       S3_REGION: us-east-1
       S3_BUCKET: ${S3_BUCKET:-kashir-words-assets}
-      S3_HEALTHCHECK_URL: http://storage:9000/health
+      S3_ACCESS_KEY_ID: ${S3_LOCAL_ACCESS_KEY:-kashir-local}
+      S3_SECRET_ACCESS_KEY: ${S3_LOCAL_SECRET_KEY:-kashir-local-only}
+      ASSET_PUBLIC_BASE_URL: http://localhost:9000/${S3_BUCKET:-kashir-words-assets}
       CORS_ALLOWED_ORIGINS: http://localhost:3000
     volumes:
-      - ../../contracts/seed:/seed:ro
+      # The whole repository, read-only: the recordings are in KashirWords/ now and in
+      # apps/ios/KashirWords/ once the iOS move is merged.
+      - ../..:/repo:ro
     entrypoint: ["/bin/sh", "-ec"]
-    command: ["./App migrate --yes --env development && ./App seed --from /seed --env development"]
+    command:
+      - |
+        ./App migrate --yes --env development
+        ./App seed --from /repo/contracts/seed --recordings /repo/KashirWords,/repo/apps/ios/KashirWords --publish --env development
 
   api:
     image: kashir-words-api

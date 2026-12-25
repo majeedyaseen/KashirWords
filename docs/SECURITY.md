@@ -1,7 +1,7 @@
 # Security — Backend
 
-Owner: Backend stream. Describes what the API does **today (B2)**. Items marked *(B3)*–*(B5)* are
-planned, not in place. Decisions: ADR-0013.
+Owner: Backend stream. Describes what the API does **today (B3)**. Items marked *(B4)*–*(B5)* are
+planned, not in place. Decisions: ADR-0013, ADR-0017.
 
 ## Admin sign-in
 
@@ -47,14 +47,30 @@ per minute per session. `/auth/password`: 5 per minute per user.
   deletes. Entries hold the actor's email; they never hold passwords or tokens.
 - Unexpected errors are described only outside production.
 
+## Files
+
+- **Uploads** go straight to storage with a URL that is valid for 15 minutes, for one object, and
+  only with the declared type and SHA-256. Storage credentials never leave the API.
+- **Nothing is trusted until checked.** The API reads the bytes and checks size, SHA-256, real type
+  and structure. It does not decode the audio or pixels, scan for malware, or remove metadata such as
+  a photo's location: editors should not upload photos that contain it.
+- **Verified files cannot be replaced.** They are copied to a key no upload URL can reach.
+- **What is public.** `assets/`, `packages/` and `manifests/` can be downloaded by anyone who has the
+  address; `uploads/` cannot, and the bucket cannot be listed. A verified file is therefore reachable
+  before it is published, at an address containing a random ID. Do not upload confidential files.
+- **Published packages** leave out editors' notes, original file names and unverified spellings.
+- Stored snapshots are compared with their SHA-256 when loaded; damaged content is not served.
+- Production must set the bucket policy and CORS as `infra/local-development/docker-compose.yml`
+  does. Abandoned uploads stay in `uploads/` until a storage lifecycle rule removes them *(B5)*.
+
 ## Secrets
 
 `JWT_SIGNING_KEY` (32 bytes or more) and `DATABASE_URL` come from the environment; production
-refuses to start without them. Changing the signing key ends all access tokens; refresh tokens keep
+refuses to start without them. Storage credentials come from the environment or an instance role. Changing the signing key ends all access tokens; refresh tokens keep
 working. Defaults in `infra/local-development` are for a stack bound to `127.0.0.1` only.
 
 ## Not in place yet
 
-Upload verification *(B3)*; learner installation tokens *(B4)*; CORS, security headers, HTTPS
+Learner installation tokens *(B4)*; CORS, security headers, HTTPS
 guidance, backups and error monitoring *(B5)*; removal of expired refresh tokens *(B5)*; password
 reset by email and multi-factor sign-in (not planned for v1 — a superAdmin creates a new account).

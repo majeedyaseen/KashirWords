@@ -3,10 +3,9 @@
 Owner: Backend stream. Swift 6 (language mode 6) · Vapor 4 · Fluent + PostgreSQL 16 · S3-compatible
 storage (RustFS locally, ADR-0008). Modular monolith — see `docs/BACKEND_IMPLEMENTATION.md`.
 
-Status: **B2** — health endpoints and Docker stack (B0), database schema (B1), and now admin
-sign-in with rotating sessions, roles, admin users, editing of words, categories, lessons and
-learning paths, the audit log, the dashboard counts, and the seed import. Not there yet: uploads,
-validation, publishing and public content (B3), learner progress (B4), CORS and hardening (B5).
+Status: **B3** — health and Docker stack (B0), database schema (B1), admin sign-in, roles, content
+editing, audit log and seed (B2), and now uploads, validation, publishing, rollback and the public
+content and configuration endpoints. Not there yet: learner progress (B4), CORS and hardening (B5).
 
 ## Requirements
 
@@ -36,8 +35,9 @@ All ports bind to `127.0.0.1`. The compose file has throwaway **local-only** def
 `infra/local-development/.env` (git-ignored) with `POSTGRES_USER`, `POSTGRES_PASSWORD`,
 `S3_LOCAL_ACCESS_KEY`, `S3_LOCAL_SECRET_KEY`.
 
-On start, the one-shot `api-setup` service applies migrations and imports `contracts/seed` as
-drafts. Existing items are never changed, so restarting keeps edits made in Studio.
+On start, the one-shot `api-setup` service applies migrations, imports `contracts/seed`, uploads the
+released app's 61 recordings and publishes them as version 1, so `GET /v1/content/manifest` works
+straight away. Restarting keeps edits made in Studio, and never publishes a second time.
 
 ### Create an admin account
 
@@ -58,12 +58,13 @@ cd services/api
 cp ../../.env.example .env        # git-ignored; Vapor loads .env from the working directory
 swift run App serve               # http://127.0.0.1:8080
 swift run App migrate --yes       # apply the schema (docs/DATA_MODEL.md)
-swift run App seed                # import ../../contracts/seed as drafts
+swift run App seed --recordings ../../KashirWords --publish   # seed, recordings, version 1
 swift run App create-admin        # asks for email, name and password
 ```
 
-With the Docker stack running, `DATABASE_URL` from `.env.example` reaches its Postgres. Add
-`S3_HEALTHCHECK_URL=http://localhost:9000/health` to include storage in readiness.
+With the Docker stack running, `.env.example` reaches its Postgres and storage. Without Docker
+storage, `STORAGE_DRIVER=local-mock` keeps files in a local folder. That is a **mock** for
+development: it does not enforce signed headers as S3 does, and production refuses to start with it.
 
 ## Configuration
 
@@ -75,7 +76,12 @@ of the root `.env.example`).
 | `APP_ENV` | `development` | Vapor environment when no `--env` flag is given (process env only) |
 | `API_HOST` / `API_PORT` | `127.0.0.1` / `8080` | Bind address |
 | `DATABASE_URL` | — | PostgreSQL URL. Required in production; without it readiness is 503 |
-| `S3_HEALTHCHECK_URL` | — | Storage health URL probed by readiness (RustFS: `/health`) |
+| `S3_BUCKET`, `S3_REGION` | —, `us-east-1` | Bucket. Required in production; without it uploads and publishing answer 503 |
+| `S3_ENDPOINT` | AWS | S3-compatible endpoint the API uses |
+| `S3_PUBLIC_ENDPOINT` | `S3_ENDPOINT` | Endpoint browsers use for uploads, when it differs (Docker) |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | SDK default chain | Credentials; leave empty to use an instance role |
+| `ASSET_PUBLIC_BASE_URL` | — | Where learners download files (CDN or bucket). Required with `S3_BUCKET` |
+| `STORAGE_DRIVER`, `LOCAL_STORAGE_MOCK_DIR` | `s3`, `.local-storage-mock` | `local-mock` selects the storage mock |
 | `READINESS_TIMEOUT_SECONDS` | `2` | Per-check timeout for `/v1/health/ready` |
 | `LOG_LEVEL` | `info` | trace, debug, info, notice, warning, error, critical |
 | `LOG_FORMAT` | `json` in production, else `text` | `json` = one JSON object per line (process env only) |
@@ -84,8 +90,7 @@ of the root `.env.example`).
 | `ACCESS_TOKEN_TTL_SECONDS` / `REFRESH_TOKEN_TTL_SECONDS` | `900` / `1209600` | Token lifetimes |
 | `TRUST_PROXY_HEADERS` | `false` | Use the last `X-Forwarded-For` address for login limits (only behind a proxy that sets it) |
 
-`S3_*` (except the health URL) and `CORS_ALLOWED_ORIGINS` are documented in `.env.example` and
-wired in B3 and B5.
+`CORS_ALLOWED_ORIGINS` is documented in `.env.example` and wired in B5.
 
 ## Admin API
 
@@ -97,15 +102,23 @@ Endpoints and shapes: `contracts/openapi.yaml`; rules: `docs/API_CONTRACT.md`; s
 3. The service re-checks the permission, locks the draft, checks `If-Match`, validates everything
    and reports all problems at once, writes, and adds the audit entry — in one transaction.
 
+## Uploads and publishing
+
+- **Upload:** the browser PUTs to `uploads/<id>` (private). `complete` checks size, SHA-256, real
+  type and structure, then copies the bytes to `assets/<id>/v<n>.<ext>`, which never changes.
+- **Validate:** `DraftReview` holds every rule and produces both the report and the content.
+- **Publish:** uploads `packages/v<n>/<sha256>.json` and the manifest, then makes the version active
+  in one transaction. If anything fails, learners keep the previous version.
+- **Roll back:** publishes an old snapshot under a new number. The draft stays as it is.
+
+Rules: `docs/API_CONTRACT.md` §7–8. Reasons: ADR-0017.
+
 ## Health endpoints
 
 - `GET /v1/health/live` → `200 {"status":"live","version":"…"}`. Never touches dependencies.
 - `GET /v1/health/ready` → `200 {"status":"ready","version":"…","checks":[{"name":"database","status":"up","durationMs":2}, …]}`
-  when PostgreSQL answers `SELECT 1` and (if configured) the storage health URL returns 2xx;
+  when PostgreSQL answers `SELECT 1` and storage answers a signed `HeadBucket`;
   otherwise `503` with the contract `Error` body (`code: "not_ready"`).
-
-The storage check is a reachability probe of the storage server's health URL, **not** an authenticated bucket
-check; B3 replaces it with a signed `HeadBucket` through the S3 client.
 
 Every response carries `X-Request-ID` (a well-formed incoming one is reused). Errors use the
 contract `Error` shape `{code, message, requestId}`.
@@ -119,8 +132,9 @@ scripts/ci.sh                     # swift build --build-tests && swift test
 TEST_DATABASE_URL='postgres://kashir:kashir@localhost:5432/kashir_words_test?sslmode=disable' swift test
 ```
 
-`scripts/test-parallel.sh` runs the same tests in four groups at once, each on its own disposable
-database in the Docker stack (created on first use).
+`scripts/test-parallel.sh` runs the same tests in five groups at once, each on its own disposable
+database in the Docker stack (created on first use), plus the S3 tests against its storage
+(`TEST_S3_ENDPOINT`; they delete what they write).
 
 PostgreSQL tests (migrations, constraints and every endpoint) are skipped, and reported as
 skipped, when `TEST_DATABASE_URL` is unset. They wipe the `public` schema of that database and

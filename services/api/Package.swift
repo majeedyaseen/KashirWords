@@ -14,6 +14,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-log.git", from: "1.18.0"),
         .package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0"),
         .package(url: "https://github.com/vapor/jwt.git", from: "5.1.0"),
+        .package(url: "https://github.com/soto-project/soto.git", from: "7.9.0"),
         // Test-only: contract tests (YAML + JSON Schema Draft 2020-12 validation).
         .package(url: "https://github.com/jpsim/Yams.git", from: "6.0.0"),
         .package(url: "https://github.com/ajevans99/swift-json-schema.git", from: "0.15.0"),
@@ -28,6 +29,7 @@ let package = Package(
                 .product(name: "Logging", package: "swift-log"),
                 .product(name: "Crypto", package: "swift-crypto"),
                 .product(name: "JWT", package: "jwt"),
+                .product(name: "SotoS3", package: "soto"),
             ],
             swiftSettings: swiftSettings
         ),

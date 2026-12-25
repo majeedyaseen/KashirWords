@@ -205,7 +205,7 @@ struct RateLimiterTests {
 struct AuthConfigurationTests {
     @Test("Production needs a signing key of at least 32 bytes")
     func signingKey() throws {
-        let base = ["DATABASE_URL": "postgres://x"]
+        let base = ["DATABASE_URL": "postgres://x", "S3_BUCKET": "b", "ASSET_PUBLIC_BASE_URL": "https://cdn.example"]
         #expect(throws: ConfigurationError.missing(key: "JWT_SIGNING_KEY")) { try AppConfig.load(environment: .production) { base[$0] } }
         #expect(throws: ConfigurationError.self) { try AppConfig.load(environment: .development) { ["JWT_SIGNING_KEY": "short"][$0] } }
         let config = try AppConfig.load(environment: .production) { base.merging(["JWT_SIGNING_KEY": String(repeating: "k", count: 32), "ACCESS_TOKEN_TTL_SECONDS": "60"]) { $1 }[$0] }

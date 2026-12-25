@@ -35,12 +35,23 @@ func configure(_ app: Application, config: AppConfig) async throws {
     }
     registerMigrations(app)
 
-    // Object storage reachability. Until B3 adds the S3 client, readiness probes the storage
-    // service's own health URL (local RustFS: /health, ADR-0008). Not a substitute for a signed
-    // bucket check; see services/api/README.md.
-    if let storageURL = config.storageHealthcheckURL {
-        checks.append(HTTPReadinessCheck(name: "objectStorage", url: storageURL))
+    // Object storage: assets, packages and manifests.
+    switch config.storage {
+    case .s3(let s3, let publicBaseURL):
+        app.useAssetStorage(AssetStorage(objects: S3ObjectStorage(s3), publicBaseURL: publicBaseURL))
+        checks.append(StorageReadinessCheck())
+    case .localMock(let directory, let baseURL):
+        app.logger.warning("STORAGE_DRIVER=local-mock: files are kept in \(directory) by a MOCK of object storage. Development only.")
+        let mock = LocalStorageMock(directory: directory, baseURL: baseURL)
+        app.useAssetStorage(AssetStorage(objects: mock, publicBaseURL: "\(baseURL)/\(LocalStorageMock.routePrefix)"))
+        mock.registerRoutes(app)
+        checks.append(StorageReadinessCheck())
+    case nil:
+        app.logger.warning("S3_BUCKET is not set; uploads and publishing are unavailable")
+        checks.append(NotConfiguredReadinessCheck(name: "objectStorage", variable: "S3_BUCKET"))
     }
+    app.lifecycle.use(StorageLifecycle())
+    app.usePublishedContent()
     app.readinessChecks = checks
 
     // Admin authentication: access tokens are signed with HMAC-SHA-256.
@@ -85,5 +96,6 @@ enum AppMigrations {
         M009_Achievements(),
         M010_Progress(),
         M011_AuditLog(),
+        M012_PublishingStatus(),
     ]
 }

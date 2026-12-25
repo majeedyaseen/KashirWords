@@ -5,7 +5,6 @@ struct AppConfig: Sendable, Equatable {
     var host: String
     var port: Int
     var databaseURL: String?
-    var storageHealthcheckURL: String?
     var readinessTimeoutSeconds: Double
     var serviceVersion: String
     /// HMAC-SHA-256 key for access tokens. nil only outside production: a random key is then
@@ -17,6 +16,8 @@ struct AppConfig: Sendable, Equatable {
     /// Trust the last `X-Forwarded-For` address (only behind a proxy that sets it).
     var trustProxyHeaders = false
     var rateLimits = RateLimits()
+    /// nil: uploads and publishing answer 503.
+    var storage: StorageConfig?
 
     static let defaultPort = 8080
     static let minimumSigningKeyBytes = 32
@@ -79,14 +80,51 @@ struct AppConfig: Sendable, Equatable {
             host: value("API_HOST") ?? "127.0.0.1",
             port: port,
             databaseURL: databaseURL,
-            storageHealthcheckURL: value("S3_HEALTHCHECK_URL"),
             readinessTimeoutSeconds: timeout,
             serviceVersion: value("APP_VERSION") ?? "dev",
             jwtSigningKey: signingKey,
             accessTokenTTL: try positiveInt("ACCESS_TOKEN_TTL_SECONDS", default: 900, max: 86_400),
             refreshTokenTTL: try positiveInt("REFRESH_TOKEN_TTL_SECONDS", default: 1_209_600, max: 7_776_000),
-            trustProxyHeaders: value("TRUST_PROXY_HEADERS")?.lowercased() == "true"
+            trustProxyHeaders: value("TRUST_PROXY_HEADERS")?.lowercased() == "true",
+            storage: try StorageConfig.load(environment: environment, port: port, value: value)
         )
+    }
+}
+
+enum StorageConfig: Equatable, Sendable {
+    /// `publicBaseURL` is where learners download `assets/`, `packages/` and `manifests/` (a CDN or the bucket).
+    case s3(S3ObjectStorage.Configuration, publicBaseURL: String)
+    /// Development and tests only; see `LocalStorageMock`.
+    case localMock(directory: String, baseURL: String)
+
+    static func load(environment: Environment, port: Int, value: (String) -> String?) throws -> StorageConfig? {
+        func url(_ key: String) throws -> String? {
+            guard let raw = value(key) else { return nil }
+            guard let parsed = URL(string: raw), ["http", "https"].contains(parsed.scheme), parsed.host != nil else {
+                throw ConfigurationError.invalid(key: key, value: raw)
+            }
+            return raw.hasSuffix("/") ? String(raw.dropLast()) : raw
+        }
+
+        switch value("STORAGE_DRIVER") ?? "s3" {
+        case "s3":
+            guard let bucket = value("S3_BUCKET") else {
+                if environment == .production { throw ConfigurationError.missing(key: "S3_BUCKET") }
+                return nil
+            }
+            guard let publicBaseURL = try url("ASSET_PUBLIC_BASE_URL") else { throw ConfigurationError.missing(key: "ASSET_PUBLIC_BASE_URL") }
+            let id = value("S3_ACCESS_KEY_ID"), secret = value("S3_SECRET_ACCESS_KEY")
+            if id != nil, secret == nil { throw ConfigurationError.missing(key: "S3_SECRET_ACCESS_KEY") }
+            if id == nil, secret != nil { throw ConfigurationError.missing(key: "S3_ACCESS_KEY_ID") }
+            return .s3(.init(
+                endpoint: try url("S3_ENDPOINT"), publicEndpoint: try url("S3_PUBLIC_ENDPOINT"), region: value("S3_REGION") ?? "us-east-1",
+                bucket: bucket, accessKeyID: id, secretAccessKey: secret
+            ), publicBaseURL: publicBaseURL)
+        case "local-mock" where environment != .production:
+            return .localMock(directory: value("LOCAL_STORAGE_MOCK_DIR") ?? ".local-storage-mock", baseURL: "http://localhost:\(port)")
+        case let other:
+            throw ConfigurationError.invalid(key: "STORAGE_DRIVER", value: other)
+        }
     }
 }
 

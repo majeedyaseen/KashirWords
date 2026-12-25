@@ -21,19 +21,6 @@ struct DatabaseReadinessCheck: ReadinessCheck {
     }
 }
 
-/// Probes an HTTP health URL (the storage server's health URL until B3 adds a signed HeadBucket).
-struct HTTPReadinessCheck: ReadinessCheck {
-    let name: String
-    let url: String
-
-    func check(_ request: Request) async throws {
-        let response = try await request.client.get(URI(string: url))
-        guard (200..<300).contains(response.status.code) else {
-            throw ReadinessFailure("HTTP \(response.status.code)")
-        }
-    }
-}
-
 /// Reports a dependency whose configuration is missing as not ready.
 struct NotConfiguredReadinessCheck: ReadinessCheck {
     let name: String

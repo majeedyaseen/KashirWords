@@ -12,7 +12,7 @@ struct ConfigurationTests {
         #expect(config.host == "127.0.0.1")
         #expect(config.port == 8080)
         #expect(config.databaseURL == nil)
-        #expect(config.storageHealthcheckURL == nil)
+        #expect(config.storage == nil)
         #expect(config.readinessTimeoutSeconds == 2)
         #expect(config.serviceVersion == "dev")
     }
@@ -23,16 +23,32 @@ struct ConfigurationTests {
             "API_HOST": "0.0.0.0",
             "API_PORT": "9090",
             "DATABASE_URL": "postgres://u:p@db:5432/x",
-            "S3_HEALTHCHECK_URL": "http://storage:9000/health",
+            "S3_ENDPOINT": "http://storage:9000", "S3_PUBLIC_ENDPOINT": "http://localhost:9000/", "S3_REGION": "eu-west-1", "S3_BUCKET": "b",
+            "S3_ACCESS_KEY_ID": "id", "S3_SECRET_ACCESS_KEY": "not-a-secret", "ASSET_PUBLIC_BASE_URL": "https://cdn.example/x/",
             "READINESS_TIMEOUT_SECONDS": "1.5",
             "APP_VERSION": "abc123",
         ]
         let config = try AppConfig.load(environment: .development) { values[$0] }
         #expect(config == AppConfig(
             host: "0.0.0.0", port: 9090, databaseURL: "postgres://u:p@db:5432/x",
-            storageHealthcheckURL: "http://storage:9000/health",
-            readinessTimeoutSeconds: 1.5, serviceVersion: "abc123"
+            readinessTimeoutSeconds: 1.5, serviceVersion: "abc123",
+            storage: .s3(.init(
+                endpoint: "http://storage:9000", publicEndpoint: "http://localhost:9000", region: "eu-west-1", bucket: "b", accessKeyID: "id", secretAccessKey: "not-a-secret"
+            ), publicBaseURL: "https://cdn.example/x")
         ))
+    }
+
+    @Test("Storage: production needs real storage; half a configuration is refused")
+    func storage() throws {
+        func load(_ environment: Environment, _ values: [String: String]) throws -> StorageConfig? { try StorageConfig.load(environment: environment, port: 8080) { values[$0] } }
+        #expect(throws: ConfigurationError.missing(key: "S3_BUCKET")) { try load(.production, [:]) }
+        #expect(throws: ConfigurationError.missing(key: "ASSET_PUBLIC_BASE_URL")) { try load(.development, ["S3_BUCKET": "b"]) }
+        #expect(throws: ConfigurationError.invalid(key: "ASSET_PUBLIC_BASE_URL", value: "cdn")) { try load(.development, ["S3_BUCKET": "b", "ASSET_PUBLIC_BASE_URL": "cdn"]) }
+        #expect(throws: ConfigurationError.missing(key: "S3_SECRET_ACCESS_KEY")) {
+            try load(.development, ["S3_BUCKET": "b", "ASSET_PUBLIC_BASE_URL": "https://c", "S3_ACCESS_KEY_ID": "id"])
+        }
+        #expect(throws: ConfigurationError.invalid(key: "STORAGE_DRIVER", value: "local-mock")) { try load(.production, ["STORAGE_DRIVER": "local-mock"]) }
+        #expect(try load(.development, ["STORAGE_DRIVER": "local-mock"]) == .localMock(directory: ".local-storage-mock", baseURL: "http://localhost:8080"))
     }
 
     @Test("Invalid port is rejected", arguments: ["0", "70000", "http"])

@@ -21,6 +21,10 @@ extension DatabaseTests {
             (.GET, "admin/lessons", everyone), (.POST, "admin/lessons", everyone), (.GET, "admin/lessons/:id", everyone), (.PATCH, "admin/lessons/:id", everyone),
             (.GET, "admin/learning-paths", everyone), (.POST, "admin/learning-paths", everyone),
             (.GET, "admin/learning-paths/:id", everyone), (.PUT, "admin/learning-paths/:id", everyone),
+            (.GET, "admin/assets", everyone), (.GET, "admin/assets/:id", everyone), (.PATCH, "admin/assets/:id", everyone),
+            (.POST, "admin/assets/upload-intents", everyone), (.POST, "admin/assets/:id/complete", everyone),
+            (.POST, "admin/content/validate", everyone), (.GET, "admin/content/publications", everyone),
+            (.POST, "admin/content/publish", reviewers), (.POST, "admin/content/publications/:version/rollback", reviewers),
             (.GET, "admin/audit-log", reviewers), (.GET, "admin/dashboard", everyone),
         ]
 

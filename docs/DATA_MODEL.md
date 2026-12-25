@@ -6,7 +6,7 @@ Owner: Backend stream. PostgreSQL 16 schema created by the Fluent migrations in
 explains it. API shapes are in `contracts/openapi.yaml`; conventions in `docs/API_CONTRACT.md`.
 
 Status: **B1** — every table exists with keys, constraints and indexes. Services, Fluent models
-and endpoints arrive in B2–B4 (B2: identity, lexicon, learning content, audit log).
+and endpoints arrive in B2–B4 (B2: identity, lexicon, learning content, audit log; B3: assets, publishing).
 
 ## 1. Principles
 
@@ -81,7 +81,8 @@ Every draft table (§ Lexicon, Learning content, Configuration, reward configura
 `status` ∈ pendingUpload, processing, ready, failed, archived (`ready` requires `verified_at`);
 `failure_reasons text[]`. **Immutable binaries:** a replacement is a new row with
 `replaces_asset_id` and `version > 1` (CHECK: `replaces_asset_id IS NULL ⇔ version = 1`).
-`legacy_key` holds the legacy audio path for seed assets.
+`legacy_key` holds the legacy audio path for seed assets. Unverified bytes are at `uploads/<id>` in
+storage; `object_key` (`assets/<id>/v<version>.<ext>`) is written once, after verification.
 
 ### Lexicon (`M004_Lexicon`)
 
@@ -126,6 +127,12 @@ review (master plan §9).
 |---|---|
 | `content_versions` | **Immutable** (UPDATE/DELETE forbidden by trigger). PK `version`; `source` ∈ publish, rollback, seed; full `package` and `manifest` JSON with their SHA-256 and object keys; `draft_revision` it was built from; `rolled_back_from_version` (required iff `source = rollback`, and older); `created_by` (no FK, so user deletion cannot touch it) |
 | `content_publications` | One per version: `published_by`, `notes`, `is_active` (**at most one active**: partial unique index), `activated_at`/`deactivated_at`. Activating a version = one transaction that deactivates the old row and activates the new one |
+
+`jsonb` does not keep key order, so the served bytes are rebuilt as canonical JSON (sorted keys) and
+compared with the stored SHA-256 before use.
+
+`M012_PublishingStatus`: a transaction that sets `kw.publishing` can change `status` without
+touching `updated_at` or the draft revision. Only publishing uses it.
 
 ### Achievements (`M009_Achievements`)
 

@@ -1,5 +1,5 @@
 {
-  "originHash" : "218beb3cb54dee5cd9f45bcbeae0d2abb60c1fd0f3ad46b02fb7cabb2f9df069",
+  "originHash" : "3abf701ee9300a52c05c76eaa261f9830e6c59f4fe866f56913d492b527d6686",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -56,6 +56,15 @@
       }
     },
     {
+      "identity" : "jmespath.swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jmespath/jmespath.swift.git",
+      "state" : {
+        "revision" : "7b8e32f1d38028c2fd640d6fd45b233707a17489",
+        "version" : "1.2.0"
+      }
+    },
+    {
       "identity" : "jwt",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/vapor/jwt.git",
@@ -107,6 +116,24 @@
       "state" : {
         "revision" : "1a10ccea61e4248effd23b6e814999ce7bdf0ee0",
         "version" : "4.9.3"
+      }
+    },
+    {
+      "identity" : "soto",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/soto-project/soto.git",
+      "state" : {
+        "revision" : "485f4fd023507d0411033b42e96ff3a5ad6c3d77",
+        "version" : "7.18.1"
+      }
+    },
+    {
+      "identity" : "soto-core",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/soto-project/soto-core.git",
+      "state" : {
+        "revision" : "ec5350a06db69bb5861d2805e490c421ce7707a0",
+        "version" : "7.18.1"
       }
     },
     {

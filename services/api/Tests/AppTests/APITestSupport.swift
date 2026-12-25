@@ -19,6 +19,9 @@ struct API {
     static func run(_ configure: (inout AppConfig) -> Void = { _ in }, _ body: (API) async throws -> Void) async throws {
         let url = try #require(DatabaseTestSupport.url)
         var config = AppConfig.test(databaseURL: url, timeout: 5)
+        let files = FileManager.default.temporaryDirectory.appending(path: "kw-storage-mock-\(UUID().uuidString)").path()
+        defer { try? FileManager.default.removeItem(atPath: files) }
+        config.storage = .localMock(directory: files, baseURL: "http://localhost:8080")
         configure(&config)
         try await DatabaseTestSupport.withDatabase(migrate: true, config: config) { app, sql in
             try await body(API(app: app, sql: sql))
@@ -45,7 +48,7 @@ struct API {
 
     private static let schemas = SchemaCache()
 
-    /// Sends a request. `schema` names the expected success body; errors must match `Error`.
+    /// Sends a request. `schema` names the expected body; errors without one must match `Error`.
     @discardableResult
     func send(
         _ method: HTTPMethod, _ path: String, _ body: Any? = nil, schema: String? = nil, ifMatch: String? = nil, headers extra: HTTPHeaders = [:],
@@ -63,7 +66,7 @@ struct API {
         let reply = Reply(status: response.status, headers: response.headers, data: Data(buffer: response.body))
         #expect(reply.status == status, "\(method) \(path): \(String(decoding: reply.data, as: UTF8.self))", sourceLocation: sourceLocation)
 
-        if reply.status.code >= 400 {
+        if reply.status.code >= 400, schema == nil {
             try Self.validate(reply.data, "Error", "\(method) \(path)", sourceLocation)
             #expect(reply.json["requestId"] as? String == reply.headers.first(name: "X-Request-ID"), sourceLocation: sourceLocation)
         } else if let schema {
@@ -74,10 +77,10 @@ struct API {
             } else {
                 try Self.validate(reply.data, schema, "\(method) \(path)", sourceLocation)
             }
-            if let revision = reply.json["revision"] as? Int {
+            if path.hasPrefix("admin/"), let revision = reply.json["revision"] as? Int {
                 #expect(reply.etag == "\"\(revision)\"", sourceLocation: sourceLocation)
             }
-        } else if reply.status == .noContent {
+        } else if reply.status == .noContent || reply.status == .notModified {
             #expect(reply.data.isEmpty, sourceLocation: sourceLocation)
         } else {
             Issue.record("Name the schema of \(method) \(path)", sourceLocation: sourceLocation)
@@ -110,7 +113,47 @@ struct API {
 
     func count(_ query: String) async throws -> Int { try await DatabaseTestSupport.count(sql, query) }
 
-    /// Registers a `ready` asset directly (uploads arrive with B3).
+    /// Runs the upload flow the way Studio does. `declaring` overrides fields of the intent.
+    func upload(_ data: Data, _ mimeType: String, declaring extra: [String: Any] = [:]) async throws -> Reply {
+        var intent: [String: Any] = ["kind": mimeType == "audio/mpeg" ? "audio" : "image", "mimeType": mimeType, "byteSize": data.count, "sha256": SHA256Hex.of(data)]
+        intent.merge(extra) { $1 }
+        let created = try await send(.POST, "admin/assets/upload-intents", intent, schema: "UploadIntent", expect: .created).json
+        let status = try await put(data, to: try #require(created["uploadUrl"] as? String), headers: try #require(created["uploadHeaders"] as? [String: String]))
+        #expect(status == .ok)
+        let id = try #require((created["asset"] as? [String: Any])?["id"] as? String)
+        return try await send(.POST, "admin/assets/\(id)/complete", schema: "Asset")
+    }
+
+    /// PUTs to an upload URL of the storage mock.
+    func put(_ data: Data, to url: String, headers: [String: String] = [:]) async throws -> HTTPStatus {
+        try await app.testing().sendRequest(.PUT, String(url.dropFirst("http://localhost:8080/".count)), headers: HTTPHeaders(headers.map { ($0, $1) }), body: ByteBuffer(data: data)).status
+    }
+
+    /// Downloads a public file from the storage mock.
+    func download(_ url: String) async throws -> Data? {
+        let response = try await app.testing().sendRequest(.GET, String(url.dropFirst("http://localhost:8080/".count)))
+        return response.status == .ok ? Data(buffer: response.body) : nil
+    }
+
+    func uploadSeedRecordings() async throws -> SeedImporter.Count {
+        try await SeedRecordings(database: app.db, storage: try app.assetStorage).upload(from: LegacyContent.appRoot)
+    }
+
+    /// Seed content, recordings and version 1, as `App seed --recordings … --publish` leaves them.
+    func publishSeed() async throws {
+        _ = try await importSeed()
+        _ = try await uploadSeedRecordings()
+        guard case .published = try await PublishingService(database: app.db, storage: try app.assetStorage, context: ChangeContext(actor: .command)).publish(.init(notes: "Seed")) else {
+            Issue.record("The seed could not be published"); return
+        }
+    }
+
+    /// A real recording from the released app.
+    static func recording(_ path: String = "Vegetables/brinjal") throws -> Data {
+        try Data(contentsOf: LegacyContent.appRoot.appending(path: "SoundResource/\(path).mp3"))
+    }
+
+    /// Registers a `ready` asset directly, without a file.
     func readyAsset(_ kind: String, status: String = "ready") async throws -> String {
         let id = UUID(), mime = kind == "audio" ? "audio/mpeg" : "image/png"
         try await sql.raw("""

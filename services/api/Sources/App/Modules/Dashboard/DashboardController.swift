@@ -1,18 +1,6 @@
 import SQLKit
 import Vapor
 
-/// Contract `Publication`.
-struct Publication: Codable, Sendable {
-    var version: Int
-    var publishedAt: Date
-    var publishedBy: EntityID
-    var notes: String
-    var packageSha256: String
-    var manifestSha256: String
-    @ExplicitNull var rolledBackFromVersion: Int?
-    var isActive: Bool
-}
-
 /// Contract `Dashboard`: counts read from the database, nothing estimated.
 struct Dashboard: Codable, Sendable {
     var wordCount: Int
@@ -37,11 +25,9 @@ struct DashboardController: RouteCollection {
                     'activeVersion', (SELECT version FROM content_publications WHERE is_active),
                     'assetsPendingCount', (SELECT count(*) FROM assets WHERE status IN ('pendingUpload', 'processing')),
                     'recentPublications', (SELECT coalesce(jsonb_agg(doc ORDER BY version DESC), '[]') FROM (
-                        SELECT p.version, jsonb_build_object(
-                            'version', p.version, 'publishedAt', \(unsafeRaw: SQLText.timestamp("p.published_at")), 'publishedBy', p.published_by, 'notes', p.notes,
-                            'packageSha256', v.package_sha256, 'manifestSha256', v.manifest_sha256, 'rolledBackFromVersion', v.rolled_back_from_version, 'isActive', p.is_active) AS doc
+                        SELECT p.version, \(Publication.document) AS doc
                         FROM content_publications p JOIN content_versions v ON v.version = p.version
-                        WHERE p.published_by IS NOT NULL ORDER BY p.version DESC LIMIT 10) recent)
+                        ORDER BY p.version DESC LIMIT 10) recent)
                 )::text AS doc
                 """)
             guard let dashboard = rows.first else { throw Abort(.internalServerError) }

@@ -2,18 +2,24 @@ import Fluent
 import SQLKit
 import Vapor
 
-/// `App seed --from ../../contracts/seed`
+/// `App seed --from ../../contracts/seed --recordings ../../KashirWords --publish`
 ///
-/// Imports the canonical seed package (ADR-0003) into the draft. Safe to run again: items that
-/// already exist are left exactly as they are, so edits made in Studio are never overwritten.
+/// Imports the canonical seed package (ADR-0003) into the draft, uploads the released app's
+/// recordings and publishes version 1. Safe to run again: items that already exist are left exactly
+/// as they are, so edits made in Studio are never overwritten, and it only ever publishes when
+/// nothing has been published yet.
 struct SeedCommand: AsyncCommand {
     struct Signature: CommandSignature {
         @Option(name: "from", help: "Directory with content-package.json and recordings.json (default: ../../contracts/seed)")
         var directory: String?
+        @Option(name: "recordings", help: "The app's source folder, which contains SoundResource/. Several, separated by commas: the first that exists is used")
+        var recordings: String?
+        @Flag(name: "publish", help: "Publish version 1 if nothing has been published yet")
+        var publish: Bool
         init() {}
     }
 
-    let help = "Imports the 61 legacy words, categories, lessons and audio metadata as drafts"
+    let help = "Imports the 61 legacy words, categories, lessons and recordings"
 
     func run(using context: CommandContext, signature: Signature) async throws {
         let directory = signature.directory ?? "../../contracts/seed"
@@ -22,8 +28,34 @@ struct SeedCommand: AsyncCommand {
         for (name, count) in result.counts {
             context.console.info("\(name): \(count.created) created, \(count.existing) already present")
         }
-        if result.pendingAssets > 0 {
-            context.console.warning("\(result.pendingAssets) recordings are registered but not in object storage yet; the upload arrives with B3.")
+        if let recordings = signature.recordings {
+            let candidates = recordings.split(separator: ",").map { URL(fileURLWithPath: String($0), isDirectory: true) }
+            guard let folder = candidates.first(where: { FileManager.default.fileExists(atPath: $0.appendingPathComponent("SoundResource").path) }) else {
+                throw CommandFailure("No SoundResource folder in \(recordings). Pass the app's source folder with --recordings.")
+            }
+            let uploaded = try await SeedRecordings(database: context.application.db, storage: context.application.assetStorage).upload(from: folder)
+            context.console.info("recordings: \(uploaded.created) uploaded, \(uploaded.existing) already in storage")
+        } else if result.pendingAssets > 0 {
+            context.console.warning("\(result.pendingAssets) recordings are not in object storage. Pass --recordings to upload them.")
+        }
+        if signature.publish { try await publishFirstVersion(context) }
+    }
+
+    private func publishFirstVersion(_ context: CommandContext) async throws {
+        let database = context.application.db
+        guard try await PublishingService.history(database.sql, limit: 1).isEmpty else {
+            context.console.info("publication: already published, nothing to do")
+            return
+        }
+        let service = PublishingService(database: database, storage: try context.application.assetStorage, context: ChangeContext(actor: .command))
+        switch try await service.publish(PublishRequest(notes: "Content of the released app")) {
+        case .published(let publication):
+            context.console.info("publication: version \(publication.version) is live")
+        case .invalid(let report):
+            // Someone's edits are in the way. That is theirs to fix in Studio; the import itself is fine.
+            let errors = report.issues.filter { $0.severity == .error }
+            context.console.warning("publication: not published, the draft has \(errors.count) problems. Fix them in Studio and publish there.")
+            for issue in errors.prefix(10) { context.console.warning("  \(issue.entityType ?? "") \(issue.entityId?.description ?? ""): \(issue.message)") }
         }
     }
 }
@@ -114,7 +146,7 @@ struct SeedImporter {
             }
 
             try await importing("assets", package.assets, table: "assets", id: \.id) { asset in
-                // `pendingUpload` is the truth until the bytes are in object storage (B3).
+                // `pendingUpload` is the truth until `SeedRecordings` has put the bytes in storage.
                 try await sql.raw("""
                     INSERT INTO assets (id, legacy_key, kind, mime_type, byte_size, sha256, object_key, original_filename)
                     VALUES (\(bind: asset.id.uuid), \(bind: asset.legacyKey), \(bind: asset.kind), \(bind: asset.mimeType), \(bind: asset.byteSize), \(bind: asset.sha256),
@@ -207,6 +239,44 @@ struct SeedImporter {
                 count.created += 1
                 try await audit.record("entitlementConfiguration.imported", .entitlementConfiguration, id: EntityID(try row.decode(column: "entitlement_id", as: UUID.self)), after: ["productId": product.productId], context: context)
             }
+        }
+        return count
+    }
+}
+
+/// Puts the released app's recordings into object storage, from the original files.
+struct SeedRecordings {
+    let database: any Database
+    let storage: AssetStorage
+
+    /// Uploads what is missing, also when only the storage was emptied. Every file is verified like
+    /// an editor's upload; a file that does not match its registered SHA-256 stops the import.
+    func upload(from folder: URL) async throws -> SeedImporter.Count {
+        struct Row: Decodable { var id: EntityID; var path: String }
+        let rows = try await database.sql.documents(Row.self, """
+            SELECT jsonb_build_object('id', id, 'path', legacy_key)::text AS doc FROM assets WHERE legacy_key IS NOT NULL ORDER BY legacy_key
+            """)
+        var count = SeedImporter.Count()
+        for row in rows {
+            guard let asset = try await AssetRepository(sql: database.sql).find(row.id) else { continue }
+            if asset.status == .ready, try await storage.objects.byteSize(of: asset.objectKey) == asset.byteSize {
+                count.existing += 1
+                continue
+            }
+            guard let data = FileManager.default.contents(atPath: folder.appendingPathComponent(row.path).path) else {
+                throw CommandFailure("Cannot read \(row.path) in \(folder.path)")
+            }
+            guard case .verified(let info) = AssetVerification.verify(data, byteSize: asset.byteSize, sha256: asset.sha256, type: asset.mimeType) else {
+                throw CommandFailure("\(row.path) is not the recording that contracts/seed describes")
+            }
+            try await storage.objects.write(data, to: asset.objectKey, contentType: asset.mimeType.rawValue)
+            if asset.status != .ready {
+                try await database.transaction { database in
+                    try await AssetRepository(sql: database.sql).markReady(asset.id, info)
+                    try await AuditLog(sql: database.sql).record("asset.verified", .asset, id: asset.id, before: ["status": asset.status.rawValue], after: ["status": "ready"], context: ChangeContext(actor: .command))
+                }
+            }
+            count.created += 1
         }
         return count
     }

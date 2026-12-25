@@ -9,11 +9,11 @@ extension Contract.Example: CustomTestStringConvertible {}
 
 @Suite("Contract: openapi.yaml, schemas and examples")
 struct ContractTests {
-    @Test("openapi.yaml is OpenAPI 3.1 at 1.0.0-rc.1 and every $ref resolves")
+    @Test("openapi.yaml is OpenAPI 3.1 at 1.0.0-rc.2 and every $ref resolves")
     func openAPIRefsResolve() throws {
         #expect(Contract.openAPI["openapi"] as? String == "3.1.0")
         let info = try #require(Contract.openAPI["info"] as? [String: Any])
-        #expect(info["version"] as? String == "1.0.0-rc.1")
+        #expect(info["version"] as? String == "1.0.0-rc.2")
         for ref in Set(Contract.refs(in: Contract.openAPI)) {
             #expect(ref.hasPrefix("#/"), "External ref \(ref)")
             var node: Any = Contract.openAPI

@@ -87,6 +87,11 @@ struct APIErrorMiddleware: AsyncMiddleware {
             status = .conflict
             code = "conflict"
             message = "Another item already uses one of these values"
+        case let error as StorageUnavailable:
+            request.logger.error("Object storage failed", metadata: ["error": "\(String(reflecting: error.underlying))"])
+            status = .serviceUnavailable
+            code = "unavailable"
+            message = "File storage is not available right now. Try again."
         case let abort as any AbortError:
             status = abort.status
             code = Self.code(for: abort.status)
