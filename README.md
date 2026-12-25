@@ -34,12 +34,11 @@ _To be written by the Backend stream (M0)._
 
 Next.js admin app in [`apps/studio/`](apps/studio/README.md) — a standalone pnpm project
 ([ADR-0006](docs/DECISIONS/ADR-0006-studio-standalone-package-and-toolchain.md)).
-Status: S4 — sign-in ([ADR-0007](docs/DECISIONS/ADR-0007-studio-session-and-mock-mode.md)),
-dashboard, words, categories, lessons, learning paths
+Status: S5 — sign-in ([ADR-0007](docs/DECISIONS/ADR-0007-studio-session-and-mock-mode.md)),
+dashboard, words, categories, lessons, learning paths, publishing, version history, audit log
 ([editor workflow](docs/CONTENT_WORKFLOW.md)) and audio/image uploads
-([ADR-0016](docs/DECISIONS/ADR-0016-studio-asset-upload-pipeline.md)). Works with the local API
-(`STUDIO_API_BASE_URL=http://localhost:8080/v1`), except assets and reward values, which the API
-serves from Backend B3 on. Without a backend, use the opt-in mock: `STUDIO_API_MODE=mock` (shows a
+([ADR-0016](docs/DECISIONS/ADR-0016-studio-asset-upload-pipeline.md)). Works with the local
+API (`STUDIO_API_BASE_URL=http://localhost:8080/v1`); uploads and publishing need Backend B3. Without a backend, use the opt-in mock: `STUDIO_API_MODE=mock` (shows a
 "MOCK DATA" banner). Requires Node.js ≥ 24.15 and pnpm 10.
 
 ```bash

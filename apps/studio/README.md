@@ -7,7 +7,7 @@ Source of truth: [`docs/MASTER_BUILD_PLAN.md`](../../docs/MASTER_BUILD_PLAN.md) 
 mock mode: [ADR-0007](../../docs/DECISIONS/ADR-0007-studio-session-and-mock-mode.md); components:
 [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 
-**Status: milestone S4 (lessons + learning paths), on contract 1.0.0-rc.2.** Sign-in with httpOnly sessions and refresh
+**Status: milestone S5 (publishing), on contract 1.0.0-rc.2.** Sign-in with httpOnly sessions and refresh
 rotation, role-aware navigation, the dashboard (real counts), the words list (search, filters,
 pagination), the word editor (written forms per script, verification, translations, categories,
 notes, duplicate warnings, live preview, revision conflicts) and category management (create,
@@ -17,10 +17,11 @@ image preview, primary image, replace-as-new-version, alt text, and an asset lib
 ([ADR-0016](../../docs/DECISIONS/ADR-0016-studio-asset-upload-pipeline.md)). Lessons
 have a list and a builder (ordered words, exercise sequence, reward selection, quality warnings,
 preview), and learning paths have an editor for units, lesson order and map location keys.
-Publishing is shown disabled and labelled "Not yet implemented". Sign-in, dashboard, words,
-categories, lessons and learning paths are tested against the real API (Backend B2, see
-[Backend integration tests](#backend-integration-tests)). Assets and reward values have been
-exercised only against the mock: the API serves them from Backend B3 on. Editor workflow:
+Publishing has a draft check with links to
+each problem, a publish confirmation with notes, version history and rollback, and there is an audit
+log. All of this is tested against the real API with object storage (Backend B3, see
+[Backend integration tests](#backend-integration-tests)). Not yet implemented: category
+illustrations and type-specific exercise settings. Editor workflow:
 [docs/CONTENT_WORKFLOW.md](../../docs/CONTENT_WORKFLOW.md).
 
 ## Requirements
@@ -57,7 +58,7 @@ An invalid configuration is reported with every problem listed.
 ### Mock mode
 
 `STUDIO_API_MODE=mock` answers `/auth/*`, `/admin/dashboard`, `/admin/words*`,
-`/admin/categories*`, `/admin/assets*`, `/admin/lessons*`, `/admin/learning-paths*` and
+`/admin/categories*`, `/admin/assets*`, `/admin/lessons*`, `/admin/learning-paths*`, `/admin/content/*`, `/admin/audit-log` and
 `/config/rewards` in-process from `lib/mocks/`, with a "MOCK DATA" banner on every page. Every other
 endpoint answers `501`. It is not a backend integration.
 
@@ -75,24 +76,26 @@ endpoint answers `501`. It is not a backend integration.
 data** and expects a freshly seeded database, so never point it at one somebody uses:
 
 1. Start an API with a new, migrated and seeded database (see `infra/local-development/`).
+   `App seed` needs `--recordings` and `--publish`, and the storage bucket must allow `PUT` from
+   `http://localhost:3102`.
 2. Create `publisher@` and `contentEditor@studio-it.test` with `App create-admin`,
    all with one throwaway password.
 3. `pnpm build`, then run it with `STUDIO_IT_API_URL` (including `/v1`) and `STUDIO_IT_PASSWORD` set.
 
 ## Scripts
 
-| Command                             | What it does                                                                                                                                    |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                          | Dev server on port 3000                                                                                                                         |
-| `pnpm build` / `pnpm start`         | Production build / serve on port 3000                                                                                                           |
-| `pnpm lint`                         | ESLint (Next.js core-web-vitals + TypeScript + Prettier compat), zero warnings                                                                  |
-| `pnpm typecheck`                    | `next typegen` + `tsc --noEmit` (strict)                                                                                                        |
-| `pnpm test`                         | Vitest unit/component tests (`tests/unit`)                                                                                                      |
-| `pnpm test:e2e`                     | Playwright against the production build on port 3100 (run `pnpm build` first; first time: `pnpm exec playwright install --only-shell chromium`) |
-| `pnpm test:e2e:backend`             | Playwright against a real API on a throwaway database (see above)                                                                               |
-| `pnpm format` / `pnpm format:check` | Prettier (with Tailwind class sorting)                                                                                                          |
-| `pnpm gen:api`                      | Regenerate `lib/api/schema.d.ts` from `contracts/openapi.yaml`                                                                                  |
-| `pnpm gen:api:check`                | Fail if the committed API types differ from the contract                                                                                        |
+| Command                             | What it does                                                                                                                                                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                          | Dev server on port 3000                                                                                                                                         |
+| `pnpm build` / `pnpm start`         | Production build / serve on port 3000                                                                                                                           |
+| `pnpm lint`                         | ESLint (Next.js core-web-vitals + TypeScript + Prettier compat), zero warnings                                                                                  |
+| `pnpm typecheck`                    | `next typegen` + `tsc --noEmit` (strict)                                                                                                                        |
+| `pnpm test`                         | Vitest unit/component tests (`tests/unit`)                                                                                                                      |
+| `pnpm test:e2e`                     | Playwright against the production build on ports 3100, 3101 and 3103 (run `pnpm build` first; first time: `pnpm exec playwright install --only-shell chromium`) |
+| `pnpm test:e2e:backend`             | Playwright against a real API on a throwaway database (see above)                                                                                               |
+| `pnpm format` / `pnpm format:check` | Prettier (with Tailwind class sorting)                                                                                                                          |
+| `pnpm gen:api`                      | Regenerate `lib/api/schema.d.ts` from `contracts/openapi.yaml`                                                                                                  |
+| `pnpm gen:api:check`                | Fail if the committed API types differ from the contract                                                                                                        |
 
 Run `pnpm gen:api` after every contract merge and commit the result. A resulting type error is a
 contract signal — fix the code, never silence it with `any`.
@@ -113,6 +116,8 @@ features/categories/      categories table, form dialog, row actions, Server Act
 features/dashboard/       dashboard figures
 features/lessons/         lessons list, builder, word picker, schema and warnings, preview
 features/learning-paths/  path editor, model (validation, warnings), Server Action
+features/publishing/      draft check, publish and rollback dialogs, version history, Server Actions
+features/audit/           audit log table and filters
 features/assets/          upload hook/button, audio and image panels, asset library, Server Actions
 lib/assets/               upload policy, byte-level type/dimension/duration parsing, SHA-256, XHR PUT
 features/navigation/      navigation model (milestone + roles per section)

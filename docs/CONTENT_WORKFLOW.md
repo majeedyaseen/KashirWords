@@ -7,7 +7,7 @@
 ## Editor side (Studio)
 
 Status: words, categories, the dashboard (S2), audio/image uploads (S3), lessons and learning paths
-(S4) exist. Validation and publishing (S5) are shown in Studio as "Not yet implemented".
+(S4), checking, publishing, rollback and the audit log (S5) exist.
 
 ### Golden rule
 
@@ -85,6 +85,21 @@ conversion or pronunciation. Every written form is typed by a person from a veri
 - Nothing is saved until **Save learning paths**, which replaces the path's title, units
   and lesson order in one step.
 - Removing a unit does not delete its lessons; Studio warns about lessons that are in no unit.
+
+### Publishing
+
+1. **Check.** The Publishing page checks the whole draft each time it opens; _Check again_ repeats it.
+   Every problem links to the item. Everyone may check.
+   - **Errors** block publishing: something learners can reach from a learning path is incomplete
+     (no audio, no verified or legacy written form, no exercises, an archived reference…).
+   - **Warnings** do not: unfinished items outside the learning paths are left out and stay drafts.
+2. **Publish** (Reviewer/Publisher, Super Admin). Write what changed and confirm. Learners get the
+   whole draft as one new version, which never changes. If anyone edited the draft after your check,
+   Studio refuses: check again, then publish.
+3. **Roll back** from the version history. The old content goes live under a new version number. The
+   draft keeps your later edits, so fix it before publishing again, or they return.
+
+The **Audit log** (Reviewer/Publisher, Super Admin) lists who changed what, by kind or per item.
 
 ### Dashboard
 
