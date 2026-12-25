@@ -218,6 +218,9 @@ private struct SummaryPage: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Two lines on every card when any name has several words, so none is cut off and the cards stay level.
+    private var nameLines: Int { finish.words.contains { ($0.preferredForm ?? "").contains(" ") } ? 2 : 1 }
+
     private var wordShelf: some View {
         VStack(alignment: .leading, spacing: KWSpace.s) {
             Text("Words in this lesson").font(KWType.heading).accessibilityAddTraits(.isHeader)
@@ -227,7 +230,8 @@ private struct SummaryPage: View {
                     Button { play?() } label: {
                         VStack(spacing: KWSpace.xs) {
                             if word.visual != nil { WordIllustration(word: word, size: 52) }
-                            Text(word.preferredForm ?? "").font(KWType.label).lineLimit(1).minimumScaleFactor(0.6)
+                            Text(word.preferredForm ?? "").font(KWType.label).multilineTextAlignment(.center)
+                                .lineLimit(nameLines, reservesSpace: true).minimumScaleFactor(0.6)
                             Text(word.english).font(KWType.caption).lineLimit(1).minimumScaleFactor(0.6)
                         }
                         .padding(KWSpace.s)
