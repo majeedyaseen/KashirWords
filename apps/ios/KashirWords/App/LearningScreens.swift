@@ -61,6 +61,7 @@ struct ReadyView: View {
                 }
             }
         }
+        .environment(\.sheenAccent, SheenPheran(avatarId: session.profile.avatarId).color)
         .onAppear {
             if session.profile.mode == nil && !session.content.features.learnerModePicker {
                 session.setMode(.picture)

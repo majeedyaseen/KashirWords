@@ -5,13 +5,17 @@ struct RidgeJourney: View {
     var units: [PathUnit]
     var wordsById: [UUID: LexiconWord]
     var showsPlusBadge = false
+    /// The unit Sheen stands on, marking where the learner is.
+    var companionUnit: UUID?
+    var companion: SheenMascot?
     var onPlay: (PathLesson) -> Void
 
     var body: some View {
         VStack(spacing: -RidgeUnit.rise) {
             ForEach(Array(units.enumerated()), id: \.element.id) { index, unit in
                 RidgeUnit(unit: unit, index: index, previousTitle: index > 0 ? units[index - 1].title : nil,
-                          isLast: index == units.count - 1, wordsById: wordsById, showsPlusBadge: showsPlusBadge, onPlay: onPlay)
+                          isLast: index == units.count - 1, wordsById: wordsById, showsPlusBadge: showsPlusBadge,
+                          companion: unit.id == companionUnit ? companion : nil, onPlay: onPlay)
                     .id(unit.id)
             }
         }
@@ -27,6 +31,7 @@ private struct RidgeUnit: View {
     var isLast: Bool
     var wordsById: [UUID: LexiconWord]
     var showsPlusBadge: Bool
+    var companion: SheenMascot?
     var onPlay: (PathLesson) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -53,7 +58,10 @@ private struct RidgeUnit: View {
                 .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 if unit.isUnlocked {
-                    if let picture, !typeSize.isAccessibilitySize {
+                    if let companion, !typeSize.isAccessibilitySize {
+                        // Sheen stands on the first lesson row.
+                        companion.padding(.bottom, -KWSpace.l - 6).padding(.top, -KWSpace.xl)
+                    } else if let picture, !typeSize.isAccessibilitySize {
                         WordIllustration(word: picture, size: 84).accessibilityHidden(true)
                     }
                 } else {

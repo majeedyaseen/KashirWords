@@ -17,11 +17,12 @@ that rely on flat colour and large type.
 - Answers are white tiles; the one main action is an ink block. No textures, shadows or gradients.
 - A word's picture is the `visual` from the content (emoji, numeral or colour), drawn as an image.
   The hand-drawn pictures that covered it are removed.
-- The mascot no longer appears on home, in questions or in the celebration.
+- The mascot is redrawn with flat fills and one ink outline, keeping its poses and choreography. It
+  marks the learner's place on home and takes part in rewards, but never appears in a question.
 
 ## Consequences
 - Ink on every location colour has at least 6:1 contrast, checked by a unit test.
 - `locationKey` values and their fallback (ADR-0012) are unchanged; a new location needs a colour.
 - `AdventureMapView`, the scenes and the markers are only reachable from the Debug gallery. Removing
-  them, and the mascot's future, are open owner decisions.
+  them is an open owner decision.
 - The launch screen and app icon still have the earlier look.

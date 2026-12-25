@@ -87,6 +87,7 @@ private struct SummaryPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: KWSpace.l) {
+                if !typeSize.isAccessibilitySize { SheenMascot(state: .celebrating, size: 104).accessibilityHidden(true) }
                 VStack(spacing: KWSpace.xs) {
                     HeroText("You did it").accessibilityAddTraits(.isHeader)
                     Text(finish.pathFinished ? "You finished the whole path!" : outcome.isPerfect ? "\(finish.lessonTitle), every answer right" : finish.lessonTitle)
@@ -439,6 +440,8 @@ private struct PlaceRevealPage: View {
     var place: LessonFinish.OpenedPlace
     var cues: any CuePlaying
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var arrived = false
 
     var body: some View {
         GeometryReader { geo in
@@ -446,6 +449,11 @@ private struct PlaceRevealPage: View {
                 VStack(alignment: .leading, spacing: KWSpace.l) {
                     Text("A new place is open").font(KWType.display).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: KWSpace.xl)
+                    if !typeSize.isAccessibilitySize {
+                        SheenMascot(state: .lookingAround, size: 150)
+                            .modifier(Entrance(shown: arrived))
+                            .accessibilityHidden(true)
+                    }
                     HeroText(place.kind.title, size: 64, lines: 2)
                     Text("Next you will learn: \(place.unitTitle)").font(KWType.heading)
                 }
@@ -458,6 +466,7 @@ private struct PlaceRevealPage: View {
             if !reduceMotion { try? await Task.sleep(for: .seconds(0.6)) }
             guard !Task.isCancelled else { return }
             cues.play(.placeOpened)
+            arrived = true
         }
     }
 }

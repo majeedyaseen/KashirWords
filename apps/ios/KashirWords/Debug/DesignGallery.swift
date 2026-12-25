@@ -51,7 +51,7 @@ struct DesignGallery: View {
         }
         .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(KW.sky.opacity(0.5))
+        .background(BlockTheme(.snowyMountains).ground)
     }
 
     private func scenes(_ kinds: [EnvironmentKind]) -> some View {

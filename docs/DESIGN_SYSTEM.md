@@ -30,14 +30,18 @@ Code: `apps/ios/KashirWords/DesignSystem`. The reasons are in ADR-0017.
 | `himalayanAdventure` | B09AFF |
 
 ## Mascot: Sheen
-Shown on Profile, while a lesson loads and when leaving a lesson; not on home, in questions or in
-rewards (ADR-0017).
+A snow-leopard cub: white, one thick ink outline, round spots and a ringed tail. The ink pheran has a
+mountain ridge along its hem. The ridge, the cuffs and the chinar leaf behind the ear take the colour
+the learner picks (`SheenPheran`, read from `\.sheenAccent`). Only flat fills: no gradients.
 
-A snow-leopard cub in a saffron pheran with a chinar leaf behind one ear. `MascotPose` lists every
-joint; `MascotState.timeline` holds hand-tuned keyframes (one-shot intro, then a seamless loop);
-`SheenRig` draws a pose. Blinking is layered on top.
-
+`MascotPose` lists every joint; `MascotState.timeline` holds hand-tuned keyframes (one-shot intro,
+then a seamless loop); `SheenRig` draws a pose. Blinking is layered on top.
 States: idle, lookingAround, waving, thinking, surprised, encouraging, jumping, dancing, celebrating.
+
+Where Sheen appears: first launch, standing on the current place on home (celebrating a finished
+lesson), the profile button and Profile, the celebration, a new place, loading and leaving a lesson.
+Never in a question, where the word is the only picture, and not at accessibility text sizes on
+screens where the space is needed for text.
 
 ## Locations
 `EnvironmentKind` raw values are the `locationKey`s the app understands. An unknown or missing key

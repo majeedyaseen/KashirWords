@@ -148,6 +148,14 @@ final class VisualWorldTests: XCTestCase {
         }
     }
 
+    func testPheranColoursKeepSavedChoicesAndFallBack() {
+        // These raw values are stored in learners' profiles.
+        XCTAssertEqual(SheenPheran.allCases.map(\.rawValue), ["sheen", "lake", "pine", "chinar"])
+        XCTAssertEqual(SheenPheran(avatarId: "pine"), .pine)
+        XCTAssertEqual(SheenPheran(avatarId: "from-the-future"), .sheen)
+        XCTAssertEqual(Set(SheenPheran.allCases.map(\.title)).count, 4)
+    }
+
     func testStatesHaveDistinctStillPosesForReduceMotion() {
         let poses = MascotState.allCases.map(\.timeline.stillPose)
         for (index, pose) in poses.enumerated() {

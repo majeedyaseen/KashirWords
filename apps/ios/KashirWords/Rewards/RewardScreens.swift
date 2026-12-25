@@ -3,6 +3,7 @@ import SwiftUI
 struct ModeWelcomeView: View {
     @ObservedObject var session: LearningSession
     @State private var selection: LearnerMode?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -12,7 +13,14 @@ struct ModeWelcomeView: View {
                     .accessibilityLabel("Kashir Words")
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, KWSpace.xxl)
-                Text("How do you want to learn?").font(KWType.title)
+                HStack(alignment: .bottom, spacing: KWSpace.s) {
+                    Text("How do you want to learn?").font(KWType.title).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    if !typeSize.isAccessibilitySize {
+                        // Sheen stands on the first choice.
+                        SheenMascot(state: selection == nil ? .waving : .jumping, size: 112).padding(.bottom, -KWSpace.xl - 7).padding(.top, -64)
+                    }
+                }
                 VStack(spacing: KWSpace.m) {
                     ForEach(LearnerMode.allCases) { mode in choice(mode) }
                 }
@@ -96,7 +104,7 @@ struct ProfileScreen: View {
                                 Text("Progress stays on this iPhone.").font(KWType.label)
                             }
                             Spacer(minLength: 0)
-                            SheenMascot(mood: .happy, size: 104, accent: accent(session.profile.avatarId))
+                            SheenMascot(mood: .happy, size: 116, waves: true, accent: SheenPheran(avatarId: session.profile.avatarId).color)
                         }
                         statGrid
                         SoftCard {
@@ -117,18 +125,19 @@ struct ProfileScreen: View {
                                 Text("Sheen’s pheran")
                                     .font(KWType.title)
                                 HStack(spacing: 10) {
-                                    ForEach(["sheen", "lake", "pine", "chinar"], id: \.self) { id in
+                                    ForEach(SheenPheran.allCases) { pheran in
+                                        let chosen = SheenPheran(avatarId: session.profile.avatarId) == pheran
                                         Button {
-                                            session.setAvatar(id)
+                                            session.setAvatar(pheran.rawValue)
                                         } label: {
                                             Circle()
-                                                .fill(accent(id))
+                                                .fill(pheran.color)
                                                 .frame(width: 44, height: 44)
                                                 .padding(5)
-                                                .overlay(Circle().strokeBorder(KW.ink, lineWidth: session.profile.avatarId == id ? 3 : 0))
+                                                .overlay(Circle().strokeBorder(KW.ink, lineWidth: chosen ? 3 : 0))
                                         }
-                                        .accessibilityLabel("Pheran \(id)")
-                                        .accessibilityAddTraits(session.profile.avatarId == id ? .isSelected : [])
+                                        .accessibilityLabel("\(pheran.title) pheran")
+                                        .accessibilityAddTraits(chosen ? .isSelected : [])
                                         .buttonStyle(ChoicePressStyle())
                                     }
                                 }
@@ -240,15 +249,6 @@ struct ProfileScreen: View {
                 Text("Words are always spoken.").font(.subheadline).foregroundStyle(KW.ink.opacity(0.7))
             }
             .tint(KW.ink)
-        }
-    }
-
-    private func accent(_ id: String) -> Color {
-        switch id {
-        case "lake": return KW.lake
-        case "pine": return KW.pine
-        case "chinar": return KW.chinar
-        default: return KW.saffron
         }
     }
 

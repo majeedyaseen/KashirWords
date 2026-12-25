@@ -8,6 +8,9 @@ struct JourneyHomeView: View {
     @State private var route: PathLesson?
     @State private var showProfile = false
     @State private var showGoal = false
+    /// Sheen celebrates a finished lesson for a moment.
+    @State private var cheerUnit: UUID?
+    private var cheering: Bool { cheerUnit != nil }
     /// What the map draws. It trails the profile while a lesson is open, so the trail lighting
     /// up and the mist lifting happen when the learner is back and can see them.
     @State private var shownUnits: [PathUnit] = []
@@ -32,7 +35,9 @@ struct JourneyHomeView: View {
                 VStack(spacing: 0) {
                     header
                     RidgeJourney(units: shownUnits.isEmpty ? units : shownUnits, wordsById: session.content.wordsById,
-                                 showsPlusBadge: session.content.features.subscriptions, onPlay: play)
+                                 showsPlusBadge: session.content.features.subscriptions,
+                                 companionUnit: currentUnitId, companion: SheenMascot(state: cheering ? .celebrating : .idle, size: 100, accent: accent),
+                                 onPlay: play)
                 }
             }
             .scrollIndicators(.hidden)
@@ -68,6 +73,15 @@ struct JourneyHomeView: View {
 
     // MARK: Journey updates
 
+    private var accent: Color { SheenPheran(avatarId: session.profile.avatarId).color }
+
+    /// Where Sheen stands: the unit of the next lesson as currently drawn. While the finished lesson
+    /// is celebrated Sheen stays on its unit, then walks on with the page.
+    private var currentUnitId: UUID? {
+        if let cheerUnit { return cheerUnit }
+        return nextLesson.flatMap { next in units.first { $0.lessons.contains { $0.id == next.id } }?.id }
+    }
+
     private func scrollToCurrent(_ proxy: ScrollViewProxy) {
         guard let unit = nextLesson.flatMap({ next in units.first { $0.lessons.contains { $0.id == next.id } } }) else { return }
         proxy.scrollTo(unit.id, anchor: .top)
@@ -86,6 +100,9 @@ struct JourneyHomeView: View {
         guard !shownUnits.isEmpty, shownUnits != latest else { return }
         let finished = { (units: [PathUnit]) in units.flatMap(\.lessons).filter { $0.availability == .completed }.count }
         let advanced = finished(latest) > finished(shownUnits)
+        let done = Set(shownUnits.flatMap(\.lessons).filter { $0.availability == .completed }.map(\.id))
+        if advanced { cheerUnit = latest.first { $0.lessons.contains { $0.availability == .completed && !done.contains($0.id) } }?.id }
+        defer { cheerUnit = nil }
         try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 550))
         guard !Task.isCancelled else { return }
         // 1. The finished lesson changes, the trail lights up and Sheen celebrates.
@@ -94,6 +111,7 @@ struct JourneyHomeView: View {
         try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 2200))
         guard !Task.isCancelled else { return }
         // 2. Travel on to the next lesson; 3. if its location was closed, the mist lifts there.
+        cheerUnit = nil
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 1.2)) { scrollToCurrent(proxy) }
         guard shownUnits != units else { return }
         try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 1300))
@@ -121,9 +139,9 @@ struct JourneyHomeView: View {
                 }
                 Spacer(minLength: 0)
                 Button { showProfile = true } label: {
-                    Text(displayName.prefix(1).uppercased()).font(KWType.title).foregroundStyle(KW.cream)
-                        .frame(width: 48, height: 48)
-                        .background(KW.ink, in: Circle())
+                    SheenFace(size: 46, accent: accent)
+                        .frame(width: 60, height: 60)
+                        .background(accent, in: Circle())
                 }
                 .accessibilityLabel("Profile")
                 .buttonStyle(ChoicePressStyle())
