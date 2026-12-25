@@ -14,13 +14,14 @@ Native SwiftUI learning game for children learning Kashmiri. Owned by the **iOS 
 
 ```text
 apps/ios/
-├── Config/                      # Shared/Debug/Release.xcconfig (KW_API_BASE_URL)
+├── Config/                      # Shared/Debug/Release.xcconfig (API address, sync switches)
 ├── KashirWords.xcodeproj        # single scheme: KashirWords
 ├── KashirWords/
 │   ├── App/                     # entry point, AppContainer (DI), AppModel, LearningSession
 │   ├── Configuration/           # AppConfiguration (reads Info.plist KWAPIBaseURL)
 │   ├── Content/                 # domain models, ContentRepository, legacy source, SeedIdentity
 │   ├── ContentSync/             # package store, asset cache, ContentSyncService (M2)
+│   ├── ProgressSync/            # installation identity (Keychain), events, ProgressSyncService (M6)
 │   ├── Networking/              # HTTPTransport (only URLSession use), APIClient
 │   │   └── Contract/            # Codable models matching contracts/openapi.yaml
 │   ├── Persistence/             # SwiftData progress schema + repository, V2 JSON import
@@ -35,6 +36,7 @@ apps/ios/
 │   ├── SoundResource/           # the 61 legacy MP3 recordings (folder reference)
 │   ├── Legacy/                  # old UIKit app, kept for reference, not compiled or bundled
 │   └── Assets.xcassets
+├── Tools/                       # render-brand-art.sh: draws the app icon and launch artwork
 ├── KashirWordsTests/
 └── KashirWordsUITests/
 ```
@@ -56,14 +58,19 @@ Run only the unit tests with `-only-testing:KashirWordsTests`. To run the app, o
 
 `KW_API_BASE_URL` is set per build configuration in `Config/` and read at runtime as
 `AppConfiguration.apiBaseURL`. Debug uses the local dev API (`http://localhost:8080/v1`);
-Release is empty, which turns remote content off. Never put secrets in these files.
+Release is empty, so it never contacts a server. Never put secrets in these files.
+
+| Setting | Debug | Release | Meaning |
+|---|---|---|---|
+| `KW_PROGRESS_SYNC` | YES | NO | Send progress events. They are queued either way |
+| `KW_CONTENT_SYNC` | NO | NO | Use lessons published by the server instead of the bundled ones |
 
 ## Visual world
 
 See [`docs/DESIGN_SYSTEM.md`](../../docs/DESIGN_SYSTEM.md) and
-[ADR-0017](../../docs/DECISIONS/ADR-0017-ios-colour-block-interface.md). To review the screens, run a
+[ADR-0019](../../docs/DECISIONS/ADR-0019-ios-colour-block-interface.md). To review the screens, run a
 Debug build with the launch argument `-KWGallery home` (other pages are listed there).
-`-KWOffline YES` turns content sync off for a Debug run; the UI tests use it.
+`-KWOffline YES` turns all sync off for a Debug run; the UI tests use it.
 
 ## Exercises
 
@@ -95,10 +102,10 @@ See [ADR-0015](../../docs/DECISIONS/ADR-0015-ios-reward-engine.md).
 See [ADR-0010](../../docs/DECISIONS/ADR-0010-ios-local-content-and-progress.md) and
 [ADR-0011](../../docs/DECISIONS/ADR-0011-ios-remote-content-sync.md).
 
-- Content at launch: the active downloaded package, else the previous one, else bundled content
+- Content at launch: the bundled lessons, unless `KW_CONTENT_SYNC` is on. Then: the active downloaded package, else the previous one, else bundled content
   (a bundled contract package if present, otherwise the legacy JSON with ADR-0003 IDs). No network
   is needed to launch.
-- Sync: when the build has an API base URL, `ContentSyncService` checks `/content/manifest` after
+- Content sync: when it is on and the build has an API base URL, `ContentSyncService` checks `/content/manifest` after
   launch, verifies and stages a new package, preloads the next two lessons' audio, and activates it
   for the next launch. Files live under `Application Support/KashirWords/Content/`.
 - `ContentContractTests` decodes every `contracts/examples/<Schema>--<variant>.json` iOS models
@@ -107,6 +114,16 @@ See [ADR-0010](../../docs/DECISIONS/ADR-0010-ios-local-content-and-progress.md) 
 - Sync tests use `KashirWordsTests/Mocks/MockURLProtocol.swift` (a test-only HTTP double).
 - Progress: SwiftData at `Application Support/KashirWords/Progress.store`. On first launch after
   an upgrade, the V2 `learner-profile.json` is imported once and left untouched.
+
+## Progress sync
+
+See [`docs/OFFLINE_SYNC.md`](../../docs/OFFLINE_SYNC.md) (client side) and
+[ADR-0021](../../docs/DECISIONS/ADR-0021-ios-progress-queue-and-sync.md). Log: category `progress-sync`.
+Checkpoint I-4 against a real API with a throwaway database:
+
+```bash
+TEST_RUNNER_KW_CHECKPOINT_API=http://localhost:18080/v1 xcodebuild -project apps/ios/KashirWords.xcodeproj -scheme KashirWords -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:KashirWordsTests/ProgressSyncCheckpointTests test
+```
 
 ## Content preservation
 

@@ -1,3 +1,8 @@
 // Kashir Words iOS build settings shared by every configuration.
 // Values here reach Swift only through Info.plist (see Configuration/AppConfiguration.swift).
 // Never put secrets or credentials in these files.
+
+// Lessons published by the server replace the bundled ones. Off by the owner's decision.
+KW_CONTENT_SYNC = NO
+// Progress events are sent to the API. They are queued on the device either way.
+KW_PROGRESS_SYNC = NO

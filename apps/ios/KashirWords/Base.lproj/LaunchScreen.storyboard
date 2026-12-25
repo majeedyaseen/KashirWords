@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="15702" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="22505" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
     <device id="retina6_1" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="15704"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="22504"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -11,22 +12,29 @@
         <scene sceneID="EHf-IW-A2E">
             <objects>
                 <viewController id="01J-lp-oVM" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleAspectFit" id="Ze5-6b-2t3">
+                    <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
                         <rect key="frame" x="0.0" y="0.0" width="414" height="896"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="LaunchScreen" translatesAutoresizingMaskIntoConstraints="NO" id="pzH-oY-nUC">
-                                <rect key="frame" x="0.0" y="0.0" width="414" height="896"/>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" image="LaunchRidges" translatesAutoresizingMaskIntoConstraints="NO" id="rDg-01-Ims">
+                                <rect key="frame" x="0.0" y="555.5" width="414" height="340.5"/>
+                            </imageView>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchTitle" translatesAutoresizingMaskIntoConstraints="NO" id="tTl-02-Ims">
+                                <rect key="frame" x="42" y="136" width="330" height="400"/>
                             </imageView>
                         </subviews>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
-                        <constraints>
-                            <constraint firstItem="pzH-oY-nUC" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" constant="-44" id="3UE-yW-sx3"/>
-                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="pzH-oY-nUC" secondAttribute="trailing" id="WO8-9U-iJL"/>
-                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="bottom" secondItem="pzH-oY-nUC" secondAttribute="bottom" constant="-34" id="Y0c-Ud-tic"/>
-                            <constraint firstItem="pzH-oY-nUC" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" id="duV-t2-DED"/>
-                        </constraints>
                         <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
+                        <color key="backgroundColor" name="LaunchSky"/>
+                        <constraints>
+                            <constraint firstItem="rDg-01-Ims" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="c01-aa-001"/>
+                            <constraint firstItem="rDg-01-Ims" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="c02-aa-002"/>
+                            <constraint firstItem="rDg-01-Ims" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="c03-aa-003"/>
+                            <constraint firstItem="rDg-01-Ims" firstAttribute="height" secondItem="Ze5-6b-2t3" secondAttribute="height" multiplier="0.38" id="c04-aa-004"/>
+                            <constraint firstItem="tTl-02-Ims" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="c05-aa-005"/>
+                            <constraint firstItem="tTl-02-Ims" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" multiplier="0.75" id="c06-aa-006"/>
+                            <constraint firstItem="tTl-02-Ims" firstAttribute="width" secondItem="tTl-02-Ims" secondAttribute="height" multiplier="33:40" id="c07-aa-007"/>
+                            <constraint firstItem="tTl-02-Ims" firstAttribute="height" secondItem="Ze5-6b-2t3" secondAttribute="height" multiplier="0.44" id="c08-aa-008"/>
+                        </constraints>
                     </view>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
@@ -35,6 +43,10 @@
         </scene>
     </scenes>
     <resources>
-        <image name="LaunchScreen" width="750" height="1624"/>
+        <image name="LaunchRidges" width="430" height="340"/>
+        <image name="LaunchTitle" width="330" height="400"/>
+        <namedColor name="LaunchSky">
+            <color red="0.5607843137254902" green="0.7803921568627451" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
     </resources>
 </document>

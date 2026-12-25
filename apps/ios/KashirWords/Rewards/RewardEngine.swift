@@ -28,6 +28,8 @@ struct LessonOutcome: Equatable, Sendable {
     var streak: Int
     var xpLines: [XPLine] = []
     var dailyGoal: DailyGoal?
+    /// The answers that refreshed memory, when they earned the review bonus.
+    var reviewed: [LessonAnswer] = []
 
     var isPerfect: Bool { totalCount > 0 && correctCount == totalCount }
 }
@@ -39,7 +41,7 @@ struct LessonOutcome: Equatable, Sendable {
 /// XP follows docs/API_CONTRACT.md §9, so the device and the server reach the same total:
 /// - right answers × `xpPerCorrect`, plus `perfectLessonBonus` for a lesson without mistakes;
 ///   both scaled by `replayXpScale` once the lesson has been completed before;
-/// - `reviewBonus` once per session that reviewed something (see `earnsReviewBonus`).
+/// - `reviewBonus` once per session that reviewed something (see `reviewedAnswers`).
 enum RewardEngine {
     static func settle(
         profile: inout LearnerProfile,
@@ -66,7 +68,9 @@ enum RewardEngine {
         if total > 0, correct == total {
             lines.append(.init(reason: .perfect, amount: scaled(economy.perfectLessonBonus)))
         }
-        if earnsReviewBonus(answers, lastCompleted: previous?.completedAt, wordStats: profile.wordStats, now: now, calendar: calendar) {
+        let reviewed = reviewedAnswers(answers, lastCompleted: previous?.completedAt, wordStats: profile.wordStats, now: now, calendar: calendar)
+        let earnsReview = reviewed.contains(where: \.correct)
+        if earnsReview {
             lines.append(.init(reason: .review, amount: max(economy.reviewBonus, 0)))
         }
         lines.removeAll { $0.amount == 0 }
@@ -95,22 +99,20 @@ enum RewardEngine {
         return LessonOutcome(
             correctCount: correct, totalCount: total, accuracy: accuracy, stars: stars, xpEarned: xpEarned,
             newAchievements: unlocked, replayed: replayed, streak: profile.streakCount,
-            xpLines: lines, dailyGoal: dailyGoal
+            xpLines: lines, dailyGoal: dailyGoal, reviewed: earnsReview ? reviewed : []
         )
     }
 
-    /// The first time through a lesson, remembering any word from an earlier lesson counts. Playing
-    /// a finished lesson again counts only when it really refreshes memory: a word that was due is
-    /// remembered, and the lesson was last finished on an earlier day. So a lesson cannot be
-    /// repeated for points.
-    private static func earnsReviewBonus(
+    /// The answers that review something; remembering one of them earns the bonus. The first time
+    /// through a lesson, words from earlier lessons count. Playing a finished lesson again counts
+    /// only when it really refreshes memory: a word that was due is remembered, and the lesson was
+    /// last finished on an earlier day. So a lesson cannot be repeated for points.
+    private static func reviewedAnswers(
         _ answers: [LessonAnswer], lastCompleted: Date?, wordStats: [UUID: WordStat], now: Date, calendar: Calendar
-    ) -> Bool {
-        guard let lastCompleted else { return answers.contains { $0.correct && $0.isReview } }
-        guard calendar.startOfDay(for: lastCompleted) < calendar.startOfDay(for: now) else { return false }
-        return answers.contains { answer in
-            answer.correct && (wordStats[answer.wordId]?.dueDate).map { $0 <= now } ?? false
-        }
+    ) -> [LessonAnswer] {
+        guard let lastCompleted else { return answers.filter(\.isReview) }
+        guard calendar.startOfDay(for: lastCompleted) < calendar.startOfDay(for: now) else { return [] }
+        return answers.filter { (wordStats[$0.wordId]?.dueDate).map { $0 <= now } ?? false }
     }
 
     private static func practise(_ answers: [LessonAnswer], profile: inout LearnerProfile, now: Date) {

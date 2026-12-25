@@ -280,13 +280,13 @@ final class LessonPlayModelTests: XCTestCase {
             right.choose(a.id)
             XCTAssertEqual(right.feedback, .correct)
             right.choose(b.id)
-            XCTAssertEqual(right.answers, [LessonAnswer(wordId: a.id, correct: true, isReview: review)], "the first answer stands")
+            XCTAssertEqual(right.answers, [LessonAnswer(wordId: a.id, correct: true, isReview: review, exercise: type)], "the first answer stands")
             XCTAssertTrue(right.advance())
 
             let wrong = model(.choice(question(type, prompt, answer, review: review)))
             wrong.choose(b.id)
             XCTAssertEqual(wrong.feedback, .notQuite)
-            XCTAssertEqual(wrong.answers, [LessonAnswer(wordId: a.id, correct: false, isReview: review)], "the miss belongs to the word asked")
+            XCTAssertEqual(wrong.answers, [LessonAnswer(wordId: a.id, correct: false, isReview: review, exercise: type)], "the miss belongs to the word asked")
         }
     }
 
@@ -300,7 +300,7 @@ final class LessonPlayModelTests: XCTestCase {
             XCTAssertTrue(play.match(token: a.id, target: a.id))
             XCTAssertFalse(play.match(token: b.id, target: a.id), "a filled place is closed")
             XCTAssertTrue(play.match(token: b.id, target: b.id))
-            XCTAssertEqual(play.answers, [LessonAnswer(wordId: a.id, correct: false), LessonAnswer(wordId: b.id, correct: true)])
+            XCTAssertEqual(play.answers, [LessonAnswer(wordId: a.id, correct: false, exercise: board.type), LessonAnswer(wordId: b.id, correct: true, exercise: board.type)])
             XCTAssertEqual(play.feedback, .finished)
         }
     }
@@ -326,7 +326,7 @@ final class LessonPlayModelTests: XCTestCase {
         forgetting.flip("A2"); forgetting.flip("B1"); forgetting.turnBackMismatch()
         forgetting.flip("A1"); forgetting.flip("B2"); forgetting.turnBackMismatch()
         ["A1", "A2", "B1", "B2"].forEach(forgetting.flip)
-        XCTAssertEqual(forgetting.answers, [LessonAnswer(wordId: a.id, correct: false), LessonAnswer(wordId: b.id, correct: true)])
+        XCTAssertEqual(forgetting.answers, [LessonAnswer(wordId: a.id, correct: false, exercise: .memoryMatching), LessonAnswer(wordId: b.id, correct: true, exercise: .memoryMatching)])
     }
 
     func testWordBuilding() {

@@ -2,7 +2,8 @@ import Foundation
 
 enum APIError: Error, Equatable, LocalizedError {
     /// The server answered with a non-success status; `body` is the contract `Error` if it sent one.
-    case http(status: Int, body: Contract.ErrorBody?)
+    /// `retryAfter` is the pause in seconds the server asked for.
+    case http(status: Int, body: Contract.ErrorBody?, retryAfter: TimeInterval? = nil)
     case invalidResponse
     case invalidURL(String)
     case decoding(String)
@@ -11,7 +12,7 @@ enum APIError: Error, Equatable, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .http(let status, let body):
+        case .http(let status, let body, _):
             return "Server returned \(status)" + (body.map { ": \($0.code) \($0.message)" } ?? "")
         case .invalidResponse: return "The server's response was not HTTP"
         case .invalidURL(let url): return "Not a usable URL: \(url)"
@@ -25,7 +26,7 @@ enum APIError: Error, Equatable, LocalizedError {
     var isRetryable: Bool {
         switch self {
         case .transport: return true
-        case .http(let status, _): return status == 408 || status == 429 || status >= 500
+        case .http(let status, _, _): return status == 408 || status == 429 || status >= 500
         default: return false
         }
     }
@@ -36,7 +37,7 @@ enum ManifestResponse: Equatable, Sendable {
     case manifest(Contract.ContentManifest, raw: Data, etag: String?)
 }
 
-/// Typed access to the public learner endpoints of `contracts/openapi.yaml`.
+/// Typed access to the learner endpoints of `contracts/openapi.yaml`.
 struct APIClient: Sendable {
     let baseURL: URL
     let transport: any HTTPTransport
@@ -73,6 +74,42 @@ struct APIClient: Sendable {
         return data
     }
 
+    // MARK: Progress
+
+    /// `POST /installations`: an anonymous installation and its first tokens.
+    func register(installationId: UUID, appVersion: String) async throws -> Contract.TokenPair {
+        let body = Contract.InstallationRegistration(installationId: installationId.uuidString.lowercased(), appVersion: appVersion)
+        return try await post("installations", try JSONEncoder().encode(body), accepting: 201)
+    }
+
+    /// `POST /auth/refresh`.
+    func refresh(_ refreshToken: String) async throws -> Contract.TokenPair {
+        try await post("auth/refresh", try JSONEncoder().encode(Contract.RefreshRequest(refreshToken: refreshToken)), accepting: 200)
+    }
+
+    /// `POST /progress/sync`. The events go out byte for byte as they were queued.
+    func syncProgress(_ events: [QueuedEvent], accessToken: String) async throws -> Contract.ProgressSyncResponse {
+        var body = Data(#"{"events":["#.utf8)
+        body.append(Data(events.map(\.body).joined(separator: Data(",".utf8))))
+        body.append(Data("]}".utf8))
+        return try await post("progress/sync", body, accessToken: accessToken, accepting: 200)
+    }
+
+    private func post<Answer: Decodable>(_ path: String, _ body: Data, accessToken: String? = nil, accepting status: Int) async throws -> Answer {
+        var request = URLRequest(url: endpoint(path))
+        request.httpMethod = "POST"
+        request.httpBody = body
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let accessToken { request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization") }
+        let (data, _) = try await perform(request, accepting: [status])
+        do {
+            return try Contract.progressDecoder().decode(Answer.self, from: data)
+        } catch {
+            throw APIError.decoding(String(describing: error))
+        }
+    }
+
     func resolve(_ urlString: String) throws -> URL {
         // Relative paths resolve under the API root ("assets/x" → ".../v1/assets/x"), which
         // needs a trailing slash on the base for RFC 3986 resolution.
@@ -102,7 +139,11 @@ struct APIClient: Sendable {
             throw APIError.transport(error.localizedDescription)
         }
         guard statuses.contains(response.statusCode) else {
-            throw APIError.http(status: response.statusCode, body: try? JSONDecoder().decode(Contract.ErrorBody.self, from: data))
+            throw APIError.http(
+                status: response.statusCode,
+                body: try? JSONDecoder().decode(Contract.ErrorBody.self, from: data),
+                retryAfter: response.value(forHTTPHeaderField: "Retry-After").flatMap(TimeInterval.init)
+            )
         }
         return (data, response)
     }

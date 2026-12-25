@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import KashirWords
 
@@ -27,5 +28,15 @@ final class LegacyCodeTests: XCTestCase {
         XCTAssertNil(bundle.url(forResource: "categoryElementsCell", withExtension: "nib"))
         XCTAssertNil(bundle.url(forResource: "categoryItemCellCollectionViewCell", withExtension: "nib"))
         XCTAssertNotNil(bundle.url(forResource: "LaunchScreen", withExtension: "storyboardc"))
+    }
+
+    func testNewBrandArtworkReplacesTheOld() {
+        XCTAssertEqual(Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String, "Kashir Words")
+        // The launch storyboard names these; a missing one would show as an empty launch screen.
+        XCTAssertNotNil(UIImage(named: "LaunchTitle"))
+        XCTAssertNotNil(UIImage(named: "LaunchRidges"))
+        XCTAssertNotNil(UIColor(named: "LaunchSky"))
+        // Kept in KashirWords/Legacy/Artwork, not shipped.
+        XCTAssertNil(UIImage(named: "LaunchScreen"))
     }
 }
