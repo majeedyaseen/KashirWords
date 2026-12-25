@@ -1,7 +1,7 @@
 # Security — Backend
 
-Owner: Backend stream. Describes what the API does **today (B4)**. Items marked *(B5)* are
-planned, not in place. Decisions: ADR-0013, ADR-0017, ADR-0018.
+Owner: Backend stream. Describes what the API does **today (B5)**. Running it: `docs/DEPLOYMENT.md`.
+Decisions: ADR-0013, ADR-0017, ADR-0018, ADR-0020.
 
 ## Admin sign-in
 
@@ -27,6 +27,15 @@ test calls every admin route anonymously and as each role, and fails for a route
 
 `legacy` written forms reach learners without review, so the API accepts that status only where the
 seed import put it. Otherwise it would be a way around `verified`.
+
+## Browsers and transport
+
+- **CORS.** Only the origins in `CORS_ALLOWED_ORIGINS` (Studio); no wildcard, no cookies, and only `https`
+  in production. Studio calls the API from its own server, so today only uploads need CORS, on the bucket.
+  CORS protects browsers' users; it does not keep other programs out. Tokens do.
+- **Headers** on every response: `nosniff`, no framing, no referrer, a policy that allows no content, and in
+  production `Strict-Transport-Security` for a year.
+- **HTTPS** ends at the proxy, which redirects HTTP. The API must not be reachable around it.
 
 ## Rate limits
 
@@ -76,8 +85,8 @@ per minute per session. `/auth/password`: 5 per minute per user.
   before it is published, at an address containing a random ID. Do not upload confidential files.
 - **Published packages** leave out editors' notes, original file names and unverified spellings.
 - Stored snapshots are compared with their SHA-256 when loaded; damaged content is not served.
-- Production must set the bucket policy and CORS as `infra/local-development/docker-compose.yml`
-  does. Abandoned uploads stay in `uploads/` until a storage lifecycle rule removes them *(B5)*.
+- `infra/deployment/setup-bucket.sh` sets the bucket policy, CORS and expiry of `uploads/` (2 days), locally
+  and in production. The `cleanup` command marks uploads abandoned for a day as failed.
 
 ## Secrets
 
@@ -85,8 +94,30 @@ per minute per session. `/auth/password`: 5 per minute per user.
 refuses to start without them. Storage credentials come from the environment or an instance role. Changing the signing key ends all access tokens; refresh tokens keep
 working. Defaults in `infra/local-development` are for a stack bound to `127.0.0.1` only.
 
-## Not in place yet
+## Operations
 
-Deletion and retention of learner data (undecided); CORS, security headers, HTTPS
-guidance, backups and error monitoring *(B5)*; removal of expired refresh tokens *(B5)*; password
-reset by email and multi-factor sign-in (not planned for v1 — a superAdmin creates a new account).
+- **Error reports** (`ERROR_WEBHOOK_URL`) contain the route pattern, error type and request ID. No message,
+  path, body, address or account.
+- **Metrics** need `METRICS_TOKEN`; without one the route does not exist. Labels hold no personal data.
+- **Logs** hold paths, request IDs and failed sign-ins. The reference proxy keeps no access log.
+- **Old sessions.** `cleanup` deletes expired refresh tokens, and used ones after 30 days. An
+  installation's used token stays while its replacement is unused (at most 400 days).
+- **Backups** contain account data and learners' progress; protect and expire them like the database.
+- **The container** runs as an ordinary user, with a read-only file system and no extra privileges.
+
+## Data kept
+
+| Data | Purpose | Kept |
+|---|---|---|
+| Editors: email, name, password hash, roles | Sign-in | Until deleted in the database; users can only be deactivated |
+| Audit log, with the editor's email | Who changed what | For ever |
+| Installation and learning events | Restoring a learner's progress | **Undecided** |
+| Sessions, with Studio's browser name | Staying signed in | Until expired, see above |
+| Backups | Recovery | `BACKUP_KEEP_DAYS`, 30 by default |
+
+## Not in place
+
+- **Deletion and retention of learner data:** an owner's decision, needed before release.
+- **Rate limits shared between instances:** needed only with more than one.
+- **Password reset by email and multi-factor sign-in:** not planned for v1. A superAdmin creates a new account.
+- **An outside security review.** None has been done.

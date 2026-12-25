@@ -21,13 +21,16 @@ func configure(_ app: Application, config: AppConfig) async throws {
     // Middleware: request IDs first so every log line and error response carries one.
     app.middleware = Middlewares()
     app.middleware.use(RequestIDMiddleware())
+    app.middleware.use(SecurityHeadersMiddleware(strictTransportSecurity: app.environment == .production))
     app.middleware.use(RouteLoggingMiddleware(logLevel: .info))
+    // Outside the error middleware, so that Studio can also read error answers.
+    app.middleware.use(CORSOriginsMiddleware(origins: Set(config.corsAllowedOrigins)))
     app.middleware.use(APIErrorMiddleware(environment: app.environment))
 
     // Database (PostgreSQL via Fluent). Migrations are registered per module from B1 onwards.
     var checks: [any ReadinessCheck] = []
     if let databaseURL = config.databaseURL {
-        try app.databases.use(.postgres(url: databaseURL), as: .psql)
+        try app.databases.use(.postgres(url: databaseURL, maxConnectionsPerEventLoop: config.databaseConnectionsPerCore), as: .psql)
         checks.append(DatabaseReadinessCheck())
     } else {
         app.logger.warning("DATABASE_URL is not set; /v1/health/ready will report the database as not configured")
@@ -71,6 +74,14 @@ func configure(_ app: Application, config: AppConfig) async throws {
 
     app.asyncCommands.use(CreateAdminCommand(), as: "create-admin")
     app.asyncCommands.use(SeedCommand(), as: "seed")
+    app.asyncCommands.use(CleanupCommand(), as: "cleanup")
+    app.asyncCommands.use(VerifyContentCommand(), as: "verify-content")
+
+    _ = AppMetrics.registry
+    if let token = config.metricsToken { try app.register(collection: MetricsController(token: token)) }
+    if let url = config.errorWebhookURL {
+        app.errorReporting = ErrorReporting(WebhookErrorReporter(url: url, client: app.http.client.shared))
+    }
 
     try routes(app)
 }

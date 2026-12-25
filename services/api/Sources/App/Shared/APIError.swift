@@ -113,6 +113,7 @@ struct APIErrorMiddleware: AsyncMiddleware {
 
         if status.code >= 500, status != .serviceUnavailable {
             request.logger.error("Request failed", metadata: ["status": "\(status.code)", "code": "\(code)", "error": "\(String(reflecting: error))"])
+            request.report(error, status: status)
         } else if status == .serviceUnavailable {
             request.logger.warning("Service unavailable", metadata: ["code": "\(code)", "reason": "\(message)"])
         } else {

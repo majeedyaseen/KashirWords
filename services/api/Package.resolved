@@ -1,5 +1,5 @@
 {
-  "originHash" : "3abf701ee9300a52c05c76eaa261f9830e6c59f4fe866f56913d492b527d6686",
+  "originHash" : "fd71a25b2223d0b49f5ea058f31651f1b6f640063268a0c1f5edd5a4f657bd77",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -323,6 +323,15 @@
       "state" : {
         "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
         "version" : "1.1.1"
+      }
+    },
+    {
+      "identity" : "swift-prometheus",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swift-server/swift-prometheus.git",
+      "state" : {
+        "revision" : "3cf9a3f5cfa4a38e58776c285b92644dc9b64c9c",
+        "version" : "2.5.0"
       }
     },
     {

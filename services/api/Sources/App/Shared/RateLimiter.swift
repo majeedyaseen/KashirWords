@@ -34,6 +34,7 @@ actor RateLimiter {
         window.count += 1
         windows[key] = window
         if window.count > rule.limit {
+            AppMetrics.rateLimited(String(key.prefix { $0 != ":" }))
             let remaining = Double(rule.windowSeconds) - now.timeIntervalSince(window.start)
             throw APIError.rateLimited(retryAfter: max(1, Int(remaining.rounded(.up))))
         }

@@ -20,6 +20,14 @@ struct AppConfig: Sendable, Equatable {
     var rateLimits = RateLimits()
     /// nil: uploads and publishing answer 503.
     var storage: StorageConfig?
+    /// Browser origins that may call the API (Studio). Empty: none.
+    var corsAllowedOrigins: [String] = []
+    /// Bearer token for `GET /metrics`. nil: the route does not exist.
+    var metricsToken: String?
+    /// Receives a short JSON report of unexpected errors. nil: errors are only logged.
+    var errorWebhookURL: String?
+    /// The API opens at most this many per CPU core.
+    var databaseConnectionsPerCore = 4
 
     static let defaultPort = 8080
     static let minimumSigningKeyBytes = 32
@@ -78,6 +86,16 @@ struct AppConfig: Sendable, Equatable {
             throw ConfigurationError.missing(key: "JWT_SIGNING_KEY")
         }
 
+        let metricsToken = value("METRICS_TOKEN")
+        if let metricsToken, metricsToken.utf8.count < minimumSigningKeyBytes {
+            throw ConfigurationError.invalid(key: "METRICS_TOKEN", value: "too short")
+        }
+        let webhook = value("ERROR_WEBHOOK_URL")
+        if let webhook, !(URL(string: webhook).map { ["http", "https"].contains($0.scheme) && $0.host != nil } ?? false) {
+            // Not repeated: a webhook address is a secret.
+            throw ConfigurationError.invalid(key: "ERROR_WEBHOOK_URL", value: "not a URL")
+        }
+
         return AppConfig(
             host: value("API_HOST") ?? "127.0.0.1",
             port: port,
@@ -89,7 +107,11 @@ struct AppConfig: Sendable, Equatable {
             refreshTokenTTL: try positiveInt("REFRESH_TOKEN_TTL_SECONDS", default: 1_209_600, max: 7_776_000),
             installationRefreshTokenTTL: try positiveInt("INSTALLATION_REFRESH_TOKEN_TTL_SECONDS", default: 34_560_000, max: 157_680_000),
             trustProxyHeaders: value("TRUST_PROXY_HEADERS")?.lowercased() == "true",
-            storage: try StorageConfig.load(environment: environment, port: port, value: value)
+            storage: try StorageConfig.load(environment: environment, port: port, value: value),
+            corsAllowedOrigins: try CORSOriginsMiddleware.parse(value("CORS_ALLOWED_ORIGINS") ?? "", requireHTTPS: environment == .production),
+            metricsToken: metricsToken,
+            errorWebhookURL: webhook,
+            databaseConnectionsPerCore: try positiveInt("DATABASE_CONNECTIONS_PER_CORE", default: 4, max: 50)
         )
     }
 }
