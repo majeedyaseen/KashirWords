@@ -102,6 +102,10 @@ describe("mock asset API", () => {
     const { data } = await intentFor(bytes);
     expect(data.asset.status).toBe("pendingUpload");
     expect(data.uploadUrl).toMatch(/^\/api\/mock-storage\/.+\?token=[0-9a-f]{32}$/);
+    expect(data.uploadHeaders).toEqual({
+      "Content-Type": "audio/mpeg",
+      "x-amz-checksum-sha256": createHash("sha256").update(bytes).digest("base64"),
+    });
     const dashboard = await client.GET("/admin/dashboard", { headers });
     expect(dashboard.data?.assetsPendingCount).toBe(1);
     store(data.asset.id, bytes);
