@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "publishedAt": "2026-12-16T10:00:00Z",
+  "publishedBy": "5f0c7c1e-6a3b-4c1d-8e2f-000000000001",
+  "notes": "Initial import of the 61 legacy words",
+  "packageSha256": "e40d8f11dfe87663bfa8da6d5d95d5970de5e93ccac7dd2681daaaaa04cc7595",
+  "manifestSha256": "84a3c524255224014e431320c007ea52d8f30c04cb5f1effa311500c5c938671",
+  "rolledBackFromVersion": null,
+  "isActive": false
+}

@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "9a3b1c2d-4e5f-4a6b-8c7d-000000000003",
+      "occurredAt": "2026-12-16T10:00:00Z",
+      "actor": {
+        "type": "user",
+        "userId": "5f0c7c1e-6a3b-4c1d-8e2f-000000000001",
+        "email": "editor@example.test"
+      },
+      "action": "word.updated",
+      "entityType": "word",
+      "entityId": "079abb20-7c2a-5eb2-9faf-ae4dd0745241",
+      "before": {
+        "notes": null
+      },
+      "after": {
+        "notes": "Recording to be re-checked by a reviewer"
+      },
+      "requestId": "studio-8e2d"
+    }
+  ],
+  "nextCursor": null
+}

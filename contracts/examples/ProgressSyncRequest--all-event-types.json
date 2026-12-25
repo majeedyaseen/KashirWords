@@ -1,0 +1,116 @@
+{
+  "events": [
+    {
+      "eventId": "e1a1b2c3-0001-4a00-8000-000000000001",
+      "type": "exerciseAnswered",
+      "occurredAt": "2026-12-16T09:00:05Z",
+      "payloadVersion": 1,
+      "contentVersion": 1,
+      "lessonId": "deeb0660-d051-5b41-a23a-ec898ab21fb3",
+      "wordId": "910c9ba8-1945-5240-b5a2-c05472e4e571",
+      "payload": {
+        "lessonAttemptId": "d3b07384-d9a0-4c9f-8f3e-000000000004",
+        "exerciseType": "pictureRecognition",
+        "mode": "pictures",
+        "correct": true,
+        "attempt": 1,
+        "durationMs": 2400
+      }
+    },
+    {
+      "eventId": "e1a1b2c3-0002-4a00-8000-000000000002",
+      "type": "lessonCompleted",
+      "occurredAt": "2026-12-16T09:03:00Z",
+      "payloadVersion": 1,
+      "contentVersion": 1,
+      "lessonId": "deeb0660-d051-5b41-a23a-ec898ab21fb3",
+      "wordId": null,
+      "payload": {
+        "lessonAttemptId": "d3b07384-d9a0-4c9f-8f3e-000000000004",
+        "mode": "pictures",
+        "questionCount": 6,
+        "correctCount": 5,
+        "durationMs": 175000,
+        "clientStars": 2,
+        "clientXp": 0,
+        "localDate": "2026-12-16"
+      }
+    },
+    {
+      "eventId": "e1a1b2c3-0003-4a00-8000-000000000003",
+      "type": "reviewCompleted",
+      "occurredAt": "2026-12-16T09:10:00Z",
+      "payloadVersion": 1,
+      "contentVersion": 1,
+      "lessonId": null,
+      "wordId": null,
+      "payload": {
+        "reviewSessionId": "d3b07384-d9a0-4c9f-8f3e-000000000005",
+        "mode": "words",
+        "questionCount": 4,
+        "correctCount": 4,
+        "wordIds": [
+          "910c9ba8-1945-5240-b5a2-c05472e4e571",
+          "231b788d-e59c-5fc5-b41e-1f17d156b6a7",
+          "079abb20-7c2a-5eb2-9faf-ae4dd0745241",
+          "3be34b75-a177-542b-9f82-8876f2510fb9"
+        ]
+      }
+    },
+    {
+      "eventId": "e1a1b2c3-0004-4a00-8000-000000000004",
+      "type": "achievementUnlocked",
+      "occurredAt": "2026-12-16T09:10:01Z",
+      "payloadVersion": 1,
+      "contentVersion": 1,
+      "lessonId": null,
+      "wordId": null,
+      "payload": {
+        "achievementKey": "firstLesson"
+      }
+    },
+    {
+      "eventId": "e1a1b2c3-0005-4a00-8000-000000000005",
+      "type": "dailyGoalMet",
+      "occurredAt": "2026-12-16T09:10:02Z",
+      "payloadVersion": 1,
+      "contentVersion": 1,
+      "lessonId": null,
+      "wordId": null,
+      "payload": {
+        "localDate": "2026-12-16",
+        "goalXp": 20
+      }
+    },
+    {
+      "eventId": "e1a1b2c3-0006-4a00-8000-000000000006",
+      "type": "legacyProgressImported",
+      "occurredAt": "2026-12-16T08:59:00Z",
+      "payloadVersion": 1,
+      "contentVersion": 0,
+      "lessonId": null,
+      "wordId": null,
+      "payload": {
+        "source": "v2LearnerProfile",
+        "totalXp": 95,
+        "lessons": [
+          {
+            "lessonId": "deeb0660-d051-5b41-a23a-ec898ab21fb3",
+            "stars": 2,
+            "bestAccuracy": 0.67,
+            "attempts": 1,
+            "completedAt": "2026-12-10T09:00:00Z"
+          },
+          {
+            "lessonId": "05636047-b63f-57a3-b404-d21a40ec1108",
+            "stars": 3,
+            "bestAccuracy": 1,
+            "attempts": 2,
+            "completedAt": "2026-12-11T09:00:00Z"
+          }
+        ],
+        "achievementKeys": []
+      }
+    }
+  ]
+}

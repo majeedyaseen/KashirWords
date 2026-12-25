@@ -1,0 +1,6 @@
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9.example.signature",
+  "accessTokenExpiresAt": "2026-12-16T10:15:00Z",
+  "refreshToken": "rt_example_opaque_token",
+  "refreshTokenExpiresAt": "2026-12-30T10:00:00Z"
+}

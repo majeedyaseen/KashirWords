@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:progress-lessonCompleted.v1.schema.json",
+  "title": "lessonCompleted payload v1",
+  "description": "A finished lesson (event lessonId required). The server derives accuracy, stars and XP from questionCount/correctCount and the reward configuration of the event's contentVersion; client values are informational. Accepted once per installation and lessonAttemptId.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "lessonAttemptId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Random id shared by all events of one lesson play-through"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "pictures",
+        "words"
+      ]
+    },
+    "questionCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200,
+      "description": "0 for a lesson that only introduces words: accuracy counts as 1 and there is no perfect-lesson bonus"
+    },
+    "correctCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200,
+      "description": "At most questionCount"
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400000
+    },
+    "clientStars": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "clientXp": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "localDate": {
+      "type": "string",
+      "format": "date",
+      "description": "The learner's calendar day at occurredAt; drives streaks. At most one day from the UTC date of occurredAt. Without it the UTC date is used"
+    }
+  },
+  "required": [
+    "lessonAttemptId",
+    "mode",
+    "questionCount",
+    "correctCount"
+  ]
+}

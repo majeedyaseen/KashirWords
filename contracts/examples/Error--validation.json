@@ -1,0 +1,21 @@
+{
+  "code": "validation_failed",
+  "message": "The request body is invalid",
+  "requestId": "studio-7d1c",
+  "details": [
+    {
+      "severity": "error",
+      "code": "required",
+      "message": "At least one translation is required",
+      "entityType": "word",
+      "field": "translations"
+    },
+    {
+      "severity": "error",
+      "code": "too_long",
+      "message": "Must be at most 200 characters",
+      "entityType": "word",
+      "field": "writtenForms[0].value"
+    }
+  ]
+}

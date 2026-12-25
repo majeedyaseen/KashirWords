@@ -1,0 +1,11 @@
+{
+  "id": "5f0c7c1e-6a3b-4c1d-8e2f-000000000001",
+  "email": "editor@example.test",
+  "displayName": "Example Editor",
+  "roles": [
+    "contentEditor"
+  ],
+  "isActive": true,
+  "lastLoginAt": "2026-12-16T10:00:00Z",
+  "revision": 1
+}

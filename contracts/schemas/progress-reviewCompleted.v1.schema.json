@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:progress-reviewCompleted.v1.schema.json",
+  "title": "reviewCompleted payload v1",
+  "description": "A finished review session. Earns the reward configuration's reviewBonus; accepted once per installation and reviewSessionId.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "reviewSessionId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "pictures",
+        "words"
+      ]
+    },
+    "questionCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "correctCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200
+    },
+    "wordIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 200,
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    }
+  },
+  "required": [
+    "reviewSessionId",
+    "mode",
+    "questionCount",
+    "correctCount",
+    "wordIds"
+  ]
+}
