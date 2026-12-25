@@ -97,5 +97,6 @@ enum AppMigrations {
         M010_Progress(),
         M011_AuditLog(),
         M012_PublishingStatus(),
+        M013_ProgressSync(),
     ]
 }

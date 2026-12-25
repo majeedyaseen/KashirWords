@@ -6,7 +6,7 @@ Owner: Backend stream. PostgreSQL 16 schema created by the Fluent migrations in
 explains it. API shapes are in `contracts/openapi.yaml`; conventions in `docs/API_CONTRACT.md`.
 
 Status: **B1** — every table exists with keys, constraints and indexes. Services, Fluent models
-and endpoints arrive in B2–B4 (B2: identity, lexicon, learning content, audit log; B3: assets, publishing).
+and endpoints arrive in B2–B4 (B2: identity, lexicon, learning content, audit log; B3: assets, publishing; B4: installations, progress).
 
 ## 1. Principles
 
@@ -145,9 +145,14 @@ content defines none.
 | Table | Key columns and rules |
 |---|---|
 | `progress_events` | Source of truth for learner progress. PK `event_id` (**idempotency**: `INSERT … ON CONFLICT (event_id) DO NOTHING`); `installation_id` (cascade delete); `type`; `payload_version`; `content_version` (0 = bundled seed); `lesson_id`/`word_id` without FKs (published IDs outlive draft rows); `payload jsonb`; `status` accepted/rejected with `reject_reason`; `xp_awarded` (0 unless accepted). UPDATE forbidden. **Once-only rules as partial unique indexes** on accepted events: one `legacyProgressImported` per installation, one `achievementUnlocked` per `(installation, achievementKey)`, one `dailyGoalMet` per `(installation, localDate)` |
-| `installation_progress` | Derived: `total_xp`, `current_streak_days`, `last_goal_date`, `last_event_received_at` |
+| `installation_progress` | Derived: `total_xp`, `current_streak_days`, `last_active_date` (latest local day with a finished lesson), `last_event_received_at`. Locked during a sync |
 | `lesson_progress` | Derived, PK `(installation_id, lesson_id)`: `best_stars`, `best_accuracy`, `completed_count`, `xp_earned`, first/last completion |
 | `installation_achievements` | Derived, PK `(installation_id, achievement_key)`, linked to the unlocking event |
+
+`M013_ProgressSync` renames `last_goal_date` to `last_active_date`, adds `progress_events.local_date`
+(required for an accepted `lessonCompleted`) and adds two once-only indexes: `lessonCompleted` per
+`lessonAttemptId` and `reviewCompleted` per `reviewSessionId`. Rejected events are not stored;
+`status` and `reject_reason` stay in the table but only `accepted` is written.
 
 The master plan's `user_progress` / `user_achievements` are realised as `installation_progress`,
 `lesson_progress` and `installation_achievements`, because v1 learners are installations, not

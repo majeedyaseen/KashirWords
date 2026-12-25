@@ -1,6 +1,6 @@
 import Vapor
 
-/// Limits of docs/API_CONTRACT.md §10 that apply to admin authentication.
+/// Limits of docs/API_CONTRACT.md §10.
 struct RateLimits: Sendable, Equatable {
     struct Rule: Sendable, Equatable {
         var limit: Int
@@ -11,6 +11,8 @@ struct RateLimits: Sendable, Equatable {
     var loginPerIP = Rule(limit: 20)
     var refreshPerFamily = Rule(limit: 30)
     var passwordChangePerUser = Rule(limit: 5)
+    var registrationPerIP = Rule(limit: 10, windowSeconds: 3600)
+    var syncPerInstallation = Rule(limit: 60)
 }
 
 /// Fixed-window counters in this process's memory. Each API instance counts separately, so with N

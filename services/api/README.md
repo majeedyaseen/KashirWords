@@ -3,9 +3,9 @@
 Owner: Backend stream. Swift 6 (language mode 6) · Vapor 4 · Fluent + PostgreSQL 16 · S3-compatible
 storage (RustFS locally, ADR-0008). Modular monolith — see `docs/BACKEND_IMPLEMENTATION.md`.
 
-Status: **B3** — health and Docker stack (B0), database schema (B1), admin sign-in, roles, content
-editing, audit log and seed (B2), and now uploads, validation, publishing, rollback and the public
-content and configuration endpoints. Not there yet: learner progress (B4), CORS and hardening (B5).
+Status: **B4** — health and Docker stack (B0), database schema (B1), admin sign-in, roles, content
+editing, audit log and seed (B2), uploads, publishing, rollback and public content (B3), and now
+anonymous app installations and progress sync. Not there yet: CORS and hardening (B5).
 
 ## Requirements
 
@@ -88,6 +88,7 @@ of the root `.env.example`).
 | `APP_VERSION` | `dev` | Reported by the health endpoints |
 | `JWT_SIGNING_KEY` | random per start | Signs access tokens; at least 32 bytes. Required in production |
 | `ACCESS_TOKEN_TTL_SECONDS` / `REFRESH_TOKEN_TTL_SECONDS` | `900` / `1209600` | Token lifetimes |
+| `INSTALLATION_REFRESH_TOKEN_TTL_SECONDS` | `34560000` (400 days) | How long an app installation may stay away before it must register again |
 | `TRUST_PROXY_HEADERS` | `false` | Use the last `X-Forwarded-For` address for login limits (only behind a proxy that sets it) |
 
 `CORS_ALLOWED_ORIGINS` is documented in `.env.example` and wired in B5.
@@ -113,6 +114,16 @@ Endpoints and shapes: `contracts/openapi.yaml`; rules: `docs/API_CONTRACT.md`; s
 
 Rules: `docs/API_CONTRACT.md` §7–8. Reasons: ADR-0017.
 
+## Learner progress
+
+- `POST /v1/installations` gives an anonymous app installation its own session.
+- `POST /v1/progress/sync` applies a batch of events in one transaction, one batch at a time per
+  installation. `ProgressEvent` checks an event, `ProgressState.apply` holds every rule (no database),
+  `ProgressRepository` loads and saves.
+- Events are the source of truth and never change; totals, lesson results and streaks follow from them.
+
+Rules: `docs/API_CONTRACT.md` §9 and `docs/OFFLINE_SYNC.md`. Reasons: ADR-0018.
+
 ## Health endpoints
 
 - `GET /v1/health/live` → `200 {"status":"live","version":"…"}`. Never touches dependencies.
@@ -132,7 +143,7 @@ scripts/ci.sh                     # swift build --build-tests && swift test
 TEST_DATABASE_URL='postgres://kashir:kashir@localhost:5432/kashir_words_test?sslmode=disable' swift test
 ```
 
-`scripts/test-parallel.sh` runs the same tests in five groups at once, each on its own disposable
+`scripts/test-parallel.sh` runs the same tests in six groups at once, each on its own disposable
 database in the Docker stack (created on first use), plus the S3 tests against its storage
 (`TEST_S3_ENDPOINT`; they delete what they write).
 

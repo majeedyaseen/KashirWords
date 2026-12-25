@@ -23,7 +23,8 @@ run auth kashir_words_2_test --filter 'AuthTests|PermissionTests|UserTests'
 run words kashir_words_3_test --filter 'DatabaseTests/WordTests'
 run content kashir_words_4_test --filter 'CategoryTests|LessonTests|SeedTests'
 run publishing kashir_words_5_test --filter 'AssetTests|PublishingTests|S3StorageTests'
-run rest kashir_words_test --skip 'AuthTests|PermissionTests|UserTests|DatabaseTests/WordTests|CategoryTests|LessonTests|SeedTests|AssetTests|PublishingTests|S3StorageTests'
+run progress kashir_words_6_test --filter 'InstallationTests|ProgressSyncTests'
+run rest kashir_words_test --skip 'InstallationTests|ProgressSyncTests|AuthTests|PermissionTests|UserTests|DatabaseTests/WordTests|CategoryTests|LessonTests|SeedTests|AssetTests|PublishingTests|S3StorageTests'
 
 failed=0
 for pid in "${pids[@]}"; do wait "$pid" || failed=1; done

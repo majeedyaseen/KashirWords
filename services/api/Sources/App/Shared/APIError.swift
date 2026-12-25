@@ -50,6 +50,14 @@ struct APIError: AbortError {
         APIError(status: .tooManyRequests, code: "rate_limited", reason: "Too many attempts. Try again later.", headers: ["Retry-After": "\(seconds)"])
     }
 
+    static func payloadTooLarge(_ reason: String) -> APIError {
+        APIError(status: .payloadTooLarge, code: "payload_too_large", reason: reason)
+    }
+
+    static func unavailable(_ reason: String) -> APIError {
+        APIError(status: .serviceUnavailable, code: "unavailable", reason: reason)
+    }
+
     static func notReady(_ reason: String) -> APIError {
         APIError(status: .serviceUnavailable, code: "not_ready", reason: reason)
     }
