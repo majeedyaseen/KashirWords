@@ -17,18 +17,24 @@ describe("SideNav", () => {
   });
 
   it("renders unimplemented sections as disabled, non-link items", async () => {
-    const { container } = render(<SideNav items={NAV_ITEMS} />);
+    const { container } = render(
+      <SideNav
+        items={[
+          ...NAV_ITEMS,
+          { ...NAV_ITEMS[0]!, label: "Later", href: "/later", implemented: false },
+        ]}
+      />,
+    );
     const nav = screen.getByRole("navigation", { name: "Studio sections" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(6);
-    const publishing = within(nav).getByText("Publishing").parentElement!;
-    expect(publishing).toHaveAttribute("aria-disabled", "true");
-    expect(within(nav).getAllByText("Not yet implemented")).toHaveLength(NAV_ITEMS.length - 6);
+    expect(within(nav).getAllByRole("link")).toHaveLength(NAV_ITEMS.length);
+    const later = within(nav).getByText("Later").parentElement!;
+    expect(later).toHaveAttribute("aria-disabled", "true");
+    expect(within(nav).getAllByText("Not yet implemented")).toHaveLength(1);
     await expectNoAxeViolations(container);
   });
 
   it("renders only the items it is given (role filtering happens on the server)", () => {
     render(<SideNav items={navItemsFor(["contentEditor"])} />);
-    expect(screen.queryByText("Publishing")).not.toBeInTheDocument();
     expect(screen.queryByText("Audit log")).not.toBeInTheDocument();
   });
 });

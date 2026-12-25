@@ -63,9 +63,12 @@ describe("WordForm", () => {
     expect(screen.getByRole("button", { name: "Upload image" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Replace audio" })).toBeEnabled();
     expect(screen.getByText(/details could not be loaded/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Validate and publish/ })).toHaveTextContent(
-      "Not yet implemented",
+    expect(screen.getByRole("link", { name: "Check and publish" })).toHaveAttribute(
+      "href",
+      "/publishing",
     );
+    await userEvent.type(screen.getByLabelText(/Notes/), "x");
+    expect(screen.getByRole("button", { name: "Check and publish" })).toBeDisabled();
     await expectNoAxeViolations(container);
   });
 

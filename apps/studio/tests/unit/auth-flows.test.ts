@@ -57,7 +57,7 @@ describe("auth flows against the opt-in mock API", () => {
   });
 
   it("answers 501 for endpoints the mock does not implement", async () => {
-    const { response, error } = await mockClient().GET("/admin/content/publications");
+    const { response, error } = await mockClient().GET("/admin/users");
     expect(response.status).toBe(501);
     expect(error).toMatchObject({ code: "not_implemented_in_mock" });
   });

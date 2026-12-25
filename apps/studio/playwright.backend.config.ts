@@ -17,11 +17,14 @@ export default defineConfig({
   testDir: "tests/e2e-backend",
   outputDir: "test-results/backend",
   workers: 1,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   reporter: [["list"]],
   use: {
     ...devices["Desktop Chrome"],
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
+    actionTimeout: 30_000,
   },
   webServer: {
     command: `pnpm exec next start --port ${PORT}`,

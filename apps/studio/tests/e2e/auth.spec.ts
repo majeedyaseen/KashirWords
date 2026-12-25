@@ -53,7 +53,7 @@ test("a content editor signs in to an httpOnly session and sees editorial naviga
 
   const nav = page.getByRole("navigation", { name: "Studio sections" });
   await expect(nav.getByRole("link", { name: "Words" })).toBeVisible();
-  await expect(nav.getByText("Publishing")).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Publishing" })).toBeVisible();
   await expect(nav.getByText("Audit log")).toHaveCount(0);
   await expect(page.getByRole("complementary").getByLabel("Roles")).toHaveText("Content Editor");
   await expect(page.getByText("Mock API — no backend connected")).toBeVisible();
@@ -61,12 +61,12 @@ test("a content editor signs in to an httpOnly session and sees editorial naviga
   await page.screenshot({ path: "test-results/screenshots/dashboard-editor.png", fullPage: true });
 });
 
-test("a publisher sees publishing; a super admin sees everything", async ({ browser }) => {
+test("a publisher and a super admin also see the audit log", async ({ browser }) => {
   const publisher = await browser.newPage();
   await signIn(publisher, accounts.publisher);
   const publisherNav = publisher.getByRole("navigation", { name: "Studio sections" });
   await expect(publisherNav.getByText("Publishing")).toBeVisible();
-  await expect(publisherNav.getByText("Audit log")).toHaveCount(0);
+  await expect(publisherNav.getByText("Audit log")).toBeVisible();
 
   const admin = await browser.newPage();
   await signIn(admin, accounts.superAdmin);
@@ -129,7 +129,7 @@ test("signing out clears the session and protects pages again", async ({ page })
 test("unknown routes render the not-found page", async ({ page }) => {
   await signIn(page, accounts.editor);
   await expect(page).toHaveURL(/\/dashboard$/);
-  const response = await page.goto("/publishing");
+  const response = await page.goto("/no-such-section");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });

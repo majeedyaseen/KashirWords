@@ -13,6 +13,8 @@ describe("NAV_ITEMS", () => {
       "/assets",
       "/lessons",
       "/learning-paths",
+      "/publishing",
+      "/audit-log",
     ]);
   });
 
@@ -27,7 +29,7 @@ describe("navItemsFor", () => {
     expect(navItemsFor(["superAdmin"])).toHaveLength(NAV_ITEMS.length);
   });
 
-  it("hides publishing and the audit log from a Content Editor", () => {
+  it("hides the audit log from a Content Editor, who may check the draft", () => {
     expect(labels(navItemsFor(["contentEditor"]))).toEqual([
       "Dashboard",
       "Words",
@@ -35,17 +37,18 @@ describe("navItemsFor", () => {
       "Assets",
       "Lessons",
       "Learning paths",
+      "Publishing",
     ]);
   });
 
-  it("shows publishing but not the audit log to a Publisher", () => {
+  it("shows publishing and the audit log to a Publisher", () => {
     const items = labels(navItemsFor(["publisher"]));
     expect(items).toContain("Publishing");
-    expect(items).not.toContain("Audit log");
+    expect(items).toContain("Audit log");
   });
 
   it("combines multiple roles and shows nothing for no roles", () => {
-    expect(labels(navItemsFor(["contentEditor", "publisher"]))).toContain("Publishing");
+    expect(labels(navItemsFor(["contentEditor", "publisher"]))).toContain("Audit log");
     expect(navItemsFor([])).toEqual([]);
   });
 });
