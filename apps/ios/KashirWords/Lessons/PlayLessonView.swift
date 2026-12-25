@@ -365,26 +365,34 @@ struct LessonPlayer: View {
     private var exitCover: some View {
         ZStack {
             Color.black.opacity(0.4).ignoresSafeArea()
-            VStack(spacing: KWSpace.l) {
-                SheenMascot(state: .encouraging, size: 120)
-                Text("Leave this lesson?").font(KWType.title)
-                Text("Your answers are saved when you finish the lesson.")
-                    .font(KWType.body)
-                    .multilineTextAlignment(.center)
-                Button("Keep playing") { confirmExit = false }
-                    .buttonStyle(PlayfulButtonStyle())
-                Button("Leave") { dismiss() }
-                    .font(KWType.bodyStrong)
-                    .foregroundStyle(KW.ink)
-                    .frame(minWidth: 120, minHeight: KWSpace.touch)
+            // The largest text sizes need more room than a small phone has.
+            ViewThatFits(in: .vertical) {
+                exitCard
+                ScrollView { exitCard }
             }
-            .padding(KWSpace.xl)
-            .background { PaperPanel() }
-            .padding(KWSpace.xl)
         }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape) { confirmExit = false }
+    }
+
+    private var exitCard: some View {
+        VStack(spacing: KWSpace.l) {
+            if !typeSize.isAccessibilitySize { SheenMascot(state: .encouraging, size: 120) }
+            Text("Leave this lesson?").font(KWType.title)
+            Text("Your answers are saved when you finish the lesson.").font(KWType.body)
+            Button("Keep playing") { confirmExit = false }
+                .buttonStyle(PlayfulButtonStyle())
+            Button("Leave") { dismiss() }
+                .font(KWType.bodyStrong)
+                .foregroundStyle(KW.ink)
+                .frame(minWidth: 120, minHeight: KWSpace.touch)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(KWSpace.xl)
+        .background { PaperPanel() }
+        .padding(KWSpace.xl)
     }
 
     // MARK: Actions

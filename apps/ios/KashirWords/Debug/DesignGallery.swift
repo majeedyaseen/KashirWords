@@ -8,7 +8,8 @@ import SwiftUI
 /// whole default lesson; add `-KWMode reader` for Words mode.
 /// `celebration` finishes a lesson that earns badges, meets the goal and opens a place;
 /// `celebration-badges` and `celebration-place` start at those pages, `celebration-replay` earns
-/// nothing. `welcome` is the first launch. `profile` and `home-rewards` also have badges, streaks and daily goals switched on.
+/// nothing. `welcome` is the first launch, `failed` and `home-error` are the two failures.
+/// `grown-ups` and `goal` are the sheets. `profile` and `home-rewards` also have badges, streaks and daily goals switched on.
 /// It uses the bundled words with made-up, in-memory progress; nothing is saved.
 struct DesignGallery: View {
     var page: String
@@ -35,6 +36,11 @@ struct DesignGallery: View {
             PlayLessonView(pathLesson: demoUnits[page.hasSuffix("pictureRecognition") ? 0 : 1].lessons[0], session: session, route: .constant(nil))
         case _ where page.hasPrefix("celebration"): if let finish { celebration(finish) }
         case "profile": ProfileScreen(session: session)
+        case "failed":
+            ZStack { KashmirBackdrop(); StartupFailureView(message: "The saved progress could not be read.", retry: {}) }.foregroundStyle(KW.ink)
+        case "home-error": ReadyView(session: session).task { session.lastError = "The progress could not be saved." }
+        case "goal": DailyGoalSheet(session: session)
+        case "grown-ups": ParentNotesView(session: session)
         case "welcome": ModeWelcomeView(session: session)
         default: NavigationStack { JourneyHomeView(session: session) }
         }

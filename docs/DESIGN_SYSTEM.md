@@ -101,6 +101,8 @@ foot always starts the next lesson.
 - The listen button shows when a recording is playing and when it could not be played.
 
 ## Accessibility
+- The app is light only (`UIUserInterfaceStyle`, ADR-0022): the palette has no dark version.
+- Cards that hold buttons must fit or scroll at the largest text size; nothing is cut off.
 - Reduce Motion: ambient motion and loops stop, Sheen holds a representative pose, changes apply at once.
 - Ambient motion also stops off screen and in locked locations.
 - Lesson rows announce title and state; location names are headings.
@@ -109,4 +111,4 @@ foot always starts the next lesson.
 ## Reviewing the art (Debug builds)
 Launch with `-KWGallery <page>`: `mascot`, `scenes`, `scenes2`, `markers`, `map`, `map-end`,
 `home`, `home-finish`, `home-rewards`, `celebration`, `celebration-badges`, `celebration-place`,
-`celebration-replay`, `profile`, `welcome`, `exercise-<type>`. Demo progress is made up and stays in memory.
+`celebration-replay`, `profile`, `grown-ups`, `goal`, `welcome`, `failed`, `home-error`, `exercise-<type>`. Demo progress is made up and stays in memory.
