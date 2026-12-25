@@ -83,14 +83,28 @@ struct ContentPackageMapper {
             throw ContentError.emptyCurriculum
         }
 
+        let rewards = Dictionary(package.rewardConfigurations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let defaultReward = package.rewardConfigurations.first { $0.key == "default" } ?? package.rewardConfigurations.first
+        let defaultEconomy = economy(from: defaultReward, fallback: configuration.economy)
+        var lessonEconomies: [UUID: EconomyConfig] = [:]
+        for lesson in package.lessons {
+            guard let id = lesson.rewardConfigurationId, id != defaultReward?.id else { continue }
+            if let reward = rewards[id] {
+                lessonEconomies[lesson.id] = economy(from: reward, fallback: configuration.economy)
+            } else {
+                issues.append(ContentIssue(code: "unknown_reward_configuration", entityId: lesson.id, message: "Uses the default reward configuration"))
+            }
+        }
+
         return LearningContent(
             contentVersion: package.version,
             words: words,
             wordsById: wordsById,
             courses: courses,
             assets: assets,
-            features: configuration.features,
-            economy: economy(from: package.rewardConfigurations.first, fallback: configuration.economy),
+            features: package.features.map(FeatureFlags.init(published:)) ?? configuration.features,
+            economy: defaultEconomy,
+            lessonEconomies: lessonEconomies,
             entitlements: configuration.entitlements,
             issues: issues
         )
@@ -190,6 +204,9 @@ struct ContentPackageMapper {
         economy.replayXpScale = reward.replayXpScale ?? fallback.replayXpScale
         economy.starThresholds = reward.starThresholds.map { StarThreshold(minimumAccuracy: $0.minimumAccuracy, stars: $0.stars) }
         economy.dailyGoalOptions = reward.dailyGoalOptions ?? fallback.dailyGoalOptions
+        economy.quickChallengeSeconds = reward.quickChallengeSeconds ?? fallback.quickChallengeSeconds
+        economy.explorerWordCount = reward.explorerWordCount ?? fallback.explorerWordCount
+        economy.lessonMilestone = reward.lessonMilestone ?? fallback.lessonMilestone
         return economy
     }
 

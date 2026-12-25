@@ -25,6 +25,7 @@ final class LearningSession: ObservableObject {
     let content: LearningContent
     let entitlements: EntitlementProviding
     let assets: AssetLocating
+    let cues: any CuePlaying
     private let store: any ProgressRepository
     private let contentSync: ContentSyncService?
 
@@ -36,11 +37,13 @@ final class LearningSession: ObservableObject {
         store: any ProgressRepository,
         entitlements: EntitlementProviding,
         assets: AssetLocating,
+        cues: any CuePlaying = CuePlayer(),
         contentSync: ContentSyncService? = nil
     ) {
         self.content = content
         self.contentSync = contentSync
         self.assets = assets
+        self.cues = cues
         self.store = store
         self.entitlements = entitlements
         profile = store.profile
@@ -104,21 +107,17 @@ final class LearningSession: ObservableObject {
         word.audioAssetId.flatMap(assets.localURL(for:))
     }
 
-    func record(
-        lessonId: UUID,
-        answers: [LessonAnswer],
-        economy: EconomyConfig,
-        memoryPerfect: Bool = false
-    ) -> LessonOutcome? {
-        let totalLessons = content.courses.flatMap(\.units).flatMap(\.lessons).count
+    /// Rewards a finished play-through, using the lesson's own reward configuration.
+    func record(attemptId: UUID = UUID(), lessonId: UUID, answers: [LessonAnswer], memoryPerfect: Bool = false) -> LessonOutcome? {
         do {
             let outcome = try store.recordSession(
+                attemptId: attemptId,
                 lessonId: lessonId,
                 answers: answers,
-                economy: economy,
+                economy: content.economy(for: lessonId),
                 features: content.features,
                 memoryPerfect: memoryPerfect,
-                totalLessons: totalLessons
+                totalLessons: content.allLessons.count
             )
             profile = store.profile
             return outcome

@@ -205,12 +205,16 @@ enum Contract {
 
     struct RewardConfiguration: Codable, Hashable, Sendable {
         var id: UUID
+        var key: String?
         var xpPerCorrect: Int
         var perfectLessonBonus: Int
         var reviewBonus: Int?
         var replayXpScale: Double?
         var starThresholds: [StarThreshold]
         var dailyGoalOptions: [Int]?
+        var quickChallengeSeconds: Int?
+        var explorerWordCount: Int?
+        var lessonMilestone: Int?
     }
 
     /// The contract's `Error` response body.
@@ -251,6 +255,8 @@ enum Contract {
         var learningPaths: [LearningPath]
         var lessons: [Lesson]
         var rewardConfigurations: [RewardConfiguration]
+        /// Required by the contract; optional here so v0.1 packages still decode.
+        var features: [String: Bool]?
         var assets: [Asset]?
     }
 

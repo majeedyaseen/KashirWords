@@ -185,17 +185,6 @@ struct LessonAnswer: Equatable, Sendable {
     }
 }
 
-struct LessonOutcome: Equatable, Sendable {
-    var correctCount: Int
-    var totalCount: Int
-    var accuracy: Double
-    var stars: Int
-    var xpEarned: Int
-    var newAchievements: [String]
-    var replayed: Bool
-    var streak: Int
-}
-
 enum DayStamp {
     static func key(_ date: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)

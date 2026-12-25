@@ -12,8 +12,11 @@ protocol ProgressRepository: AnyObject {
     func setDailyGoal(_ goal: Int?) throws
     /// Marks a lesson as started (shown as "in progress" on the map until it is completed).
     func markLessonStarted(_ lessonId: UUID) throws
+    /// Settles one finished play-through. `attemptId` identifies it: recording the same attempt
+    /// again returns the first outcome and awards nothing.
     @discardableResult
     func recordSession(
+        attemptId: UUID,
         lessonId: UUID,
         answers: [LessonAnswer],
         economy: EconomyConfig,
@@ -28,6 +31,7 @@ protocol ProgressRepository: AnyObject {
 extension ProgressRepository {
     @discardableResult
     func recordSession(
+        attemptId: UUID = UUID(),
         lessonId: UUID,
         answers: [LessonAnswer],
         economy: EconomyConfig,
@@ -37,7 +41,7 @@ extension ProgressRepository {
         now: Date = Date(),
         calendar: Calendar = .current
     ) throws -> LessonOutcome {
-        try recordSession(lessonId: lessonId, answers: answers, economy: economy, features: features,
+        try recordSession(attemptId: attemptId, lessonId: lessonId, answers: answers, economy: economy, features: features,
                           memoryPerfect: memoryPerfect, totalLessons: totalLessons, now: now, calendar: calendar)
     }
 }
@@ -49,6 +53,9 @@ final class SwiftDataProgressRepository: ProgressRepository {
     private(set) var profile: LearnerProfile
     /// What happened to the V2 profile file when this store was opened (for diagnostics/tests).
     private(set) var legacyImport: LegacyImport
+    /// Attempts already rewarded. An attempt lives only while its lesson is on screen, so this does
+    /// not need to outlast the app; the event queue (M6) stores attempt IDs for the server.
+    private var settledAttempts: [UUID: LessonOutcome] = [:]
 
     enum LegacyImport: Equatable {
         case notNeeded
@@ -123,6 +130,7 @@ final class SwiftDataProgressRepository: ProgressRepository {
 
     @discardableResult
     func recordSession(
+        attemptId: UUID,
         lessonId: UUID,
         answers: [LessonAnswer],
         economy: EconomyConfig,
@@ -132,13 +140,15 @@ final class SwiftDataProgressRepository: ProgressRepository {
         now: Date,
         calendar: Calendar
     ) throws -> LessonOutcome {
+        if let settled = settledAttempts[attemptId] { return settled }
         var outcome: LessonOutcome?
         try update { profile in
-            outcome = ProgressRules.recordSession(
+            outcome = RewardEngine.settle(
                 profile: &profile, lessonId: lessonId, answers: answers, economy: economy, features: features,
                 memoryPerfect: memoryPerfect, totalLessons: totalLessons, now: now, calendar: calendar
             )
         }
+        settledAttempts[attemptId] = outcome!
         return outcome!
     }
 

@@ -27,7 +27,8 @@ apps/ios/
 │   ├── Home/  LearningPath/     # home screen, adventure map, trail, lesson markers (M3)
 │   ├── Exercises/               # ExerciseEngine (plan), LessonPlayModel (play state), planner (M4)
 │   ├── Lessons/                 # lesson player and one view per exercise family (M4)
-│   ├── Rewards/  Audio/
+│   ├── Rewards/  Achievements/  # RewardEngine, celebration, badges (M5)
+│   ├── Audio/                   # word recordings, cues (haptics and synthesised notes)
 │   ├── DesignSystem/  Mascot/  Environments/  Motion/
 │   ├── Debug/                   # design gallery (Debug builds only)
 │   ├── Learning/Content/        # bundled legacy JSON (lexicon, curriculum, features, economy, entitlements)
@@ -77,6 +78,17 @@ See [ADR-0014](../../docs/DECISIONS/ADR-0014-ios-data-driven-exercise-engine.md)
 - `LessonPlayModel` holds the play state and checks answers; views only send intents.
 - Try one type with `-KWGallery exercise-<type>` (for example `exercise-audioMatching`) or a whole
   lesson with `-KWGallery lesson`; add `-KWMode reader` for Words mode.
+
+## Rewards
+
+See [ADR-0015](../../docs/DECISIONS/ADR-0015-ios-reward-engine.md).
+
+- `RewardEngine` decides XP, stars, badges, daily goal and streak from the content's reward
+  configuration, with the same XP rules as the server. Views only show its `LessonOutcome`.
+- Each play-through has an attempt ID, so repeated taps and retries are rewarded once.
+- Badges, streaks and daily goals follow the feature flags. They are off in the bundled content; a
+  downloaded package brings its own flags. To see them, use `-KWGallery home-rewards`, `profile` or
+  `celebration`.
 
 ## Content and progress
 

@@ -202,15 +202,19 @@ struct AnswerMotion: ViewModifier {
 /// Plays a word's recording, with an optional limit on replays while the question is open.
 struct ListenButton: View {
     var word: LexiconWord
-    var playing: Bool
+    var audio: WordAudioPlayer.State
     var replaysLeft: Int?
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Image(systemName: "speaker.wave.2.fill").font(.title3.weight(.bold))
-                AudioBars(playing: playing)
+                Image(systemName: audio == .unavailable ? "speaker.slash.fill" : "speaker.wave.2.fill").font(.title3.weight(.bold))
+                if audio == .unavailable {
+                    Text("Try again").font(KWType.label)
+                } else {
+                    AudioBars(playing: audio == .playing)
+                }
                 if let replaysLeft { Text("\(replaysLeft)").font(KWType.counter) }
             }
             .foregroundStyle(Color.white)
@@ -225,7 +229,7 @@ struct ListenButton: View {
         .disabled(replaysLeft == 0)
         .opacity(replaysLeft == 0 ? 0.55 : 1)
         .accessibilityLabel("Play the Kashmiri word")
-        .accessibilityValue(replaysLeft.map { "\($0) replays left" } ?? "")
+        .accessibilityValue(audio == .unavailable ? "The recording did not play" : replaysLeft.map { "\($0) replays left" } ?? "")
         .accessibilityIdentifier("listen")
     }
 }

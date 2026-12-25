@@ -13,8 +13,14 @@ struct JourneyHomeView: View {
     /// What the map draws. It trails the profile while a lesson is open, so the trail lighting
     /// up and the mist lifting happen when the learner is back and can see them.
     @State private var shownUnits: [PathUnit] = []
+    /// XP and stars in the top bar trail in the same way, then count up.
+    @State private var shownTotals: Totals?
+    @Environment(\.scenePhase) private var scenePhase
     @State private var mascot: MascotState = .waving
     @State private var mascotReaction = 0
+
+    private struct Totals: Equatable { var xp: Int; var stars: Int }
+    private var totals: Totals { Totals(xp: session.profile.xp, stars: session.profile.totalStars) }
 
     private var units: [PathUnit] {
         LessonPlanner().units(content: session.content, profile: session.profile, entitlements: session.entitlements)
@@ -40,6 +46,7 @@ struct JourneyHomeView: View {
             .ignoresSafeArea()
             .background(KW.sky.ignoresSafeArea())
             .onAppear {
+                if shownTotals == nil { shownTotals = totals }
                 if shownUnits.isEmpty {
                     shownUnits = units
                     scrollToCurrent(proxy)
@@ -47,6 +54,7 @@ struct JourneyHomeView: View {
             }
             .task(id: route == nil) {
                 guard route == nil else { return }
+                await countUp()
                 await catchUp(proxy)
             }
         }
@@ -75,6 +83,13 @@ struct JourneyHomeView: View {
     private func scrollToCurrent(_ proxy: ScrollViewProxy) {
         guard let unit = nextLesson.flatMap({ next in units.first { $0.lessons.contains { $0.id == next.id } } }) else { return }
         proxy.scrollTo(unit.id, anchor: .center)
+    }
+
+    private func countUp() async {
+        guard let shownTotals, shownTotals != totals else { return }
+        try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 350))
+        guard !Task.isCancelled else { return }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.8)) { self.shownTotals = totals }
     }
 
     /// After a lesson closes: let the screen slide back, then play the changes on the map.
@@ -178,11 +193,13 @@ struct JourneyHomeView: View {
 
     @ViewBuilder
     private var stats: some View {
-        stat(SparkleShape(), KW.saffron, "\(session.profile.xp) XP", label: "\(session.profile.xp) experience points")
-        stat(StarShape(), KW.gold, "\(session.profile.totalStars)", label: "\(session.profile.totalStars) stars")
-        if session.content.features.streaks, session.profile.streakCount > 0 {
-            let days = session.profile.streakCount
-            stat(ChinarLeaf(), KW.chinar, days == 1 ? "1 day" : "\(days) days", label: "\(days) day streak")
+        let shown = shownTotals ?? totals
+        // Read so that a new day refreshes the goal and streak when the app comes back.
+        let days = scenePhase == .background ? 0 : RewardEngine.streak(of: session.profile)
+        stat(SparkleShape(), KW.saffron, "\(shown.xp) XP", label: "\(totals.xp) experience points")
+        stat(StarShape(), KW.gold, "\(shown.stars)", label: "\(totals.stars) stars")
+        if session.content.features.streaks, days > 0 {
+            stat(ChinarLeaf(), KW.chinar, days == 1 ? "1 day" : "\(days) days", label: days == 1 ? "1 day of learning" : "\(days) days of learning")
         }
         if session.content.features.dailyGoal {
             Button { showGoal = true } label: { goalBadge }
@@ -204,19 +221,21 @@ struct JourneyHomeView: View {
 
     private var goal: Int? { session.profile.dailyGoal.flatMap { $0 > 0 ? $0 : nil } }
 
+    private var dailyXP: Int { RewardEngine.dailyXP(of: session.profile) }
+
     private var goalValue: String {
-        goal.map { "\(session.profile.dailyXP) of \($0) XP today" } ?? "Not set"
+        goal.map { "\(dailyXP) of \($0) XP today" } ?? "Not set"
     }
 
     private var goalBadge: some View {
         HStack(spacing: 6) {
             ZStack {
                 Circle().stroke(KW.pine.opacity(0.2), lineWidth: 4)
-                Circle().trim(from: 0, to: goal.map { min(CGFloat(session.profile.dailyXP) / CGFloat($0), 1) } ?? 0)
+                Circle().trim(from: 0, to: goal.map { min(CGFloat(dailyXP) / CGFloat($0), 1) } ?? 0)
                     .stroke(KW.pine, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
             }
             .frame(width: 18, height: 18)
-            Text(goal.map { "\(session.profile.dailyXP)/\($0)" } ?? "Set goal").font(KWType.counter).foregroundStyle(KW.pineDeep).lineLimit(1).fixedSize()
+            Text(goal.map { "\(dailyXP)/\($0)" } ?? "Set goal").font(KWType.counter).foregroundStyle(KW.pineDeep).lineLimit(1).fixedSize()
         }
         .frame(minHeight: KWSpace.touch)
         .contentShape(Rectangle())
@@ -279,6 +298,15 @@ private struct DailyGoalSheet: View {
                     }
                     .buttonStyle(ChoicePressStyle())
                     .accessibilityAddTraits(chosen ? .isSelected : [])
+                }
+                if session.profile.dailyGoal != nil {
+                    Button("No goal for now") {
+                        session.setDailyGoal(nil)
+                        dismiss()
+                    }
+                    .font(KWType.bodyStrong)
+                    .foregroundStyle(KW.pineDeep)
+                    .frame(maxWidth: .infinity, minHeight: KWSpace.touch)
                 }
             }
             .padding(24)

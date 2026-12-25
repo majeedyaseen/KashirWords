@@ -1,129 +1,5 @@
 import SwiftUI
 
-struct CelebrationView: View {
-    var outcome: LessonOutcome
-    var lessonTitle: String
-    var words: [LexiconWord]
-    var showAchievements: Bool
-    var nextTitle: String?
-    var onNext: () -> Void
-    var onPath: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shownXP = 0
-
-    var body: some View {
-        ZStack {
-            ConfettiBurst(active: !reduceMotion)
-            ScrollView {
-                VStack(spacing: 16) {
-                    SheenMascot(mood: .celebrating, size: 180, waves: true)
-                        .padding(.top, 8)
-                    Text("You did it")
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        .foregroundStyle(KW.ink)
-                    Text(lessonTitle)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(KW.pine)
-                    StarRow(filled: outcome.stars, font: .system(size: 40))
-                    HStack(spacing: 16) {
-                        summaryPill(title: "XP", value: "+\(shownXP)")
-                        summaryPill(title: "Correct", value: "\(outcome.correctCount)/\(outcome.totalCount)")
-                    }
-                    if !words.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Words in this lesson")
-                                .font(.headline)
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 10) {
-                                    ForEach(words) { word in
-                                        VStack(spacing: 4) {
-                                            WordIllustration(word: word, size: 64)
-                                            Text(word.preferredForm ?? "")
-                                                .font(.caption.weight(.bold))
-                                                .lineLimit(1)
-                                        }
-                                        .frame(width: 84)
-                                    }
-                                }
-                            }
-                        }
-                        .padding(14)
-                        .background(Color.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    }
-                    if showAchievements && !outcome.newAchievements.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("New badges")
-                                .font(.headline)
-                            ForEach(outcome.newAchievements, id: \.self) { id in
-                                if let badge = AchievementCatalog.find(id) {
-                                    HStack(spacing: 12) {
-                                        BadgeMedal()
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(badge.title).font(.headline)
-                                            Text(badge.detail).font(.subheadline).foregroundStyle(KW.ink.opacity(0.7))
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(14)
-                        .background(Color.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    }
-                    Button(nextTitle == nil ? "Back to the path" : "Next: \(nextTitle ?? "")") {
-                        if nextTitle == nil { onPath() } else { onNext() }
-                    }
-                    .buttonStyle(PlayfulButtonStyle())
-                    if nextTitle != nil {
-                        Button("Back to the path", action: onPath)
-                            .font(.headline)
-                            .foregroundStyle(KW.pine)
-                            .frame(minHeight: 44)
-                    }
-                }
-                .padding(20)
-            }
-        }
-        .onAppear {
-            if reduceMotion {
-                shownXP = outcome.xpEarned
-            } else {
-                withAnimation(KW.bouncy) { shownXP = outcome.xpEarned }
-            }
-        }
-    }
-
-    private func summaryPill(title: String, value: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value)
-                .font(.title.weight(.bold))
-                .foregroundStyle(KW.pineDeep)
-                .contentTransition(.numericText())
-            Text(title)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(KW.ink.opacity(0.65))
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
-}
-
-struct BadgeMedal: View {
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(LinearGradient(colors: [KW.gold, KW.saffron], startPoint: .top, endPoint: .bottom))
-                .frame(width: 54, height: 54)
-            ChinarLeaf()
-                .fill(Color.white)
-                .frame(width: 26, height: 22)
-        }
-        .shadow(color: KW.gold.opacity(0.4), radius: 6, y: 3)
-        .accessibilityHidden(true)
-    }
-}
-
 struct ModeWelcomeView: View {
     @ObservedObject var session: LearningSession
     @State private var selection: LearnerMode?
@@ -202,6 +78,8 @@ struct ProfileScreen: View {
     @Environment(\.openURL) private var openURL
     @State private var nicknameDraft = ""
     @State private var showParent = false
+    @AppStorage(CueSettings.soundsKey) private var sounds = true
+    @AppStorage(CueSettings.hapticsKey) private var haptics = true
 
     private var lessonsTotal: Int {
         session.content.courses.flatMap(\.units).flatMap(\.lessons).count
@@ -287,6 +165,7 @@ struct ProfileScreen: View {
                         if session.content.features.badges {
                             achievementBlock
                         }
+                        cueBlock
                         Button {
                             showParent = true
                         } label: {
@@ -338,29 +217,28 @@ struct ProfileScreen: View {
         .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
+    /// Every badge, with how far along the ones still to come are.
     private var achievementBlock: some View {
         SoftCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Badges")
-                    .font(.headline)
-                if session.profile.achievementIds.isEmpty {
-                    Text("Badges appear as you learn. There is no rush.")
-                        .font(.subheadline)
-                        .foregroundStyle(KW.ink.opacity(0.7))
-                } else {
-                    ForEach(session.profile.achievementIds, id: \.self) { id in
-                        if let badge = AchievementCatalog.find(id) {
-                            HStack(spacing: 10) {
-                                BadgeMedal()
-                                VStack(alignment: .leading) {
-                                    Text(badge.title).font(.headline)
-                                    Text(badge.detail).font(.caption).foregroundStyle(KW.ink.opacity(0.7))
-                                }
-                            }
-                        }
-                    }
-                }
+            VStack(alignment: .leading, spacing: KWSpace.l) {
+                Text("Badges").font(KWType.title).accessibilityAddTraits(.isHeader)
+                BadgeShelf(
+                    badges: AchievementCatalog.all(economy: session.content.economy, totalLessons: lessonsTotal),
+                    profile: session.profile
+                )
             }
+        }
+    }
+
+    private var cueBlock: some View {
+        SoftCard {
+            VStack(alignment: .leading, spacing: KWSpace.s) {
+                Text("Sounds and touch").font(.headline)
+                Toggle("Little sounds", isOn: $sounds).frame(minHeight: KWSpace.touch)
+                Toggle("Vibration", isOn: $haptics).frame(minHeight: KWSpace.touch)
+                Text("Words are always spoken.").font(.subheadline).foregroundStyle(KW.ink.opacity(0.7))
+            }
+            .tint(KW.pine)
         }
     }
 

@@ -6,16 +6,21 @@ import SwiftUI
 /// where opening the next lesson finishes its whole location, to review the map's reveal).
 /// `exercise-<contract type>` plays a lesson made of that one exercise type and `lesson` plays a
 /// whole default lesson; add `-KWMode reader` for Words mode.
+/// `celebration` finishes a lesson that earns badges, meets the goal and opens a place;
+/// `celebration-badges` and `celebration-place` start at those pages, `celebration-replay` earns
+/// nothing. `profile` and `home-rewards` also have badges, streaks and daily goals switched on.
 /// It uses the bundled words with made-up, in-memory progress; nothing is saved.
 struct DesignGallery: View {
     var page: String
     var session: LearningSession
+    private var finish: LessonFinish?
 
     static var requestedPage: String? { UserDefaults.standard.string(forKey: "KWGallery") }
 
     init(page: String) {
         self.page = page
         session = Self.demoSession(page: page)
+        if page.hasPrefix("celebration") { finish = Self.demoFinish(page: page, session: session) }
     }
 
     var body: some View {
@@ -28,6 +33,8 @@ struct DesignGallery: View {
         case "home-finish": NavigationStack { JourneyHomeView(session: session) }.onReceive(session.$profile, perform: finishLocation)
         case _ where page.hasPrefix("exercise-") || page == "lesson":
             PlayLessonView(pathLesson: demoUnits[page.hasSuffix("pictureRecognition") ? 0 : 1].lessons[0], session: session, route: .constant(nil))
+        case _ where page.hasPrefix("celebration"): if let finish { celebration(finish) }
+        case "profile": ProfileScreen(session: session)
         default: NavigationStack { JourneyHomeView(session: session) }
         }
     }
@@ -63,6 +70,23 @@ struct DesignGallery: View {
         .background(KW.meadow)
     }
 
+    private func celebration(_ finish: LessonFinish) -> some View {
+        ZStack {
+            KashmirBackdrop()
+            CelebrationView(finish: finish, cues: session.cues, hear: { _ in {} }, onNext: {}, onPath: {},
+                            page: ["celebration-badges": 1, "celebration-place": 2][page] ?? 0)
+        }
+    }
+
+    private static func demoFinish(page: String, session: LearningSession) -> LessonFinish? {
+        func path() -> [PathUnit] { LessonPlanner().units(content: session.content, profile: session.profile, entitlements: session.entitlements) }
+        let before = path()
+        let lesson = before.flatMap(\.lessons)[page == "celebration-replay" ? 0 : 3]
+        let answers = lesson.lesson.wordIds.enumerated().map { LessonAnswer(wordId: $1, correct: true, isReview: $0 == 0) }
+        return session.record(lessonId: lesson.id, answers: answers, memoryPerfect: true)
+            .map { LessonFinish(lesson: lesson, outcome: $0, before: before, after: path(), content: session.content) }
+    }
+
     /// All five states at once: the third lesson is in progress and the fourth is open as well.
     private var demoUnits: [PathUnit] {
         var units = LessonPlanner().units(content: session.content, profile: session.profile, entitlements: session.entitlements)
@@ -77,7 +101,7 @@ struct DesignGallery: View {
         Task { @MainActor in
             guard session.profile.lessonsCompleted == 2 else { return }
             for lesson in lessons {
-                _ = session.record(lessonId: lesson.id, answers: lesson.wordIds.map { LessonAnswer(wordId: $0, correct: true) }, economy: session.content.economy)
+                _ = session.record(lessonId: lesson.id, answers: lesson.wordIds.map { LessonAnswer(wordId: $0, correct: true) })
             }
         }
     }
@@ -90,14 +114,19 @@ struct DesignGallery: View {
                 let step = Contract.ExerciseStep(type: type, questionCount: 2, difficulty: "beginner", answerChoiceCount: nil, modes: nil, config: nil)
                 for unit in content.courses[0].units.indices { content.courses[0].units[unit].lessons[0].exerciseSequence = [step] }
             }
+            let rewards = page.hasPrefix("celebration") || ["profile", "home-rewards"].contains(page)
+            if rewards { content.features = FeatureFlags(streaks: true, badges: true, dailyGoal: true) }
             let store = try SwiftDataProgressRepository(storeURL: nil, legacyProfile: nil)
             try store.setMode(UserDefaults.standard.string(forKey: "KWMode").flatMap(LearnerMode.init(rawValue:)) ?? .picture)
             let lessons = content.courses.flatMap(\.units).flatMap(\.lessons)
-            for (index, lesson) in lessons.prefix(2).enumerated() {
+            if rewards { try store.setDailyGoal(content.economy.dailyGoalOptions.last) }
+            let yesterday = Date(timeIntervalSinceNow: -86_400)
+            for (index, lesson) in lessons.prefix(page.hasPrefix("celebration") ? 3 : 2).enumerated() {
                 let answers = lesson.wordIds.enumerated().map { LessonAnswer(wordId: $1, correct: index == 0 || $0 > 0) }
-                try store.recordSession(lessonId: lesson.id, answers: answers, economy: content.economy)
+                try store.recordSession(lessonId: lesson.id, answers: answers, economy: content.economy, features: content.features,
+                                        totalLessons: lessons.count, now: rewards && page != "celebration-replay" ? yesterday : Date())
             }
-            if page != "home-finish", lessons.count > 2 { try store.markLessonStarted(lessons[2].id) }
+            if page != "home-finish", !page.hasPrefix("celebration"), lessons.count > 2 { try store.markLessonStarted(lessons[2].id) }
             let bundled = BundledAssetIndex(bundle: .main, content: content)
             return LearningSession(content: content, store: store, entitlements: ConfigEntitlementService(),
                                    assets: ContentAssetLocator(content: content, cache: AssetCache.live(), bundle: .main, bundled: bundled))

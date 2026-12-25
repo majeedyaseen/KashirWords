@@ -65,6 +65,24 @@ travels on, and the mist lifts if a new location opened.
 - The feedback panel shows picture, word, meaning and a replay button, and never covers the right answer.
 - Quick rounds pause when the app is in the background and are untimed with VoiceOver.
 
+## Rewards
+- The finish is a sequence (`CelebrationScript`): Sheen leaps, stars drop into their seats one by one,
+  sparkles fly from the stars to the XP counter, the counter runs, the goal ring fills. Then one page
+  for new badges (the medal spins in, with slow light rays) and one for a new place (a postcard whose
+  mist lifts).
+- Nothing holds the learner back: buttons work from the first moment and a tap skips to the end.
+- `BadgeMedal`: scalloped gold rim, coloured face, one emblem per badge. Badges still to come are
+  stone grey, with progress. They are never described as missed.
+- A replay that earns no XP says "Practice keeps words fresh", never "+0".
+- Copy about streaks and goals only reports what was done. No countdowns, warnings or lost streaks.
+
+## Sound and touch
+- `Cue` lists every moment that is heard or felt. Sounds are plucked notes on one five-note scale,
+  rendered on the device; there are no sound files besides the word recordings.
+- A wrong answer is a soft tap without a sound. A word is spoken just after its cue, not over it.
+- Both can be switched off in Profile. Words are always spoken.
+- The listen button shows when a recording is playing and when it could not be played.
+
 ## Accessibility
 - Reduce Motion: ambient motion and loops stop, Sheen holds a representative pose, changes apply at once.
 - Ambient motion also stops off screen and in locked locations.
@@ -73,4 +91,5 @@ travels on, and the mist lifts if a new location opened.
 
 ## Reviewing the art (Debug builds)
 Launch with `-KWGallery <page>`: `mascot`, `scenes`, `scenes2`, `markers`, `map`, `map-end`,
-`home`, `home-finish`. Demo progress is made up and stays in memory.
+`home`, `home-finish`, `home-rewards`, `celebration`, `celebration-badges`, `celebration-place`,
+`celebration-replay`, `profile`. Demo progress is made up and stays in memory.

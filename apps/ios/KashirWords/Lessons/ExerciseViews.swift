@@ -5,7 +5,7 @@ import SwiftUI
 struct ChoiceExerciseView: View {
     @ObservedObject var model: LessonPlayModel
     var question: ChoiceQuestion
-    var playing: Bool
+    var audio: WordAudioPlayer.State
     var replaysLeft: Int?
     var play: (LexiconWord) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -36,7 +36,7 @@ struct ChoiceExerciseView: View {
     @ViewBuilder private var prompt: some View {
         switch question.prompt {
         case .audio:
-            ListenButton(word: question.word, playing: playing, replaysLeft: model.settled ? nil : replaysLeft) { play(question.word) }
+            ListenButton(word: question.word, audio: audio, replaysLeft: model.settled ? nil : replaysLeft) { play(question.word) }
                 .padding(.vertical, KWSpace.l)
         case .picture:
             WordIllustration(word: question.word, size: 150)
@@ -375,7 +375,7 @@ struct BuildExerciseView: View {
 /// A new word arrives face down, then turns over as its recording plays.
 struct DiscoveryView: View {
     var word: LexiconWord
-    var playing: Bool
+    var audio: WordAudioPlayer.State
     var hasAudio: Bool
     var play: () -> Void
     @State private var revealed = false
@@ -398,7 +398,7 @@ struct DiscoveryView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(word.preferredForm ?? ""). It means \(word.english).")
             .accessibilityIdentifier("new-word")
-            if hasAudio { ListenButton(word: word, playing: playing, action: play) }
+            if hasAudio { ListenButton(word: word, audio: audio, action: play) }
         }
         .task {
             try? await Task.sleep(for: .milliseconds(450))

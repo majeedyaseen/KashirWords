@@ -91,8 +91,7 @@ struct LessonPlayer: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
     @StateObject private var audio = WordAudioPlayer()
-    @State private var outcome: LessonOutcome?
-    @State private var nextAfter: PathLesson?
+    @State private var finish: LessonFinish?
     @State private var confirmExit = false
     @State private var hearts = 5
     @State private var replays = 0
@@ -105,10 +104,10 @@ struct LessonPlayer: View {
     var body: some View {
         ZStack {
             VStack(spacing: KWSpace.m) {
-                topBar.zIndex(1)
-                if let outcome {
-                    celebration(outcome)
+                if let finish {
+                    celebration(finish)
                 } else {
+                    topBar.zIndex(1)
                     stage
                     if model.settled {
                         feedbackBar.zIndex(1).transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -124,14 +123,8 @@ struct LessonPlayer: View {
         .onChange(of: stepId) { beginStep() }
         .onChange(of: model.feedbackCount) { react() }
         .task(id: "\(stepId)#\(model.settled)#\(confirmExit)#\(scenePhase == .active)") { await runTimer() }
-        .sensoryFeedback(trigger: model.feedbackCount) { _, _ in
-            switch model.feedback {
-            case .correct: return .success
-            case .finished: return .impact(weight: .medium)
-            case .tryAgain, .notQuite: return .warning
-            case nil: return nil
-            }
-        }
+        .onChange(of: scenePhase) { if scenePhase == .background { audio.stop() } }
+        .onDisappear { audio.stop() }
     }
 
     // MARK: Frame
@@ -181,8 +174,6 @@ struct LessonPlayer: View {
                     .background(Circle().fill(KW.cream).shadow(color: KW.ink.opacity(0.15), radius: 4, y: 2))
             }
             .accessibilityLabel("Leave lesson")
-            .opacity(outcome == nil ? 1 : 0)
-            .disabled(outcome != nil)
             progressRibbon
             if session.content.features.hearts {
                 Label("\(hearts)", systemImage: "heart.fill")
@@ -197,12 +188,11 @@ struct LessonPlayer: View {
 
     private var progressRibbon: some View {
         GeometryReader { geo in
-            let fraction = outcome == nil ? model.progress : 1
             ZStack(alignment: .leading) {
                 Capsule().fill(KW.cream.opacity(0.85)).overlay(Capsule().strokeBorder(KW.goldDeep.opacity(0.4), lineWidth: 1))
                 Capsule()
                     .fill(LinearGradient(colors: [KW.saffron, KW.gold], startPoint: .leading, endPoint: .trailing))
-                    .frame(width: max(18, geo.size.width * fraction))
+                    .frame(width: max(18, geo.size.width * model.progress))
             }
         }
         .frame(height: 16)
@@ -271,18 +261,19 @@ struct LessonPlayer: View {
     @ViewBuilder private var exercise: some View {
         switch model.activity {
         case .discover(let item):
-            DiscoveryView(word: item.word, playing: audio.isPlaying, hasAudio: session.audioURL(for: item.word) != nil) { play(item.word) }
+            DiscoveryView(word: item.word, audio: audio.state, hasAudio: session.audioURL(for: item.word) != nil) { play(item.word) }
         case .match(let board):
-            MatchingExerciseView(model: model, board: board, play: play)
+            MatchingExerciseView(model: model, board: board) { play($0) }
         case .memory(let challenge):
             MemoryExerciseView(model: model, challenge: challenge)
         case .build(let challenge):
             BuildExerciseView(model: model, challenge: challenge)
         case .choice, .quick:
             if let question = model.question {
-                ChoiceExerciseView(model: model, question: question, playing: audio.isPlaying,
+                ChoiceExerciseView(model: model, question: question, audio: audio.state,
                                    replaysLeft: question.maxReplays.map { max($0 - replays, 0) }) { word in
-                    if !model.settled { replays += 1 }
+                    // A recording that did not play costs no replay.
+                    if !model.settled, audio.state != .unavailable { replays += 1 }
                     play(word)
                 }
             }
@@ -371,14 +362,12 @@ struct LessonPlayer: View {
         return model.isLast ? "Finish" : "Next"
     }
 
-    private func celebration(_ outcome: LessonOutcome) -> some View {
+    private func celebration(_ finish: LessonFinish) -> some View {
         CelebrationView(
-            outcome: outcome,
-            lessonTitle: lesson.title,
-            words: lesson.wordIds.compactMap { session.content.wordsById[$0] },
-            showAchievements: session.content.features.badges,
-            nextTitle: nextAfter?.lesson.title,
-            onNext: { if let nextAfter { route = nextAfter } else { dismiss() } },
+            finish: finish,
+            cues: session.cues,
+            hear: { word in session.audioURL(for: word) == nil ? nil : { play(word) } },
+            onNext: { if let next = finish.next { route = next } else { dismiss() } },
             onPath: { dismiss() }
         )
         .transition(reduceMotion ? .opacity : .scale(scale: 0.96).combined(with: .opacity))
@@ -411,7 +400,9 @@ struct LessonPlayer: View {
 
     // MARK: Actions
 
-    private func play(_ word: LexiconWord) { audio.play(url: session.audioURL(for: word)) }
+    private func play(_ word: LexiconWord, after delay: Duration = .zero) {
+        audio.play(url: session.audioURL(for: word), after: delay)
+    }
 
     private func beginStep() {
         replays = 0
@@ -420,11 +411,17 @@ struct LessonPlayer: View {
 
     private func react() {
         guard let feedback = model.feedback else { return }
+        switch feedback {
+        case .correct, .finished: session.cues.play(model.settled ? .correct : .matched)
+        case .tryAgain, .notQuite: session.cues.play(.tryAgain)
+        }
+        // The word follows its cue instead of talking over it.
+        let pause = Duration.milliseconds(320)
         if feedback == .notQuite || feedback == .tryAgain, session.content.features.hearts { hearts = max(1, hearts - 1) }
         // Hearing the word closes every question that did not already start with it.
-        if model.settled, let word = answeredWord, model.question?.prompt != .audio { play(word) }
+        if model.settled, let word = answeredWord, model.question?.prompt != .audio { play(word, after: pause) }
         if case .memory(let challenge)? = model.activity, feedback == .correct || feedback == .finished,
-           let word = challenge.cards.first(where: { $0.wordId == model.lastMatched })?.word { play(word) }
+           let word = challenge.cards.first(where: { $0.wordId == model.lastMatched })?.word { play(word, after: pause) }
 
         var words = [model.settled ? feedbackLine : feedback == .correct ? "Matched" : "Not that one. Try again"].compactMap { $0 }
         if model.settled, let word = answeredWord { words.append("\(word.preferredForm ?? ""), \(word.english)") }
@@ -432,29 +429,30 @@ struct LessonPlayer: View {
     }
 
     private func advance() {
-        guard outcome == nil else { return }
+        guard finish == nil else { return }
         var finished = false
         withAnimation(reduceMotion ? nil : KW.gentle) { finished = model.advance() }
         guard finished else {
             AccessibilityNotification.ScreenChanged().post()
             return
         }
-        // A lesson of new words only has nothing to score.
-        guard let recorded = session.record(lessonId: lesson.id, answers: model.answers, economy: session.content.economy, memoryPerfect: model.memoryPerfect) else { return }
-        let upcoming = LessonPlanner().units(content: session.content, profile: session.profile, entitlements: session.entitlements)
-            .flatMap(\.lessons)
-            .first { $0.availability.isPlayableNext && $0.id != lesson.id }
-        withAnimation(reduceMotion ? nil : KW.bouncy) {
-            nextAfter = upcoming
-            outcome = recorded
-        }
+        let before = planUnits()
+        // The attempt ID makes a second tap, or a retry after a failed save, safe to record.
+        guard let outcome = session.record(attemptId: model.attemptId, lessonId: lesson.id, answers: model.answers, memoryPerfect: model.memoryPerfect) else { return }
+        audio.stop()
+        let result = LessonFinish(lesson: pathLesson, outcome: outcome, before: before, after: planUnits(), content: session.content)
+        withAnimation(reduceMotion ? nil : KW.gentle) { finish = result }
+    }
+
+    private func planUnits() -> [PathUnit] {
+        LessonPlanner().units(content: session.content, profile: session.profile, entitlements: session.entitlements)
     }
 
     /// Counts a quick round down. Pauses while the app is away or the exit question is open, and
     /// is off for VoiceOver, where listening to the choices takes longer than the limit.
     private func runTimer() async {
         guard case .quick(let quick)? = model.activity, let seconds = quick.seconds, !voiceOver,
-              !model.settled, !confirmExit, scenePhase == .active, outcome == nil else { return }
+              !model.settled, !confirmExit, scenePhase == .active, finish == nil else { return }
         if remaining <= 0 || timedStep != stepId { remaining = seconds; timedStep = stepId }
         while remaining > 0 {
             try? await Task.sleep(for: .seconds(1))

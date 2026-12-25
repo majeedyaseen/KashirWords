@@ -198,6 +198,15 @@ struct FeatureFlags: Codable, Equatable, Sendable {
         self.hearts = hearts
     }
 
+    /// Flags from a published package. The contract treats unknown and missing flags as off.
+    init(published flags: [String: Bool]) {
+        func on(_ key: CodingKeys) -> Bool { flags[key.rawValue] ?? false }
+        self.init(
+            learnerModePicker: on(.learnerModePicker), streaks: on(.streaks), badges: on(.badges), dailyGoal: on(.dailyGoal),
+            parentalGate: on(.parentalGate), subscriptions: on(.subscriptions), hearts: on(.hearts)
+        )
+    }
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         learnerModePicker = try container.decodeIfPresent(Bool.self, forKey: .learnerModePicker) ?? true
@@ -352,7 +361,10 @@ struct LearningContent: Equatable, Sendable {
     var courses: [CurriculumCourse]
     var assets: [UUID: ContentAsset]
     var features: FeatureFlags
+    /// The default reward configuration.
     var economy: EconomyConfig
+    /// Reward configurations of lessons that name their own.
+    var lessonEconomies: [UUID: EconomyConfig]
     var entitlements: EntitlementsConfig
     var issues: [ContentIssue]
 
@@ -364,6 +376,7 @@ struct LearningContent: Equatable, Sendable {
         assets: [UUID: ContentAsset] = [:],
         features: FeatureFlags,
         economy: EconomyConfig,
+        lessonEconomies: [UUID: EconomyConfig] = [:],
         entitlements: EntitlementsConfig,
         issues: [ContentIssue] = []
     ) {
@@ -374,9 +387,12 @@ struct LearningContent: Equatable, Sendable {
         self.assets = assets
         self.features = features
         self.economy = economy
+        self.lessonEconomies = lessonEconomies
         self.entitlements = entitlements
         self.issues = issues
     }
+
+    func economy(for lessonId: UUID) -> EconomyConfig { lessonEconomies[lessonId] ?? economy }
 
     var allLessons: [CurriculumLesson] {
         courses.flatMap(\.units).flatMap(\.lessons)

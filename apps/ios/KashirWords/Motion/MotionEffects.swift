@@ -73,14 +73,15 @@ struct ConfettiBurst: View {
                         let progress = time / 2.8
                         let x = piece.x * size.width + piece.drift * progress
                         let y = -20 + progress * (size.height + 40) + sin(time * 4) * 8
-                        let rect = CGRect(x: x, y: y, width: piece.wide ? 10 : 7, height: piece.wide ? 6 : 10)
-                        var mark = context
-                        mark.translateBy(x: rect.midX, y: rect.midY)
+                                                var mark = context
+                        mark.translateBy(x: x, y: y)
                         mark.rotate(by: .radians(piece.spin * time))
-                        mark.fill(
-                            Path(roundedRect: CGRect(x: -rect.width / 2, y: -rect.height / 2, width: rect.width, height: rect.height), cornerRadius: 2),
-                            with: .color(palette[piece.colorIndex])
-                        )
+                        // Tumbling chinar leaves and almond petals, in Kashmir's colours.
+                        mark.scaleBy(x: 1, y: 0.35 + 0.65 * abs(cos(time * 2.4 + piece.spin)))
+                        let shape = piece.wide
+                            ? ChinarLeaf().path(in: CGRect(x: -9, y: -8, width: 18, height: 16))
+                            : Path(ellipseIn: CGRect(x: -4, y: -6, width: 8, height: 12))
+                        mark.fill(shape, with: .color(palette[piece.colorIndex]))
                     }
                 }
             }
@@ -150,39 +151,5 @@ struct AudioBars: View {
         }
         .frame(height: 22)
         .accessibilityHidden(true)
-    }
-}
-
-struct CountingText: View {
-    var value: Int
-    var prefix: String = ""
-
-    var body: some View {
-        Text("\(prefix)\(value)")
-            .contentTransition(.numericText(value: Double(value)))
-            .animation(KW.bouncy, value: value)
-    }
-}
-
-struct StarRow: View {
-    var filled: Int
-    var total: Int = 3
-    var font: Font = .title
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(1...total, id: \.self) { star in
-                Image(systemName: star <= filled ? "star.fill" : "star")
-                    .font(font)
-                    .foregroundStyle(star <= filled ? KW.gold : KW.mist)
-                    .scaleEffect(shown || reduceMotion ? 1 : 0.2)
-                    .rotationEffect(.degrees(shown || reduceMotion ? 0 : -20))
-                    .animation(reduceMotion ? nil : KW.bouncy.delay(Double(star) * 0.12), value: shown)
-            }
-        }
-        .accessibilityLabel("\(filled) of \(total) stars")
-        .onAppear { shown = true }
     }
 }

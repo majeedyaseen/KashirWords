@@ -29,8 +29,7 @@ final class AppWiringTests: XCTestCase {
         let lesson = try XCTUnwrap(session.content.allLessons.first)
         let outcome = session.record(
             lessonId: lesson.id,
-            answers: lesson.wordIds.map { LessonAnswer(wordId: $0, correct: true) },
-            economy: session.content.economy
+            answers: lesson.wordIds.map { LessonAnswer(wordId: $0, correct: true) }
         )
         XCTAssertEqual(outcome?.stars, 3)
         XCTAssertEqual(progress.profile.mode, .reader, "the session writes through the injected repository")

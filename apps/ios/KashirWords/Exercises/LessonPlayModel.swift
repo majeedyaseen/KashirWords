@@ -7,6 +7,8 @@ final class LessonPlayModel: ObservableObject {
     enum Feedback: Equatable { case correct, tryAgain, notQuite, finished }
 
     let plan: LessonPlan
+    /// Identifies this play-through, so it is rewarded once.
+    let attemptId = UUID()
     @Published private(set) var index = 0
     @Published private(set) var answers: [LessonAnswer] = []
     /// The activity (or quick round) is answered and the learner can move on.
