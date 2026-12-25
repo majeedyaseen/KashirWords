@@ -1,6 +1,7 @@
 {
-  "totalXp": 150,
+  "totalXp": 100,
   "currentStreakDays": 1,
+  "lastActiveDate": "2026-12-16",
   "lessons": [
     {
       "lessonId": "deeb0660-d051-5b41-a23a-ec898ab21fb3",

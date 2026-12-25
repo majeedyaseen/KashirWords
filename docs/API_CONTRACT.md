@@ -1,7 +1,7 @@
 # API Contract — conventions
 
 Owner: Backend stream. Companion to [`contracts/openapi.yaml`](../contracts/openapi.yaml)
-(**1.0.0-rc.2**). The OpenAPI file is the only definition of endpoints and shapes; this document
+(**1.0.0-rc.3**). The OpenAPI file is the only definition of endpoints and shapes; this document
 explains the rules that a schema cannot express. Decisions are recorded in ADR-0009.
 
 ## 1. Basics
@@ -41,7 +41,11 @@ explains the rules that a schema cannot express. Decisions are recorded in ADR-0
   family named by the access token's `sid`. Always `204`, even if already revoked.
 - Changing a password revokes the user's other families; deactivating a user revokes all.
 - `POST /installations` with an already-registered `installationId` returns `409 conflict`; the
-  device keeps using its stored tokens.
+  device keeps using its stored tokens. A device without tokens (the first answer was lost)
+  registers again with a new `installationId`.
+- Installation refresh tokens last 400 days, renewed by every refresh, so a long break does not lock
+  a device out. If the answer to a refresh is lost, an installation may present the same token again:
+  it is refused as reused only once its replacement has been used.
 
 ### Role matrix (enforced server-side; Studio only mirrors it)
 
@@ -77,7 +81,7 @@ equals the `X-Request-ID` response header. Clients branch on `code`, never on `m
 | 409 | `duplicate_word` | A written form (same script, case-insensitive, trimmed) already exists |
 | 409 | `draft_changed` | `expectedDraftRevision` is stale |
 | 412 | `precondition_failed` | `If-Match` does not match the current revision |
-| 413 | `payload_too_large` | Body over the limit (sync: 500 events) |
+| 413 | `payload_too_large` | Body over the limit (1 MB; sync: 500 events) |
 | 422 | `validation_failed` | Body is well-formed but invalid; `details[]` lists issues |
 | 428 | `precondition_required` | `If-Match` missing where required |
 | 429 | `rate_limited` | With `Retry-After` |
@@ -156,19 +160,32 @@ Small, bounded collections (categories, lessons, learning paths, publications) r
 
 ## 9. Progress sync
 
-- Events are idempotent by `eventId`. A repeat from the same installation → `duplicate`; the same
-  `eventId` from another installation → `rejected` (`event_id_conflict`).
-- Up to 500 events per request; each gets its own result; the request succeeds as a whole even
-  when some events are rejected.
-- XP is derived by the server, never taken from the client: `lessonCompleted` earns
-  `xpPerCorrect × correctCount`, plus `perfectLessonBonus` when every answer is correct, scaled
-  by `replayXpScale` when the lesson was already completed; `reviewCompleted` earns
-  `reviewBonus`; other events earn 0. The reward configuration is the one in force for the
-  event's `contentVersion` (0 = bundled seed = the default configuration).
-- `achievementUnlocked` is accepted once per achievement key; `dailyGoalMet` once per
-  `localDate` (and drives `currentStreakDays`); `legacyProgressImported` once per installation
-  (its `totalXp` is credited as reported, because the V2 app had no event history).
-- Events with `occurredAt` more than 24 h in the future are rejected (`occurred_in_future`).
+- **Idempotent by `eventId`.** A repeat from the same installation → `duplicate`; an `eventId` used
+  by another installation → `rejected` (`event_id_conflict`).
+- **Results.** Up to 500 events or 1 MB per request (`413` above). Each gets its own result, in
+  request order; the request succeeds as a whole even when some are rejected. `422` only when
+  `events` or an `eventId` is unusable.
+- **After a result, remove the event from the queue**, whatever its status. After a timeout, `429`
+  or `5xx` send the same events again, unchanged. Rejected events are not stored.
+- **Order.** Events of one request are applied in `occurredAt` order. Send older events first.
+- **XP is derived by the server**, never taken from the client, with the reward configuration of the
+  event's `contentVersion` (0 = bundled seed): the lesson's `rewardConfigurationId`, else the default.
+  - `lessonCompleted`: `round(xpPerCorrect × correctCount × s)`, plus `round(perfectLessonBonus × s)`
+    when there was at least one question and every answer was correct. `s` is `replayXpScale` when the
+    lesson was completed before, else 1. Halves round up.
+  - `reviewCompleted`: `reviewBonus`. `legacyProgressImported`: `totalXp` as reported, because the V2
+    app had no event history. Other events earn 0.
+- **Once only**, also under a new `eventId`: `lessonCompleted` per `lessonAttemptId`,
+  `reviewCompleted` per `reviewSessionId`, `achievementUnlocked` per key and `dailyGoalMet` per
+  `localDate` (else `already_recorded`); `legacyProgressImported` per installation (else
+  `already_imported`). Any well-formed achievement key is accepted.
+- **Streak.** Counts local days with a finished lesson; one rest day in between keeps it, a longer
+  break starts again at 1. Daily goals do not affect it, because a learner may have none. The server
+  returns 0 once the streak is over in every time zone; for the exact local moment, compare
+  `lastActiveDate` with today.
+- **Other rejections:** `occurredAt` more than 24 h in the future (`occurred_in_future`); a `lessonId`
+  that the `contentVersion` does not contain (`unknown_lesson`); an unusable envelope
+  (`invalid_event`) or payload (`invalid_payload`), including `correctCount` above `questionCount`.
 - No personal data is accepted: no names, nicknames, avatars, emails or device identifiers.
 
 ## 10. Rate limits
@@ -185,3 +202,4 @@ installation. Exceeding returns `429 rate_limited` with `Retry-After`.
 | 1.0.0-rc.1 | Backend B1: named body schemas; health bodies; `/auth/password`; logout body; admin users; word duplicates endpoint and `status` on inputs; category `revision`/`If-Match`/reorder; lesson and learning-path `revision`/`If-Match`/GET by id; learning paths edited per path (`PUT /admin/learning-paths/{id}`) instead of a whole-array `PUT`; asset pagination, GET/PATCH by id; typed feature/reward/entitlement config; audit entries; `legacyProgressImported`; `ProgressSnapshot.achievementIds` → `achievementKeys`; `TokenPair.refreshTokenExpiresAt`; schemas and examples |
 | 1.0.0-rc.1 (clarified) | Backend B2: seed package in `contracts/seed/`; rules for an omitted `status`, `legacy` and `verified` forms, asset references and lesson placement written down. No schema changes |
 | 1.0.0-rc.2 | Backend B3: `Publication.publishedBy` may be `null` (published by the seed command); `ETag`/`304`/`404` on every public content and config endpoint; publishing rules, package contents and upload failure codes written down |
+| 1.0.0-rc.3 | Backend B4: progress rules written down in full. `lessonCompleted` payload: optional `localDate`, `questionCount` may be 0, once per `lessonAttemptId`; `reviewCompleted` once per `reviewSessionId`; reasons `invalid_event` and `already_recorded`; `ProgressSnapshot.lastActiveDate`; streaks count days with a finished lesson instead of days the goal was met; installation refresh tokens last 400 days and survive a lost answer |
