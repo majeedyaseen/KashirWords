@@ -1,0 +1,23 @@
+# Owner: Backend stream. HTTPS for the API; certificates are obtained and renewed automatically.
+# Access logs are off on purpose: they would record children's IP addresses.
+{
+	email {$ACME_EMAIL}
+}
+
+{$API_DOMAIN} {
+	request_body {
+		max_size 2MB
+	}
+
+	# Compressing changes the ETag, which Studio sends back in If-Match. Public content is only read.
+	@public path /v1/content/* /v1/config/*
+	encode @public zstd gzip
+
+	# Only the contract is reachable; /metrics is not.
+	handle /v1/* {
+		reverse_proxy api:8080
+	}
+	handle {
+		respond 404
+	}
+}

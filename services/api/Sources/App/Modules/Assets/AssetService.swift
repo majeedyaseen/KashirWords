@@ -150,6 +150,28 @@ struct AssetService {
         return asset
     }
 
+    /// Closes uploads that were started but never completed, so they do not count as pending for ever.
+    func closeAbandoned(olderThanHours hours: Int) async throws -> Int {
+        try context.actor.require(.manageAssets)
+        let closed = try await database.transaction { database in
+            let sql = database.sql, repository = AssetRepository(sql: sql, publicBaseURL: storage.publicBaseURL)
+            let ids = try await sql.raw("""
+                SELECT id FROM assets WHERE status = 'pendingUpload' AND created_at < now() - make_interval(hours => \(bind: hours)::int) ORDER BY id FOR UPDATE SKIP LOCKED
+                """).all().map { EntityID(try $0.decode(column: "id", as: UUID.self)) }
+            var closed: [Asset] = []
+            for id in ids {
+                let before = try await require(id, sql)
+                try await repository.markFailed(id, [.object_missing])
+                let after = try await require(id, sql)
+                try await AuditLog(sql: sql).record("asset.failed", .asset, id: id, before: before, after: after, context: context)
+                closed.append(after)
+            }
+            return closed
+        }
+        for asset in closed { try? await storage.objects.delete(asset.uploadKey) }
+        return closed.count
+    }
+
     private func verify(_ asset: Asset) async throws -> AssetVerification.Outcome {
         guard let size = try await storage.objects.byteSize(of: asset.uploadKey) else { return .failed([.object_missing]) }
         // Checked before downloading, so an oversized upload is never read into memory.

@@ -196,8 +196,10 @@ schema change is a new migration appended to `AppMigrations.all`. Tests prove, o
 database: up creates exactly the documented tables; down removes everything (tables, functions,
 extension); each migration's `down` is complete on its own; up works again after down.
 
-## 6. Retention and deletion (to finalise in docs/SECURITY.md, B5)
+## 6. Retention and deletion (see docs/SECURITY.md, "Data kept")
 
 - Deleting an installation cascades to its tokens, events and derived progress.
-- Expired refresh tokens can be purged after `expires_at`.
+- The `cleanup` command deletes expired refresh tokens, and used ones after 30 days. An installation's used
+  token stays while its replacement is unused.
+- How long learner data is kept is not decided yet.
 - Published snapshots and the audit log are kept indefinitely (immutable by design).

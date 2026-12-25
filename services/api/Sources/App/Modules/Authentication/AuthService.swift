@@ -20,6 +20,7 @@ struct AuthService {
         let credentials = try await AuthRepository(sql: request.db.sql).activeCredentials(email: email)
         let matches = try await app.passwordHasher.verify(password, against: credentials?.passwordHash ?? app.decoyPasswordHash)
         guard let credentials, matches else {
+            AppMetrics.loginFailed()
             request.logger.notice("Admin login failed", metadata: ["client": "\(address)"])
             throw APIError.unauthorized("The email or password is wrong", code: "invalid_credentials")
         }

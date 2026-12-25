@@ -243,6 +243,7 @@ struct ProgressController: RouteCollection {
             let id = try request.installationID, app = request.application
             try await app.rateLimiter.hit("sync:\(id)", app.appConfig.rateLimits.syncPerInstallation)
             let response = try await ProgressService(database: request.db, content: app.publishedContent, installationID: id).sync(request.jsonBody(SyncRequest.self).events)
+            for (status, results) in Dictionary(grouping: response.results, by: \.status) { AppMetrics.progressEvents(status, results.count) }
             let reasons = Dictionary(grouping: response.results.compactMap(\.reason), by: \.self).map { "\($0.rawValue)=\($1.count)" }.sorted()
             if !reasons.isEmpty { request.logger.notice("Progress events rejected", metadata: ["reasons": "\(reasons.joined(separator: " "))"]) }
             return try Response.json(response)

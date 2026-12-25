@@ -3,9 +3,10 @@
 Owner: Backend stream. Swift 6 (language mode 6) · Vapor 4 · Fluent + PostgreSQL 16 · S3-compatible
 storage (RustFS locally, ADR-0008). Modular monolith — see `docs/BACKEND_IMPLEMENTATION.md`.
 
-Status: **B4** — health and Docker stack (B0), database schema (B1), admin sign-in, roles, content
-editing, audit log and seed (B2), uploads, publishing, rollback and public content (B3), and now
-anonymous app installations and progress sync. Not there yet: CORS and hardening (B5).
+Status: **B5** — health and Docker stack (B0), database schema (B1), admin sign-in, roles, content
+editing, audit log and seed (B2), uploads, publishing, rollback and public content (B3),
+anonymous app installations and progress sync (B4), and now security headers, CORS, metrics, error
+reports, maintenance commands and a deployment setup. No environment exists yet.
 
 ## Requirements
 
@@ -90,8 +91,10 @@ of the root `.env.example`).
 | `ACCESS_TOKEN_TTL_SECONDS` / `REFRESH_TOKEN_TTL_SECONDS` | `900` / `1209600` | Token lifetimes |
 | `INSTALLATION_REFRESH_TOKEN_TTL_SECONDS` | `34560000` (400 days) | How long an app installation may stay away before it must register again |
 | `TRUST_PROXY_HEADERS` | `false` | Use the last `X-Forwarded-For` address for login limits (only behind a proxy that sets it) |
-
-`CORS_ALLOWED_ORIGINS` is documented in `.env.example` and wired in B5.
+| `CORS_ALLOWED_ORIGINS` | none | Browser origins that may call the API, comma-separated; `https` only in production |
+| `DATABASE_CONNECTIONS_PER_CORE` | `4` | Upper limit of open database connections per CPU core |
+| `METRICS_TOKEN` | — | Bearer token for `GET /metrics`, at least 32 bytes. Without it the route does not exist |
+| `ERROR_WEBHOOK_URL` | — | Receives a short JSON report of each unexpected error. Without it errors are only logged |
 
 ## Admin API
 
@@ -123,6 +126,14 @@ Rules: `docs/API_CONTRACT.md` §7–8. Reasons: ADR-0017.
 - Events are the source of truth and never change; totals, lesson results and streaks follow from them.
 
 Rules: `docs/API_CONTRACT.md` §9 and `docs/OFFLINE_SYNC.md`. Reasons: ADR-0018.
+
+## Operations
+
+Deploying, backups, restore and monitoring: `docs/DEPLOYMENT.md`. Commands besides `migrate`, `seed` and
+`create-admin`:
+
+- `cleanup` removes sessions that can no longer be used and closes abandoned uploads. Run it daily.
+- `verify-content` compares every published version and file with its SHA-256. Run it after a restore.
 
 ## Health endpoints
 
@@ -165,11 +176,12 @@ legacy files verbatim.
 ```text
 Sources/App/
   entrypoint.swift  configure.swift  routes.swift
-  Shared/            AppConfig, APIError (+ middleware), RequestIDMiddleware, JSONLogHandler
+  Shared/            AppConfig, APIError (+ middleware), RequestIDMiddleware, JSONLogHandler, HTTPSecurity
   Shared/Database/   SQLMigration helper, M001 foundation
   Modules/Health/    HealthController, ReadinessCheck implementations
+  Modules/Operations/  metrics, error reports
   Modules/<Module>/  controller, service (rules), repository (SQL), Migrations/ (M002–M011)
-  Commands/          create-admin, seed
+  Commands/          create-admin, seed, cleanup, verify-content
 Tests/ContractKit/   loads contracts/ and validates JSON against it
 Tests/AppTests/      endpoints, permissions, seed import, migrations, constraints, health, configuration
 Tests/ContractTests/ contracts/ validation and seed-fixture checks
