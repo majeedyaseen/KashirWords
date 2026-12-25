@@ -1,7 +1,8 @@
 # iOS design system
 
-Owned by the iOS stream. Everything is drawn in SwiftUI; there are no image assets or bundled fonts.
-Code: `apps/ios/KashirWords/DesignSystem`. The reasons are in ADR-0017.
+Owned by the iOS stream. Everything is drawn in SwiftUI; there are no bundled fonts, and the only
+images are the app icon and launch artwork, rendered from the same code (`apps/ios/Tools`).
+Code: `apps/ios/KashirWords/DesignSystem`. The reasons are in ADR-0019.
 
 ## Principles
 - One flat colour per place, one very large thing to read, one obvious thing to press.

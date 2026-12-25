@@ -1,4 +1,4 @@
-# ADR-0017: iOS interface is built from colour blocks and ridges
+# ADR-0019: iOS interface is built from colour blocks and ridges
 - Status: Proposed
 - Date: 2026-12-25
 - Stream: iOS
@@ -25,4 +25,6 @@ that rely on flat colour and large type.
 - `locationKey` values and their fallback (ADR-0012) are unchanged; a new location needs a colour.
 - `AdventureMapView`, the scenes and the markers are only reachable from the Debug gallery. Removing
   them is an open owner decision.
-- The launch screen and app icon still have the earlier look.
+- The app icon (light, dark, tinted) and the launch artwork are rendered from the app's own drawing
+  code by `apps/ios/Tools/render-brand-art.sh`. Run it again after changing Sheen, the ridges or the
+  colours. The earlier artwork is kept, unbundled, in `apps/ios/KashirWords/Legacy/Artwork`.

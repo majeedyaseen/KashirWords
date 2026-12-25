@@ -35,6 +35,7 @@ apps/ios/
 │   ├── SoundResource/           # the 61 legacy MP3 recordings (folder reference)
 │   ├── Legacy/                  # old UIKit app, kept for reference, not compiled or bundled
 │   └── Assets.xcassets
+├── Tools/                       # render-brand-art.sh: draws the app icon and launch artwork
 ├── KashirWordsTests/
 └── KashirWordsUITests/
 ```
@@ -61,7 +62,7 @@ Release is empty, which turns remote content off. Never put secrets in these fil
 ## Visual world
 
 See [`docs/DESIGN_SYSTEM.md`](../../docs/DESIGN_SYSTEM.md) and
-[ADR-0017](../../docs/DECISIONS/ADR-0017-ios-colour-block-interface.md). To review the screens, run a
+[ADR-0019](../../docs/DECISIONS/ADR-0019-ios-colour-block-interface.md). To review the screens, run a
 Debug build with the launch argument `-KWGallery home` (other pages are listed there).
 `-KWOffline YES` turns content sync off for a Debug run; the UI tests use it.
 
