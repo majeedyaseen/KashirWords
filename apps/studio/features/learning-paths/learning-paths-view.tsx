@@ -16,6 +16,8 @@ export async function LearningPathsView() {
     return <ApiErrorView error={categories.error} title="Could not load categories" />;
   return (
     <PathEditor
+      // A newer revision (after a save or "Load latest version") starts from the stored state.
+      key={paths.data.map((path) => `${path.id}@${path.revision}`).join()}
       initialPaths={paths.data}
       lessons={[...lessons.data].sort((a, b) => a.title.localeCompare(b.title))}
       categories={[...categories.data].sort((a, b) => a.sortOrder - b.sortOrder)}

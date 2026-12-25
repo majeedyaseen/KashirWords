@@ -2,15 +2,26 @@
 
 import { revalidatePath } from "next/cache";
 
-import { failureFrom, toFormPath, type ActionResult } from "@/features/shared/action-result";
-import { createWord, getWord, listWords, updateWord } from "@/lib/api/admin";
-import type { Word } from "@/lib/api/types";
+import {
+  failureFrom,
+  toFormPath,
+  type ActionResult,
+  type EntityTarget,
+} from "@/features/shared/action-result";
+import {
+  createWord,
+  findWrittenFormDuplicates,
+  getWord,
+  listWords,
+  updateWord,
+} from "@/lib/api/admin";
+import type { Script, Word } from "@/lib/api/types";
 import { requireSession } from "@/lib/auth/dal";
 
 import { wordFormSchema, wordInputFrom } from "./word-schema";
 
 export async function saveWordAction(
-  target: { id: string; revision: number } | null,
+  target: EntityTarget | null,
   values: unknown,
 ): Promise<ActionResult<Word>> {
   await requireSession();
@@ -41,54 +52,50 @@ export interface DuplicateCandidate {
 }
 
 /**
- * Advisory duplicate check while editing: searches existing words for exact (case-insensitive)
- * matches of the written forms and English translation. The API makes the final decision (409).
+ * Advisory duplicate check while editing. Written forms use the API's own duplicate rule (the save
+ * is refused with 409); a word with the same English translation is allowed and only pointed out.
  */
 export async function findDuplicatesAction(probe: {
   excludeId?: string;
-  writtenForms: { script: string; value: string }[];
+  writtenForms: { script: Script; value: string }[];
   english?: string;
 }): Promise<DuplicateCandidate[]> {
   await requireSession();
-  const needles = [
-    ...probe.writtenForms
-      .filter((f) => f.value.trim())
-      .map((f) => ({ kind: "form" as const, script: f.script, value: f.value.trim() })),
-    ...(probe.english?.trim()
-      ? [{ kind: "en" as const, script: "", value: probe.english.trim() }]
-      : []),
-  ].slice(0, 4);
-
   const found = new Map<string, DuplicateCandidate>();
-  for (const needle of needles) {
-    let page;
-    try {
-      page = await listWords({ q: needle.value, limit: 20 });
-    } catch {
-      return [...found.values()]; // Advisory only: never block editing on a failed lookup.
-    }
-    for (const word of page.items ?? []) {
-      if (word.id === probe.excludeId || word.status === "archived" || found.has(word.id)) continue;
-      const lower = needle.value.toLowerCase();
-      const hit =
-        needle.kind === "form"
-          ? word.writtenForms.some(
-              (f) => f.script === needle.script && f.value.toLowerCase() === lower,
-            )
-          : word.translations.some((t) => t.language === "en" && t.value.toLowerCase() === lower);
-      if (!hit) continue;
-      found.set(word.id, {
-        id: word.id,
-        label:
-          word.translations.find((t) => t.language === "en")?.value ??
-          word.translations[0]?.value ??
-          word.id,
-        reason:
-          needle.kind === "form"
-            ? `same ${needle.script} written form “${needle.value}”`
-            : `same English translation “${needle.value}”`,
+  const add = (candidate: DuplicateCandidate) => {
+    if (!found.has(candidate.id)) found.set(candidate.id, candidate);
+  };
+  const english = probe.english?.trim();
+  try {
+    const [forms, words] = await Promise.all([
+      Promise.all(
+        probe.writtenForms
+          .map((f) => ({ script: f.script, value: f.value.trim() }))
+          .filter((f) => f.value && f.value.length <= 200)
+          .map((f) => findWrittenFormDuplicates(f.script, f.value, probe.excludeId)),
+      ),
+      english && english.length <= 200 ? listWords({ q: english, limit: 20 }) : undefined,
+    ]);
+    for (const match of forms.flat())
+      add({
+        id: match.wordId,
+        label: match.value,
+        reason: `same ${match.script} written form${match.status === "archived" ? " (archived word)" : ""}`,
       });
+    for (const word of words?.items ?? []) {
+      if (word.id === probe.excludeId || word.status === "archived") continue;
+      const same = word.translations.find(
+        (t) => t.language === "en" && t.value.toLowerCase() === english?.toLowerCase(),
+      );
+      if (same)
+        add({
+          id: word.id,
+          label: same.value,
+          reason: `same English translation “${same.value}”`,
+        });
     }
+  } catch {
+    // Advisory only: never block editing on a failed lookup.
   }
   return [...found.values()];
 }

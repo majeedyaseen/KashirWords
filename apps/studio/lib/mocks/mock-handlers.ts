@@ -8,9 +8,10 @@
  */
 import { http } from "msw";
 
-import type { AdminUser, ApiErrorBody, TokenPair } from "@/lib/api/types";
+import type { AdminUser, TokenPair } from "@/lib/api/types";
 
 import { MOCK_ACCOUNTS, MOCK_PASSWORD } from "./mock-accounts";
+import { error } from "./mock-responses";
 
 const REFRESH_TTL_SECONDS = 14 * 24 * 60 * 60;
 
@@ -47,11 +48,8 @@ function issueTokens(user: AdminUser, accessTtlSeconds: number): TokenPair {
       exp: now + REFRESH_TTL_SECONDS,
       jti: crypto.randomUUID(),
     }),
+    refreshTokenExpiresAt: new Date((now + REFRESH_TTL_SECONDS) * 1000).toISOString(),
   };
-}
-
-export function error(status: number, code: string, message: string) {
-  return Response.json({ code, message, requestId: "mock" } satisfies ApiErrorBody, { status });
 }
 
 export function userForAccessToken(request: Request): AdminUser | undefined {
@@ -82,7 +80,7 @@ export function createMockHandlers(baseUrl: string, options: { accessTtlSeconds:
       const body = (await request.json().catch(() => null)) as { refreshToken?: string } | null;
       const claims = decode("refresh", body?.refreshToken);
       const user = claims && MOCK_ACCOUNTS.find((account) => account.id === claims.sub);
-      if (!user) return error(401, "invalid_refresh_token", "Refresh token is not valid.");
+      if (!user) return error(401, "refresh_token_invalid", "Refresh token is not valid.");
       return Response.json(issueTokens(user, options.accessTtlSeconds) satisfies TokenPair);
     }),
 

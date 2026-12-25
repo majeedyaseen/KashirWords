@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Liveness probe */
+        /** Liveness probe (process is serving HTTP; never touches dependencies) */
         get: {
             parameters: {
                 query?: never;
@@ -21,12 +21,14 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Process is running */
+                /** @description Live */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["LiveStatus"];
+                    };
                 };
             };
         };
@@ -45,7 +47,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Readiness probe (database and storage reachable) */
+        /** Readiness probe (database and object storage reachable) */
         get: {
             parameters: {
                 query?: never;
@@ -60,7 +62,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["ReadyStatus"];
+                    };
                 };
                 503: components["responses"]["Error"];
             };
@@ -106,7 +110,8 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["Error"];
-                429: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+                429: components["responses"]["RateLimited"];
             };
         };
         delete?: never;
@@ -124,7 +129,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Rotate refresh token (old token is revoked; reuse revokes the family) */
+        /** Rotate a refresh token (admin or installation). The old token is revoked; presenting a revoked token revokes its whole family. */
         post: {
             parameters: {
                 query?: never;
@@ -134,9 +139,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        refreshToken: string;
-                    };
+                    "application/json": components["schemas"]["RefreshRequest"];
                 };
             };
             responses: {
@@ -150,6 +153,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["Error"];
+                429: components["responses"]["RateLimited"];
             };
         };
         delete?: never;
@@ -167,7 +171,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Revoke the current refresh token */
+        /** Revoke a refresh-token family. Without a body, revokes the family of the session the access token belongs to. */
         post: {
             parameters: {
                 query?: never;
@@ -175,15 +179,20 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["LogoutRequest"];
+                };
+            };
             responses: {
-                /** @description Logged out */
+                /** @description Logged out (also returned if the family was already revoked) */
                 204: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content?: never;
                 };
+                401: components["responses"]["Error"];
             };
         };
         delete?: never;
@@ -218,6 +227,7 @@ export interface paths {
                         "application/json": components["schemas"]["AdminUser"];
                     };
                 };
+                401: components["responses"]["Error"];
             };
         };
         put?: never;
@@ -226,6 +236,166 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the current admin user's password. Revokes all of the user's other refresh-token families. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PasswordChangeRequest"];
+                };
+            };
+            responses: {
+                /** @description Changed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+                429: components["responses"]["RateLimited"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List admin users (superAdmin) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Opaque; copy `nextCursor` from the previous page */
+                    cursor?: components["parameters"]["Cursor"];
+                    limit?: components["parameters"]["Limit"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page of admin users */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminUserPage"];
+                    };
+                };
+                403: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        /** Create an admin user with an initial password (superAdmin) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminUserCreate"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminUser"];
+                    };
+                };
+                403: components["responses"]["Error"];
+                409: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change roles, display name or active state (superAdmin). Deactivating revokes all sessions. */
+        patch: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description The entity's current ETag (`"<revision>"`). A stale value returns 412 `precondition_failed`. */
+                    "If-Match": components["parameters"]["IfMatch"];
+                };
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminUserUpdate"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        ETag: components["headers"]["ETag"];
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminUser"];
+                    };
+                };
+                403: components["responses"]["Error"];
+                404: components["responses"]["Error"];
+                412: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+                428: components["responses"]["Error"];
+            };
+        };
         trace?: never;
     };
     "/installations": {
@@ -237,7 +407,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Register an anonymous app installation; returns an installation token for progress sync */
+        /** Register an anonymous app installation; returns an installation token pair (progress scope only) */
         post: {
             parameters: {
                 query?: never;
@@ -247,13 +417,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        installationId: string;
-                        /** @enum {string} */
-                        platform: "ios";
-                        appVersion: string;
-                    };
+                    "application/json": components["schemas"]["InstallationRegistration"];
                 };
             };
             responses: {
@@ -266,6 +430,9 @@ export interface paths {
                         "application/json": components["schemas"]["TokenPair"];
                     };
                 };
+                409: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+                429: components["responses"]["RateLimited"];
             };
         };
         delete?: never;
@@ -286,7 +453,7 @@ export interface paths {
             parameters: {
                 query?: never;
                 header?: {
-                    "If-None-Match"?: string;
+                    "If-None-Match"?: components["parameters"]["IfNoneMatch"];
                 };
                 path?: never;
                 cookie?: never;
@@ -296,7 +463,7 @@ export interface paths {
                 /** @description Manifest */
                 200: {
                     headers: {
-                        ETag?: string;
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
@@ -310,6 +477,7 @@ export interface paths {
                     };
                     content?: never;
                 };
+                404: components["responses"]["Error"];
             };
         };
         put?: never;
@@ -327,11 +495,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Immutable published content package for a version */
+        /** Immutable published content package for a version (Cache-Control immutable) */
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+                };
                 path: {
                     version: components["parameters"]["Version"];
                 };
@@ -339,14 +509,22 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Full package (lexicon, categories, learning paths, lessons, asset metadata) */
+                /** @description Full package */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["ContentPackage"];
                     };
+                };
+                /** @description Unchanged */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
                 404: components["responses"]["Error"];
             };
@@ -370,10 +548,13 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Opaque; copy `nextCursor` from the previous page */
                     cursor?: components["parameters"]["Cursor"];
                     limit?: components["parameters"]["Limit"];
                 };
-                header?: never;
+                header?: {
+                    "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -382,15 +563,21 @@ export interface paths {
                 /** @description Page of words */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            items: components["schemas"]["Word"][];
-                            nextCursor?: string | null;
-                        };
+                        "application/json": components["schemas"]["WordPage"];
                     };
                 };
+                /** @description Unchanged */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["Error"];
             };
         };
         put?: never;
@@ -411,21 +598,32 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+                };
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description Categories of the active version */
+                /** @description Categories of the active version, ordered by sortOrder */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Category"][];
                     };
                 };
+                /** @description Unchanged */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["Error"];
             };
         };
         put?: never;
@@ -446,7 +644,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -455,12 +655,21 @@ export interface paths {
                 /** @description Learning paths of the active version */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["LearningPath"][];
                     };
                 };
+                /** @description Unchanged */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["Error"];
             };
         };
         put?: never;
@@ -481,7 +690,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+                };
                 path: {
                     id: components["parameters"]["Id"];
                 };
@@ -489,14 +700,22 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Lesson */
+                /** @description Lesson of the active version */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Lesson"];
                     };
+                };
+                /** @description Unchanged */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
                 404: components["responses"]["Error"];
             };
@@ -519,7 +738,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -528,14 +749,21 @@ export interface paths {
                 /** @description Feature flags */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            [key: string]: boolean;
-                        };
+                        "application/json": components["schemas"]["FeatureFlags"];
                     };
                 };
+                /** @description Unchanged */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["Error"];
             };
         };
         put?: never;
@@ -556,21 +784,32 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+                };
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description Active reward configuration */
+                /** @description Default reward configuration */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["RewardConfiguration"];
                     };
                 };
+                /** @description Unchanged */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["Error"];
             };
         };
         put?: never;
@@ -591,7 +830,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -600,12 +841,21 @@ export interface paths {
                 /** @description Entitlement configuration */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": Record<string, never>;
+                        "application/json": components["schemas"]["EntitlementConfiguration"];
                     };
                 };
+                /** @description Unchanged */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["Error"];
             };
         };
         put?: never;
@@ -642,6 +892,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProgressSnapshot"];
                     };
                 };
+                401: components["responses"]["Error"];
             };
         };
         put?: never;
@@ -661,7 +912,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit progress events; idempotent per eventId */
+        /** Submit progress events; idempotent per eventId. Partial success is normal (per-event results). */
         post: {
             parameters: {
                 query?: never;
@@ -671,9 +922,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        events: components["schemas"]["ProgressEvent"][];
-                    };
+                    "application/json": components["schemas"]["ProgressSyncRequest"];
                 };
             };
             responses: {
@@ -683,18 +932,13 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            results: {
-                                /** Format: uuid */
-                                eventId: string;
-                                /** @enum {string} */
-                                status: "accepted" | "duplicate" | "rejected";
-                                reason?: string;
-                            }[];
-                            snapshot: components["schemas"]["ProgressSnapshot"];
-                        };
+                        "application/json": components["schemas"]["ProgressSyncResponse"];
                     };
                 };
+                401: components["responses"]["Error"];
+                413: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+                429: components["responses"]["RateLimited"];
             };
         };
         delete?: never;
@@ -710,13 +954,18 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search/filter draft words */
+        /**
+         * Search/filter draft words
+         * @description `q` matches, case-insensitively and as a substring, translation values, written-form values
+         *     and `legacyKey`. Results are ordered by `updatedAt` descending, then `id`.
+         */
         get: {
             parameters: {
                 query?: {
                     q?: string;
                     categoryId?: string;
                     status?: components["schemas"]["ContentStatus"];
+                    /** @description Opaque; copy `nextCursor` from the previous page */
                     cursor?: components["parameters"]["Cursor"];
                     limit?: components["parameters"]["Limit"];
                 };
@@ -732,15 +981,13 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            items?: components["schemas"]["Word"][];
-                            nextCursor?: string | null;
-                        };
+                        "application/json": components["schemas"]["WordPage"];
                     };
                 };
             };
         };
         put?: never;
+        /** Create a draft word (contentEditor, publisher, superAdmin) */
         post: {
             parameters: {
                 query?: never;
@@ -757,16 +1004,59 @@ export interface paths {
                 /** @description Created (draft) */
                 201: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Word"];
                     };
                 };
+                403: components["responses"]["Error"];
                 409: components["responses"]["Error"];
                 422: components["responses"]["Error"];
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/words/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Words whose written form matches (same script, case-insensitive, trimmed) */
+        get: {
+            parameters: {
+                query: {
+                    script: components["schemas"]["Script"];
+                    value: string;
+                    /** @description The word being edited */
+                    excludeId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Matches (empty when none) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DuplicateCheckResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -794,12 +1084,14 @@ export interface paths {
                 /** @description Word */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Word"];
                     };
                 };
+                404: components["responses"]["Error"];
             };
         };
         put?: never;
@@ -807,12 +1099,13 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Replace the editable fields of a draft word (full WordInput) */
         patch: {
             parameters: {
                 query?: never;
                 header: {
-                    /** @description Optimistic concurrency (revision) */
-                    "If-Match": string;
+                    /** @description The entity's current ETag (`"<revision>"`). A stale value returns 412 `precondition_failed`. */
+                    "If-Match": components["parameters"]["IfMatch"];
                 };
                 path: {
                     id: components["parameters"]["Id"];
@@ -828,14 +1121,19 @@ export interface paths {
                 /** @description Updated */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Word"];
                     };
                 };
+                403: components["responses"]["Error"];
+                404: components["responses"]["Error"];
+                409: components["responses"]["Error"];
                 412: components["responses"]["Error"];
                 422: components["responses"]["Error"];
+                428: components["responses"]["Error"];
             };
         };
         trace?: never;
@@ -856,7 +1154,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Categories */
+                /** @description Draft categories ordered by sortOrder */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -884,12 +1182,59 @@ export interface paths {
                 /** @description Created */
                 201: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Category"];
                     };
                 };
+                403: components["responses"]["Error"];
+                409: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/categories/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set the order of all categories in one transaction */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CategoryReorderRequest"];
+                };
+            };
+            responses: {
+                /** @description Categories in their new order */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Category"][];
+                    };
+                };
+                403: components["responses"]["Error"];
+                409: components["responses"]["Error"];
+                422: components["responses"]["Error"];
             };
         };
         delete?: never;
@@ -905,16 +1250,43 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Category */
+                200: {
+                    headers: {
+                        ETag: components["headers"]["ETag"];
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Category"];
+                    };
+                };
+                404: components["responses"]["Error"];
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
+        /** Replace the editable fields of a category (full CategoryInput) */
         patch: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    /** @description The entity's current ETag (`"<revision>"`). A stale value returns 412 `precondition_failed`. */
+                    "If-Match": components["parameters"]["IfMatch"];
+                };
                 path: {
                     id: components["parameters"]["Id"];
                 };
@@ -929,12 +1301,19 @@ export interface paths {
                 /** @description Updated */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Category"];
                     };
                 };
+                403: components["responses"]["Error"];
+                404: components["responses"]["Error"];
+                409: components["responses"]["Error"];
+                412: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+                428: components["responses"]["Error"];
             };
         };
         trace?: never;
@@ -948,14 +1327,17 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    categoryId?: string;
+                    status?: components["schemas"]["ContentStatus"];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description Lessons */
+                /** @description Draft lessons */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -983,12 +1365,15 @@ export interface paths {
                 /** @description Created */
                 201: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Lesson"];
                     };
                 };
+                403: components["responses"]["Error"];
+                422: components["responses"]["Error"];
             };
         };
         delete?: never;
@@ -1004,16 +1389,43 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Lesson */
+                200: {
+                    headers: {
+                        ETag: components["headers"]["ETag"];
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Lesson"];
+                    };
+                };
+                404: components["responses"]["Error"];
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
+        /** Replace the editable fields of a lesson (full LessonInput) */
         patch: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    /** @description The entity's current ETag (`"<revision>"`). A stale value returns 412 `precondition_failed`. */
+                    "If-Match": components["parameters"]["IfMatch"];
+                };
                 path: {
                     id: components["parameters"]["Id"];
                 };
@@ -1028,12 +1440,18 @@ export interface paths {
                 /** @description Updated */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["Lesson"];
                     };
                 };
+                403: components["responses"]["Error"];
+                404: components["responses"]["Error"];
+                412: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+                428: components["responses"]["Error"];
             };
         };
         trace?: never;
@@ -1054,7 +1472,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Learning paths */
+                /** @description Draft learning paths */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1065,8 +1483,8 @@ export interface paths {
                 };
             };
         };
-        /** Replace the draft learning-path structure (units and lesson order) */
-        put: {
+        put?: never;
+        post: {
             parameters: {
                 query?: never;
                 header?: never;
@@ -1075,17 +1493,95 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["LearningPath"][];
+                    "application/json": components["schemas"]["LearningPathInput"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        ETag: components["headers"]["ETag"];
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningPath"];
+                    };
+                };
+                403: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/learning-paths/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Learning path */
+                200: {
+                    headers: {
+                        ETag: components["headers"]["ETag"];
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LearningPath"];
+                    };
+                };
+                404: components["responses"]["Error"];
+            };
+        };
+        /** Replace a learning path's title, units and lesson order in one transaction */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description The entity's current ETag (`"<revision>"`). A stale value returns 412 `precondition_failed`. */
+                    "If-Match": components["parameters"]["IfMatch"];
+                };
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LearningPathInput"];
                 };
             };
             responses: {
                 /** @description Saved */
                 200: {
                     headers: {
+                        ETag: components["headers"]["ETag"];
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["LearningPath"];
+                    };
                 };
+                403: components["responses"]["Error"];
+                404: components["responses"]["Error"];
+                412: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+                428: components["responses"]["Error"];
             };
         };
         post?: never;
@@ -1105,8 +1601,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    kind?: "audio" | "image";
+                    kind?: components["schemas"]["AssetKind"];
                     status?: components["schemas"]["AssetStatus"];
+                    /** @description Opaque; copy `nextCursor` from the previous page */
+                    cursor?: components["parameters"]["Cursor"];
+                    limit?: components["parameters"]["Limit"];
                 };
                 header?: never;
                 path?: never;
@@ -1114,13 +1613,13 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Assets */
+                /** @description Page of assets, newest first */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Asset"][];
+                        "application/json": components["schemas"]["AssetPage"];
                     };
                 };
             };
@@ -1152,16 +1651,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        kind: "audio" | "image";
-                        /** @enum {string} */
-                        mimeType: "audio/mpeg" | "image/png" | "image/jpeg" | "image/webp";
-                        byteSize: number;
-                        sha256: string;
-                        /** Format: uuid */
-                        replacesAssetId?: string | null;
-                    };
+                    "application/json": components["schemas"]["UploadIntentRequest"];
                 };
             };
             responses: {
@@ -1171,20 +1661,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            asset: components["schemas"]["Asset"];
-                            /** Format: uri */
-                            uploadUrl: string;
-                            /** @enum {string} */
-                            uploadMethod: "PUT";
-                            uploadHeaders: {
-                                [key: string]: string;
-                            };
-                            /** Format: date-time */
-                            expiresAt: string;
-                        };
+                        "application/json": components["schemas"]["UploadIntent"];
                     };
                 };
+                403: components["responses"]["Error"];
                 422: components["responses"]["Error"];
             };
         };
@@ -1192,6 +1672,73 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/admin/assets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Asset */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Asset"];
+                    };
+                };
+                404: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit asset metadata that does not change the binary (alt text) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AssetUpdate"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Asset"];
+                    };
+                };
+                403: components["responses"]["Error"];
+                404: components["responses"]["Error"];
+                422: components["responses"]["Error"];
+            };
+        };
         trace?: never;
     };
     "/admin/assets/{id}/complete": {
@@ -1215,7 +1762,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Asset ready (or failed with reasons) */
+                /** @description Asset ready, or failed with failureReasons */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1224,6 +1771,9 @@ export interface paths {
                         "application/json": components["schemas"]["Asset"];
                     };
                 };
+                403: components["responses"]["Error"];
+                404: components["responses"]["Error"];
+                409: components["responses"]["Error"];
             };
         };
         delete?: never;
@@ -1259,6 +1809,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationReport"];
                     };
                 };
+                403: components["responses"]["Error"];
             };
         };
         delete?: never;
@@ -1276,7 +1827,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Publish the current draft as a new immutable version (Publisher role) */
+        /** Publish the current draft as a new immutable version (publisher, superAdmin) */
         post: {
             parameters: {
                 query?: never;
@@ -1286,14 +1837,11 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        notes: string;
-                        expectedDraftRevision?: number;
-                    };
+                    "application/json": components["schemas"]["PublishRequest"];
                 };
             };
             responses: {
-                /** @description Published */
+                /** @description Published and activated */
                 201: {
                     headers: {
                         [name: string]: unknown;
@@ -1302,6 +1850,7 @@ export interface paths {
                         "application/json": components["schemas"]["Publication"];
                     };
                 };
+                403: components["responses"]["Error"];
                 409: components["responses"]["Error"];
                 /** @description Draft is not valid; nothing was published */
                 422: {
@@ -1336,7 +1885,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Published version history */
+                /** @description Published version history, newest first */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1364,7 +1913,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Republish an earlier snapshot as a NEW version number */
+        /** Republish an earlier snapshot as a NEW version number (publisher, superAdmin) */
         post: {
             parameters: {
                 query?: never;
@@ -1374,7 +1923,11 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RollbackRequest"];
+                };
+            };
             responses: {
                 /** @description New publication */
                 201: {
@@ -1385,6 +1938,8 @@ export interface paths {
                         "application/json": components["schemas"]["Publication"];
                     };
                 };
+                403: components["responses"]["Error"];
+                404: components["responses"]["Error"];
             };
         };
         delete?: never;
@@ -1400,9 +1955,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Audit entries, newest first (superAdmin, publisher) */
         get: {
             parameters: {
                 query?: {
+                    entityType?: components["schemas"]["AuditEntityType"];
+                    entityId?: string;
+                    actorId?: string;
+                    /** @description Opaque; copy `nextCursor` from the previous page */
                     cursor?: components["parameters"]["Cursor"];
                     limit?: components["parameters"]["Limit"];
                 };
@@ -1412,13 +1972,16 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Audit entries */
+                /** @description Page of audit entries */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["AuditPage"];
+                    };
                 };
+                403: components["responses"]["Error"];
             };
         };
         put?: never;
@@ -1452,15 +2015,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            wordCount?: number;
-                            categoryCount?: number;
-                            lessonCount?: number;
-                            draftChangeCount?: number;
-                            activeVersion?: number | null;
-                            assetsPendingCount?: number;
-                            recentPublications?: components["schemas"]["Publication"][];
-                        };
+                        "application/json": components["schemas"]["Dashboard"];
                     };
                 };
             };
@@ -1479,51 +2034,170 @@ export interface components {
     schemas: {
         Error: {
             /**
+             * @description Stable machine-readable code. Full list in docs/API_CONTRACT.md.
              * @example validation_failed
-             * @example not_found
+             * @example invalid_credentials
+             * @example unauthorized
              * @example forbidden
+             * @example not_found
              * @example conflict
+             * @example duplicate_word
+             * @example precondition_failed
+             * @example draft_changed
              * @example rate_limited
+             * @example not_ready
+             * @example internal_error
              */
             code: string;
+            /** @description Human-readable; not for programmatic use */
             message: string;
             details?: components["schemas"]["ValidationIssue"][];
             requestId?: string;
+        };
+        ValidationIssue: {
+            /** @enum {string} */
+            severity: "error" | "warning";
+            /**
+             * @example required
+             * @example invalid_value
+             * @example too_long
+             * @example missing_audio
+             * @example missing_image
+             * @example broken_reference
+             * @example duplicate_word
+             * @example missing_translation
+             * @example missing_written_form
+             * @example unverified_written_form
+             * @example insufficient_words
+             * @example empty_lesson
+             * @example empty_unit
+             * @example not_in_learning_path
+             * @example nothing_to_publish
+             */
+            code: string;
+            message: string;
+            entityType?: components["schemas"]["AuditEntityType"];
+            /** Format: uuid */
+            entityId?: string;
+            /** @description Bracket notation path in the request body, e.g. translations[0].value */
+            field?: string;
+        };
+        LiveStatus: {
+            /** @constant */
+            status: "live";
+            /** @description Build/version identifier of the API */
+            version: string;
+        };
+        ReadyStatus: {
+            /** @constant */
+            status: "ready";
+            version: string;
+            checks: {
+                /**
+                 * @example database
+                 * @example objectStorage
+                 */
+                name: string;
+                /** @enum {string} */
+                status: "up" | "down";
+                durationMs: number;
+                error?: string | null;
+            }[];
         };
         LoginRequest: {
             /** Format: email */
             email: string;
             password: string;
         };
+        RefreshRequest: {
+            refreshToken: string;
+        };
+        LogoutRequest: {
+            /** @description Revoke this token's family instead of the access token's session */
+            refreshToken?: string;
+        };
+        PasswordChangeRequest: {
+            currentPassword: string;
+            newPassword: string;
+        };
         TokenPair: {
             accessToken: string;
             /** Format: date-time */
             accessTokenExpiresAt: string;
+            /** @description Opaque; single use (rotated on refresh) */
             refreshToken: string;
+            /** Format: date-time */
+            refreshTokenExpiresAt: string;
         };
-        /** @enum {string} */
+        /**
+         * @description superAdmin — everything, including users. contentEditor — create/edit drafts, upload assets,
+         *     validate. publisher — the "Reviewer / Publisher" role: everything contentEditor can do plus
+         *     verify written forms, publish and roll back.
+         * @enum {string}
+         */
         Role: "superAdmin" | "contentEditor" | "publisher";
         AdminUser: {
             /** Format: uuid */
             id: string;
             /** Format: email */
             email: string;
-            displayName?: string;
+            displayName: string;
             roles: components["schemas"]["Role"][];
+            isActive: boolean;
+            /** Format: date-time */
+            lastLoginAt?: string | null;
+            revision: number;
         };
-        /** @enum {string} */
+        AdminUserPage: {
+            items: components["schemas"]["AdminUser"][];
+            nextCursor: string | null;
+        };
+        AdminUserCreate: {
+            /** Format: email */
+            email: string;
+            displayName: string;
+            roles: components["schemas"]["Role"][];
+            initialPassword: string;
+        };
+        AdminUserUpdate: {
+            displayName: string;
+            roles: components["schemas"]["Role"][];
+            isActive: boolean;
+        };
+        InstallationRegistration: {
+            /**
+             * Format: uuid
+             * @description Random UUIDv4 generated on the device
+             */
+            installationId: string;
+            /** @enum {string} */
+            platform: "ios";
+            appVersion: string;
+        };
+        /**
+         * @description draft — new, or changed since the active publication. published — identical to the active
+         *     publication. archived — excluded from the next publication. Only `published` content reaches
+         *     learners, and only through a publication.
+         * @enum {string}
+         */
         ContentStatus: "draft" | "published" | "archived";
         /**
-         * @description See ADR-0004. Learners only receive legacy or verified forms.
+         * @description The statuses an editor may set; `published` is set only by publishing.
+         * @enum {string}
+         */
+        EditableStatus: "draft" | "archived";
+        /**
+         * @description ISO 15924 (ADR-0004)
+         * @enum {string}
+         */
+        Script: "Arab" | "Deva" | "Latn";
+        /**
+         * @description See ADR-0004. Learners only receive legacy or verified forms. Setting `verified` requires publisher or superAdmin.
          * @enum {string}
          */
         VerificationStatus: "legacy" | "unverified" | "verified";
         WrittenForm: {
-            /**
-             * @description ISO 15924
-             * @enum {string}
-             */
-            script: "Arab" | "Deva" | "Latn";
+            script: components["schemas"]["Script"];
             value: string;
             verificationStatus: components["schemas"]["VerificationStatus"];
         };
@@ -1549,6 +2223,7 @@ export interface components {
             /** @constant */
             schemaVersion: 1;
             status: components["schemas"]["ContentStatus"];
+            /** @description At most one per script */
             writtenForms: components["schemas"]["WrittenForm"][];
             translations: components["schemas"]["Translation"][];
             notes?: string | null;
@@ -1556,13 +2231,16 @@ export interface components {
             /** Format: uuid */
             audioAssetId?: string | null;
             imageAssetIds: string[];
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description Must be one of imageAssetIds
+             */
             primaryImageAssetId?: string | null;
             visual?: components["schemas"]["Visual"] | null;
-            /** @description Optimistic concurrency counter */
+            /** @description Optimistic concurrency counter (ETag) */
             revision: number;
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
         };
         WordInput: {
             writtenForms: components["schemas"]["WrittenForm"][];
@@ -1575,6 +2253,20 @@ export interface components {
             /** Format: uuid */
             primaryImageAssetId?: string | null;
             visual?: components["schemas"]["Visual"] | null;
+            status?: components["schemas"]["EditableStatus"];
+        };
+        WordPage: {
+            items: components["schemas"]["Word"][];
+            nextCursor: string | null;
+        };
+        DuplicateCheckResult: {
+            duplicates: {
+                /** Format: uuid */
+                wordId: string;
+                script: components["schemas"]["Script"];
+                value: string;
+                status: components["schemas"]["ContentStatus"];
+            }[];
         };
         Category: {
             /** Format: uuid */
@@ -1588,6 +2280,7 @@ export interface components {
             illustrationAssetId?: string | null;
             sortOrder: number;
             status: components["schemas"]["ContentStatus"];
+            revision: number;
         };
         CategoryInput: {
             title: string;
@@ -1596,20 +2289,27 @@ export interface components {
             /** Format: uuid */
             illustrationAssetId?: string | null;
             sortOrder: number;
-            status?: components["schemas"]["ContentStatus"];
+            status?: components["schemas"]["EditableStatus"];
+        };
+        CategoryReorderRequest: {
+            /** @description Every category id exactly once, in the new order (sortOrder becomes the index) */
+            categoryIds: string[];
         };
         /**
-         * @description Clients must tolerate unknown values (skip and report).
+         * @description Clients must tolerate unknown values (skip and report). Admin input must use a known value.
          * @enum {string}
          */
         ExerciseType: "pictureRecognition" | "listenAndIdentify" | "wordRecognition" | "audioMatching" | "memoryMatching" | "dragDropMatching" | "wordDiscovery" | "quickChallenge" | "reviewChallenge";
+        /** @enum {string} */
+        LearningMode: "pictures" | "words";
         ExerciseStep: {
             type: components["schemas"]["ExerciseType"];
             questionCount: number;
             /** @enum {string} */
             difficulty: "beginner" | "intermediate" | "advanced";
             answerChoiceCount?: number;
-            modes?: ("pictures" | "words")[];
+            /** @description Omitted or empty means both modes */
+            modes?: components["schemas"]["LearningMode"][];
             /** @description Type-specific; validated against contracts/schemas/exercise-<type>.schema.json */
             config?: Record<string, never>;
         };
@@ -1622,15 +2322,17 @@ export interface components {
             categoryId?: string | null;
             wordIds: string[];
             exerciseSequence: components["schemas"]["ExerciseStep"][];
-            /** Format: uuid */
-            rewardConfigurationId?: string | null;
             /**
-             * @default free
-             * @enum {string}
+             * Format: uuid
+             * @description null means the default reward configuration
              */
+            rewardConfigurationId?: string | null;
+            /** @enum {string} */
             entitlement: "free" | "plus";
             status: components["schemas"]["ContentStatus"];
-            revision?: number;
+            revision: number;
+            /** Format: date-time */
+            updatedAt?: string;
         };
         LessonInput: {
             title: string;
@@ -1640,39 +2342,67 @@ export interface components {
             exerciseSequence: components["schemas"]["ExerciseStep"][];
             /** Format: uuid */
             rewardConfigurationId?: string | null;
-            /** @enum {string} */
-            entitlement?: "free" | "plus";
+            /**
+             * @default free
+             * @enum {string}
+             */
+            entitlement: "free" | "plus";
+            status?: components["schemas"]["EditableStatus"];
+        };
+        LearningPathUnit: {
+            /** Format: uuid */
+            id: string;
+            legacyKey?: string | null;
+            title: string;
+            /** Format: uuid */
+            categoryId: string;
+            /** @description Map location understood by iOS */
+            locationKey?: string | null;
+            /** @description In play order */
+            lessonIds: string[];
+            sortOrder: number;
         };
         LearningPath: {
             /** Format: uuid */
             id: string;
             legacyKey?: string | null;
             title: string;
+            units: components["schemas"]["LearningPathUnit"][];
+            status: components["schemas"]["ContentStatus"];
+            revision: number;
+        };
+        LearningPathInput: {
+            title: string;
+            status?: components["schemas"]["EditableStatus"];
+            /** @description Full replacement, in order. A unit without `id` is created; existing units missing from the list are removed. */
             units: {
                 /** Format: uuid */
-                id: string;
+                id?: string;
                 title: string;
                 /** Format: uuid */
                 categoryId: string;
-                /** @description Map location understood by iOS */
                 locationKey?: string | null;
                 lessonIds: string[];
-                sortOrder: number;
             }[];
         };
+        /** @enum {string} */
+        AssetKind: "audio" | "image";
         /** @enum {string} */
         AssetStatus: "pendingUpload" | "processing" | "ready" | "failed" | "archived";
         Asset: {
             /** Format: uuid */
             id: string;
+            kind: components["schemas"]["AssetKind"];
             /** @enum {string} */
-            kind: "audio" | "image";
-            mimeType: string;
+            mimeType: "audio/mpeg" | "image/png" | "image/jpeg" | "image/webp";
             byteSize: number;
             sha256: string;
+            /** @description 1 for a new asset; replacesAsset.version + 1 for a replacement */
             version: number;
             /** Format: uuid */
             replacesAssetId?: string | null;
+            /** @description Display only; never trusted for type detection */
+            originalFilename?: string | null;
             durationMs?: number | null;
             width?: number | null;
             height?: number | null;
@@ -1683,72 +2413,126 @@ export interface components {
              * @description CDN/controlled URL; never an identity
              */
             deliveryUrl?: string | null;
-            failureReasons?: string[];
+            /**
+             * @description Why verification failed: object_missing, size_mismatch, checksum_mismatch, mime_mismatch,
+             *     unreadable_audio, unreadable_image, dimensions_too_large. Tolerate unknown codes.
+             */
+            failureReasons: string[];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AssetPage: {
+            items: components["schemas"]["Asset"][];
+            nextCursor: string | null;
+        };
+        AssetUpdate: {
+            altText: string | null;
+        };
+        UploadIntentRequest: {
+            kind: components["schemas"]["AssetKind"];
+            /** @enum {string} */
+            mimeType: "audio/mpeg" | "image/png" | "image/jpeg" | "image/webp";
+            /** @description MP3 and images at most 5 MiB */
+            byteSize: number;
+            sha256: string;
+            /** Format: uuid */
+            replacesAssetId?: string | null;
+            originalFilename?: string | null;
+            altText?: string | null;
+        };
+        UploadIntent: {
+            asset: components["schemas"]["Asset"];
+            /** Format: uri */
+            uploadUrl: string;
+            /** @enum {string} */
+            uploadMethod: "PUT";
+            /** @description Send exactly these headers with the PUT */
+            uploadHeaders: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        /** @description Flag name → enabled. Clients treat unknown flags as off and missing flags as off. */
+        FeatureFlags: {
+            [key: string]: boolean;
         };
         RewardConfiguration: {
             /** Format: uuid */
             id: string;
+            /** @description Human-readable identifier */
+            key?: string | null;
             xpPerCorrect: number;
             perfectLessonBonus: number;
-            reviewBonus?: number;
-            replayXpScale?: number;
+            reviewBonus: number;
+            /** @description Multiplier for XP from replaying a completed lesson */
+            replayXpScale: number;
+            /** @description Ascending by minimumAccuracy; the highest threshold met gives the stars */
             starThresholds: {
                 minimumAccuracy: number;
                 stars: number;
             }[];
-            dailyGoalOptions?: number[];
+            dailyGoalOptions: number[];
+            /** @description Legacy game tuning (economy.json) */
+            quickChallengeSeconds?: number | null;
+            /** @description Legacy game tuning (economy.json) */
+            explorerWordCount?: number | null;
+            /** @description Legacy game tuning (economy.json) */
+            lessonMilestone?: number | null;
+        };
+        EntitlementConfiguration: {
+            entitlements: {
+                /** @enum {string} */
+                key: "free" | "plus";
+                products: {
+                    /** @description App Store product identifier */
+                    productId: string;
+                    displayName: string;
+                }[];
+            }[];
         };
         ManifestAsset: {
             /** Format: uuid */
             id: string;
-            /** @enum {string} */
-            kind: "audio" | "image";
+            kind: components["schemas"]["AssetKind"];
+            mimeType: string;
             byteSize: number;
             sha256: string;
-            /** Format: uri */
+            /**
+             * Format: uri
+             * @description Download location; never an identity
+             */
             url: string;
             /** @description For on-demand / preloading */
             lessonIds?: string[];
         };
         ContentManifest: {
             version: number;
-            schemaVersion: number;
+            /** @constant */
+            schemaVersion: 1;
             minimumClientSchemaVersion: number;
             /** Format: date-time */
             publishedAt: string;
             /** Format: uri */
             packageUrl: string;
             packageSha256: string;
+            packageByteSize: number;
             assets: components["schemas"]["ManifestAsset"][];
         };
         ContentPackage: {
             version: number;
-            schemaVersion: number;
+            /** @constant */
+            schemaVersion: 1;
+            /** Format: date-time */
+            publishedAt: string;
             words: components["schemas"]["Word"][];
             categories: components["schemas"]["Category"][];
             learningPaths: components["schemas"]["LearningPath"][];
             lessons: components["schemas"]["Lesson"][];
             rewardConfigurations: components["schemas"]["RewardConfiguration"][];
-            assets?: components["schemas"]["Asset"][];
-        };
-        ValidationIssue: {
-            /** @enum {string} */
-            severity: "error" | "warning";
-            /**
-             * @example missing_audio
-             * @example missing_image
-             * @example broken_reference
-             * @example duplicate_word
-             * @example unverified_written_form
-             * @example unknown_exercise_type
-             */
-            code: string;
-            message: string;
-            /** @enum {string} */
-            entityType?: "word" | "category" | "lesson" | "learningPath" | "asset";
-            /** Format: uuid */
-            entityId?: string;
-            field?: string;
+            assets: components["schemas"]["Asset"][];
+            features: components["schemas"]["FeatureFlags"];
+            entitlements: components["schemas"]["EntitlementConfiguration"];
         };
         ValidationReport: {
             /** @description false if any issue has severity error */
@@ -1756,29 +2540,92 @@ export interface components {
             draftRevision: number;
             issues: components["schemas"]["ValidationIssue"][];
         };
+        PublishRequest: {
+            notes: string;
+            /** @description If set and the draft changed since, 409 draft_changed */
+            expectedDraftRevision?: number;
+        };
+        RollbackRequest: {
+            notes: string;
+        };
         Publication: {
             version: number;
             /** Format: date-time */
             publishedAt: string;
-            /** Format: uuid */
-            publishedBy: string;
+            /**
+             * Format: uuid
+             * @description null when published by a command (the seed import) or when the user no longer exists
+             */
+            publishedBy: string | null;
             notes: string;
+            packageSha256: string;
             manifestSha256: string;
-            rolledBackFromVersion?: number | null;
-            isActive?: boolean;
+            rolledBackFromVersion: number | null;
+            isActive: boolean;
         };
         /** @enum {string} */
-        ProgressEventType: "exerciseAnswered" | "lessonCompleted" | "reviewCompleted" | "achievementUnlocked" | "dailyGoalMet";
+        AuditEntityType: "word" | "category" | "lesson" | "learningPath" | "asset" | "publication" | "user" | "rewardConfiguration" | "featureConfiguration" | "entitlementConfiguration";
+        AuditEntry: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+            actor: {
+                /** @enum {string} */
+                type: "user" | "system" | "command";
+                /** Format: uuid */
+                userId?: string | null;
+                /** Format: email */
+                email?: string | null;
+            };
+            /**
+             * @example word.created
+             * @example word.updated
+             * @example category.reordered
+             * @example content.published
+             * @example content.rolledBack
+             * @example user.created
+             */
+            action: string;
+            entityType: components["schemas"]["AuditEntityType"];
+            /** Format: uuid */
+            entityId: string | null;
+            before?: Record<string, never> | null;
+            after?: Record<string, never> | null;
+            requestId?: string | null;
+        };
+        AuditPage: {
+            items: components["schemas"]["AuditEntry"][];
+            nextCursor: string | null;
+        };
+        Dashboard: {
+            /** @description Non-archived draft words */
+            wordCount: number;
+            categoryCount: number;
+            lessonCount: number;
+            /** @description Entities with status draft */
+            draftChangeCount: number;
+            activeVersion: number | null;
+            /** @description Assets pendingUpload or processing */
+            assetsPendingCount: number;
+            recentPublications: components["schemas"]["Publication"][];
+        };
+        /** @enum {string} */
+        ProgressEventType: "exerciseAnswered" | "lessonCompleted" | "reviewCompleted" | "achievementUnlocked" | "dailyGoalMet" | "legacyProgressImported";
         ProgressEvent: {
             /**
              * Format: uuid
-             * @description Idempotency key; duplicates return status duplicate
+             * @description Idempotency key; a repeat returns status duplicate
              */
             eventId: string;
             type: components["schemas"]["ProgressEventType"];
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Device time; the server also records receivedAt
+             */
             occurredAt: string;
             payloadVersion: number;
+            /** @description Published content version in use; 0 means bundled seed content */
             contentVersion: number;
             /** Format: uuid */
             lessonId?: string | null;
@@ -1787,22 +2634,64 @@ export interface components {
             /** @description Validated against contracts/schemas/progress-<type>.v<payloadVersion>.schema.json */
             payload: Record<string, never>;
         };
+        ProgressSyncRequest: {
+            events: components["schemas"]["ProgressEvent"][];
+        };
+        ProgressEventResult: {
+            /** Format: uuid */
+            eventId: string;
+            /** @enum {string} */
+            status: "accepted" | "duplicate" | "rejected";
+            /**
+             * @description Present when rejected
+             * @example invalid_payload
+             * @example unknown_event_type
+             * @example unsupported_payload_version
+             * @example unknown_lesson
+             * @example unknown_content_version
+             * @example event_id_conflict
+             * @example already_imported
+             * @example occurred_in_future
+             */
+            reason?: string;
+            /** @description XP the server derived for this event (accepted only) */
+            xpAwarded?: number;
+        };
+        ProgressSyncResponse: {
+            results: components["schemas"]["ProgressEventResult"][];
+            snapshot: components["schemas"]["ProgressSnapshot"];
+        };
         ProgressSnapshot: {
             totalXp: number;
-            currentStreakDays?: number;
+            currentStreakDays: number;
             lessons: {
                 /** Format: uuid */
                 lessonId: string;
                 bestStars: number;
+                bestAccuracy: number;
                 completedCount: number;
+                /** Format: date-time */
+                lastCompletedAt?: string | null;
             }[];
-            achievementIds?: string[];
+            achievementKeys: string[];
+            /** Format: date-time */
+            lastEventReceivedAt?: string | null;
         };
     };
     responses: {
-        /** @description Error */
+        /** @description Error (see docs/API_CONTRACT.md for codes) */
         Error: {
             headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Too many requests (`rate_limited`) */
+        RateLimited: {
+            headers: {
+                "Retry-After": components["headers"]["RetryAfter"];
                 [name: string]: unknown;
             };
             content: {
@@ -1813,11 +2702,20 @@ export interface components {
     parameters: {
         Id: string;
         Version: number;
+        /** @description Opaque; copy `nextCursor` from the previous page */
         Cursor: string;
         Limit: number;
+        /** @description The entity's current ETag (`"<revision>"`). A stale value returns 412 `precondition_failed`. */
+        IfMatch: string;
+        IfNoneMatch: string;
     };
     requestBodies: never;
-    headers: never;
+    headers: {
+        /** @description Strong ETag. For editable entities it is `"<revision>"`; for published content it is the SHA-256 of the body. */
+        ETag: string;
+        /** @description Seconds until the client may retry */
+        RetryAfter: number;
+    };
     pathItems: never;
 }
 export type $defs = Record<string, never>;

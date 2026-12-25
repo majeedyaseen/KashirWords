@@ -2,13 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 
-import { failureFrom, type ActionResult } from "@/features/shared/action-result";
-import { createCategory, listCategories, updateCategory } from "@/lib/api/admin";
+import { failureFrom, type ActionResult, type EntityTarget } from "@/features/shared/action-result";
+import {
+  createCategory,
+  getCategory,
+  listCategories,
+  reorderCategories,
+  updateCategory,
+} from "@/lib/api/admin";
 import type { Category, CategoryInput } from "@/lib/api/types";
 import { requireSession } from "@/lib/auth/dal";
 
 import { categoryFormSchema } from "./category-schema";
 
+/** PATCH replaces every field; status is omitted so an archived category stays archived. */
 function inputFrom(category: Category, overrides: Partial<CategoryInput> = {}): CategoryInput {
   return {
     title: category.title,
@@ -16,13 +23,12 @@ function inputFrom(category: Category, overrides: Partial<CategoryInput> = {}): 
     themeKey: category.themeKey ?? null,
     illustrationAssetId: category.illustrationAssetId ?? null,
     sortOrder: category.sortOrder,
-    status: category.status,
     ...overrides,
   };
 }
 
 export async function saveCategoryAction(
-  id: string | null,
+  target: EntityTarget | null,
   values: unknown,
 ): Promise<ActionResult<Category>> {
   await requireSession();
@@ -38,11 +44,9 @@ export async function saveCategoryAction(
   };
   try {
     let saved: Category;
-    if (id) {
-      const existing = (await listCategories()).find((category) => category.id === id);
-      if (!existing)
-        return { ok: false, kind: "error", message: "This category no longer exists." };
-      saved = await updateCategory(id, inputFrom(existing, fields));
+    if (target) {
+      const existing = await getCategory(target.id);
+      saved = await updateCategory(target.id, target.revision, inputFrom(existing, fields));
     } else {
       saved = await createCategory(fields);
     }
@@ -54,14 +58,13 @@ export async function saveCategoryAction(
 }
 
 export async function setCategoryStatusAction(
-  id: string,
+  target: EntityTarget,
   status: "archived" | "draft",
 ): Promise<ActionResult<Category>> {
   await requireSession();
   try {
-    const existing = (await listCategories()).find((category) => category.id === id);
-    if (!existing) return { ok: false, kind: "error", message: "This category no longer exists." };
-    const saved = await updateCategory(id, inputFrom(existing, { status }));
+    const existing = await getCategory(target.id);
+    const saved = await updateCategory(target.id, target.revision, inputFrom(existing, { status }));
     revalidatePath("/categories");
     return { ok: true, data: saved };
   } catch (error) {
@@ -69,30 +72,21 @@ export async function setCategoryStatusAction(
   }
 }
 
-/**
- * Swaps the sort order with the neighbouring category. The contract has no bulk reorder, so this
- * is two PATCH calls (not atomic); equal sort orders are spread out first.
- */
+/** Swaps the category with its neighbour; the API stores the whole order in one transaction. */
 export async function moveCategoryAction(
   id: string,
   direction: "up" | "down",
 ): Promise<ActionResult> {
   await requireSession();
   try {
-    const categories = (await listCategories()).sort((a, b) => a.sortOrder - b.sortOrder);
-    const index = categories.findIndex((category) => category.id === id);
-    const neighbourIndex = direction === "up" ? index - 1 : index + 1;
-    const current = categories[index];
-    const neighbour = categories[neighbourIndex];
-    if (!current || !neighbour) return { ok: true, data: undefined };
-
-    let currentOrder = neighbour.sortOrder;
-    const neighbourOrder = current.sortOrder;
-    if (currentOrder === neighbourOrder) {
-      currentOrder = direction === "up" ? neighbourOrder - 1 : neighbourOrder + 1;
-    }
-    await updateCategory(neighbour.id, inputFrom(neighbour, { sortOrder: neighbourOrder }));
-    await updateCategory(current.id, inputFrom(current, { sortOrder: currentOrder }));
+    const order = (await listCategories())
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((category) => category.id);
+    const from = order.indexOf(id);
+    const to = direction === "up" ? from - 1 : from + 1;
+    if (from < 0 || to < 0 || to >= order.length) return { ok: true, data: undefined };
+    [order[from], order[to]] = [order[to]!, order[from]!];
+    await reorderCategories(order);
     revalidatePath("/categories");
     return { ok: true, data: undefined };
   } catch (error) {

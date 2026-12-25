@@ -125,7 +125,7 @@ export async function WordsTable({
               header: "Written forms",
               cell: (row) =>
                 row.writtenForms.length === 0 ? (
-                  <span className="text-ink-500">None</span>
+                  <span className="text-ink-600">None</span>
                 ) : (
                   <ul className="flex flex-col gap-1">
                     {row.writtenForms.map((form) => (

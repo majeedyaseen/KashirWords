@@ -7,8 +7,8 @@
 import { http } from "msw";
 
 import type {
-  ApiErrorBody,
   LearningPath,
+  LearningPathInput,
   Lesson,
   LessonInput,
   RewardConfiguration,
@@ -16,7 +16,16 @@ import type {
 } from "@/lib/api/types";
 
 import { mockStore } from "./mock-content-store";
-import { error, userForAccessToken } from "./mock-handlers";
+import { userForAccessToken } from "./mock-handlers";
+import {
+  entity,
+  error,
+  ifMatchFailure,
+  issue,
+  resolveStatus,
+  unauthorized,
+  unprocessable,
+} from "./mock-responses";
 
 const EXERCISE_TYPES = new Set([
   "pictureRecognition",
@@ -30,25 +39,6 @@ const EXERCISE_TYPES = new Set([
   "reviewChallenge",
 ]);
 const DIFFICULTIES = new Set(["beginner", "intermediate", "advanced"]);
-const LOCATION_KEY = /^[a-z][A-Za-z0-9]*$/;
-
-const issue = (
-  field: string,
-  message: string,
-  entityType: ValidationIssue["entityType"],
-): ValidationIssue => ({ severity: "error", code: "invalid_field", message, field, entityType });
-
-function unprocessable(details: ValidationIssue[]) {
-  return Response.json(
-    {
-      code: "validation_failed",
-      message: "Some fields are not valid.",
-      details,
-      requestId: "mock",
-    } satisfies ApiErrorBody,
-    { status: 422 },
-  );
-}
 
 export function validateLesson(input: Partial<LessonInput>): ValidationIssue[] {
   const store = mockStore();
@@ -98,50 +88,81 @@ function toLesson(
     exerciseSequence: input.exerciseSequence,
     rewardConfigurationId: input.rewardConfigurationId ?? null,
     entitlement: input.entitlement ?? "free",
+    updatedAt: new Date().toISOString(),
   };
 }
 
-export function validateLearningPaths(paths: LearningPath[]): ValidationIssue[] {
+export function validateLearningPath(
+  input: LearningPathInput,
+  current?: LearningPath,
+): ValidationIssue[] {
   const store = mockStore();
   const issues: ValidationIssue[] = [];
   const add = (field: string, message: string) =>
     issues.push(issue(field, message, "learningPath"));
-  if (!Array.isArray(paths))
-    return [issue("", "Expected an array of learning paths.", "learningPath")];
-  const unitIds = new Set<string>();
-  paths.forEach((path, p) => {
-    if (!path.id) add(`[${p}].id`, "Path id is required.");
-    if (!path.title?.trim()) add(`[${p}].title`, "Title is required.");
-    const lessonsInPath = new Set<string>();
-    (path.units ?? []).forEach((unit, u) => {
-      const at = `[${p}].units[${u}]`;
-      if (!unit.id || unitIds.has(unit.id)) add(`${at}.id`, "Unit ids must be unique.");
-      unitIds.add(unit.id);
-      if (!unit.title?.trim()) add(`${at}.title`, "Title is required.");
-      if (!store.categories.has(unit.categoryId)) add(`${at}.categoryId`, "Unknown category.");
-      if (unit.locationKey != null && !LOCATION_KEY.test(unit.locationKey))
-        add(`${at}.locationKey`, "Use a camelCase key such as dalLake.");
-      if (!Number.isInteger(unit.sortOrder))
-        add(`${at}.sortOrder`, "Sort order must be a whole number.");
-      (unit.lessonIds ?? []).forEach((id, l) => {
-        if (!store.lessons.has(id)) add(`${at}.lessonIds[${l}]`, "Unknown lesson.");
-        if (lessonsInPath.has(id))
-          add(`${at}.lessonIds[${l}]`, "A lesson can appear only once per path.");
-        lessonsInPath.add(id);
-      });
+  if (!input.title?.trim()) add("title", "Title is required.");
+  const ownUnits = new Set(current?.units.map((u) => u.id));
+  // A lesson belongs to at most one path and appears in it once.
+  const placed = new Set(
+    [...store.learningPaths.values()]
+      .filter((path) => path.id !== current?.id)
+      .flatMap((path) => path.units.flatMap((u) => u.lessonIds)),
+  );
+  input.units.forEach((unit, u) => {
+    const at = `units[${u}]`;
+    if (unit.id && !ownUnits.has(unit.id)) add(`${at}.id`, "No such unit in this path.");
+    if (!unit.title?.trim()) add(`${at}.title`, "Title is required.");
+    if (!store.categories.has(unit.categoryId)) add(`${at}.categoryId`, "Unknown category.");
+    if ((unit.locationKey?.length ?? 0) > 64)
+      add(`${at}.locationKey`, "Must be at most 64 characters.");
+    unit.lessonIds.forEach((id, l) => {
+      if (!store.lessons.has(id)) add(`${at}.lessonIds[${l}]`, "Unknown lesson.");
+      if (placed.has(id)) add(`${at}.lessonIds[${l}]`, "This lesson is already in a unit.");
+      placed.add(id);
     });
   });
   return issues;
 }
 
+function toLearningPath(input: LearningPathInput, current?: LearningPath): LearningPath {
+  return {
+    id: current?.id ?? crypto.randomUUID(),
+    legacyKey: current?.legacyKey ?? null,
+    title: input.title.trim(),
+    units: input.units.map((unit, sortOrder) => ({
+      id: unit.id ?? crypto.randomUUID(),
+      legacyKey: current?.units.find((u) => u.id === unit.id)?.legacyKey ?? null,
+      title: unit.title.trim(),
+      categoryId: unit.categoryId,
+      locationKey: unit.locationKey || null,
+      lessonIds: unit.lessonIds,
+      sortOrder,
+    })),
+    status: resolveStatus(input.status, current?.status),
+    revision: (current?.revision ?? 0) + 1,
+  };
+}
+
 export function createMockLessonHandlers(baseUrl: string) {
   const url = (path: string) => `${baseUrl}${path}`;
-  const unauthorized = () => error(401, "unauthorized", "Not signed in.");
-
   return [
     http.get(url("/admin/lessons"), ({ request }) => {
       if (!userForAccessToken(request)) return unauthorized();
-      return Response.json([...mockStore().lessons.values()] satisfies Lesson[]);
+      const params = new URL(request.url).searchParams;
+      const categoryId = params.get("categoryId");
+      const status = params.get("status");
+      const lessons = [...mockStore().lessons.values()]
+        .filter((l) => (categoryId ? l.categoryId === categoryId : true))
+        .filter((l) => (status ? l.status === status : true));
+      return Response.json(lessons satisfies Lesson[]);
+    }),
+
+    http.get(url("/admin/lessons/:id"), ({ request, params }) => {
+      if (!userForAccessToken(request)) return unauthorized();
+      const lesson = mockStore().lessons.get(String(params.id));
+      return lesson
+        ? entity(lesson satisfies Lesson)
+        : error(404, "not_found", "Lesson not found.");
     }),
 
     http.post(url("/admin/lessons"), async ({ request }) => {
@@ -152,40 +173,66 @@ export function createMockLessonHandlers(baseUrl: string) {
       const lesson = toLesson(input, {
         id: crypto.randomUUID(),
         legacyKey: null,
-        status: "draft",
+        status: resolveStatus(input.status),
         revision: 1,
       });
       mockStore().lessons.set(lesson.id, lesson);
-      mockStore().changed.add(lesson.id);
-      return Response.json(lesson satisfies Lesson, { status: 201 });
+      return entity(lesson satisfies Lesson, 201);
     }),
 
     http.patch(url("/admin/lessons/:id"), async ({ request, params }) => {
       if (!userForAccessToken(request)) return unauthorized();
       const existing = mockStore().lessons.get(String(params.id));
       if (!existing) return error(404, "not_found", "Lesson not found.");
+      const stale = ifMatchFailure(request, existing.revision);
+      if (stale) return stale;
       const input = (await request.json()) as LessonInput;
       const issues = validateLesson(input);
       if (issues.length) return unprocessable(issues);
-      const lesson = toLesson(input, { ...existing, revision: (existing.revision ?? 1) + 1 });
+      const lesson = toLesson(input, {
+        ...existing,
+        status: resolveStatus(input.status, existing.status),
+        revision: existing.revision + 1,
+      });
       mockStore().lessons.set(lesson.id, lesson);
-      mockStore().changed.add(lesson.id);
-      return Response.json(lesson satisfies Lesson);
+      return entity(lesson satisfies Lesson);
     }),
 
     http.get(url("/admin/learning-paths"), ({ request }) => {
       if (!userForAccessToken(request)) return unauthorized();
-      return Response.json(mockStore().learningPaths satisfies LearningPath[]);
+      return Response.json([...mockStore().learningPaths.values()] satisfies LearningPath[]);
     }),
 
-    http.put(url("/admin/learning-paths"), async ({ request }) => {
+    http.get(url("/admin/learning-paths/:id"), ({ request, params }) => {
       if (!userForAccessToken(request)) return unauthorized();
-      const paths = (await request.json()) as LearningPath[];
-      const issues = validateLearningPaths(paths);
+      const path = mockStore().learningPaths.get(String(params.id));
+      return path
+        ? entity(path satisfies LearningPath)
+        : error(404, "not_found", "Learning path not found.");
+    }),
+
+    http.post(url("/admin/learning-paths"), async ({ request }) => {
+      if (!userForAccessToken(request)) return unauthorized();
+      const input = (await request.json()) as LearningPathInput;
+      const issues = validateLearningPath(input);
       if (issues.length) return unprocessable(issues);
-      mockStore().learningPaths = structuredClone(paths);
-      for (const path of paths) mockStore().changed.add(path.id);
-      return new Response(null, { status: 200 });
+      const path = toLearningPath(input);
+      mockStore().learningPaths.set(path.id, path);
+      return entity(path satisfies LearningPath, 201);
+    }),
+
+    http.put(url("/admin/learning-paths/:id"), async ({ request, params }) => {
+      if (!userForAccessToken(request)) return unauthorized();
+      const existing = mockStore().learningPaths.get(String(params.id));
+      if (!existing) return error(404, "not_found", "Learning path not found.");
+      const stale = ifMatchFailure(request, existing.revision);
+      if (stale) return stale;
+      const input = (await request.json()) as LearningPathInput;
+      const issues = validateLearningPath(input, existing);
+      if (issues.length) return unprocessable(issues);
+      const path = toLearningPath(input, existing);
+      mockStore().learningPaths.set(path.id, path);
+      return entity(path satisfies LearningPath);
     }),
 
     http.get(url("/config/rewards"), () =>

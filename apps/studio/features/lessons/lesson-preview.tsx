@@ -28,7 +28,7 @@ export function LessonPreview({
         Preview
       </h2>
       <p className="mt-3 text-lg font-semibold text-ink-900">
-        {values.title.trim() || <span className="text-ink-500">Untitled lesson</span>}
+        {values.title.trim() || <span className="text-ink-600">Untitled lesson</span>}
       </p>
       <p className="text-xs text-ink-600">
         {lessonWords.length} word(s) · {values.exerciseSequence.length} exercise(s) · {questions}{" "}

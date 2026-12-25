@@ -27,6 +27,7 @@ export function AssetDetails({ asset }: { asset: Asset }) {
         )}
         <span>· Version {asset.version}</span>
       </p>
+      {asset.originalFilename && <p className="break-all">File: {asset.originalFilename}</p>}
       <p>
         SHA-256 <code className="font-mono break-all">{asset.sha256.slice(0, 12)}…</code>
       </p>

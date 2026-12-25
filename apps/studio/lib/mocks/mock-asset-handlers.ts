@@ -9,26 +9,23 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { http } from "msw";
 
-import type { Asset, UploadIntent, UploadIntentInput } from "@/lib/api/types";
+import type {
+  Asset,
+  AssetPage,
+  AssetUpdate,
+  UploadIntent,
+  UploadIntentInput,
+} from "@/lib/api/types";
 import { imageDimensions, mp3DurationMs, sniffMime } from "@/lib/assets/media";
 import { ACCEPTED_MIME_TYPES, MAX_ASSET_BYTES, MAX_IMAGE_SIDE } from "@/lib/assets/policy";
 
 import { mockStore } from "./mock-content-store";
-import { error, userForAccessToken } from "./mock-handlers";
+import { userForAccessToken } from "./mock-handlers";
+import { error, issue, page, unauthorized, unprocessable } from "./mock-responses";
 
 export const MOCK_STORAGE_PATH = "/api/mock-storage";
 
-function invalid(field: string, message: string) {
-  return Response.json(
-    {
-      code: "validation_failed",
-      message: "The upload request is not valid.",
-      details: [{ severity: "error", code: "invalid_field", message, field, entityType: "asset" }],
-      requestId: "mock",
-    },
-    { status: 422 },
-  );
-}
+const invalid = (field: string, message: string) => unprocessable([issue(field, message, "asset")]);
 
 /** What the backend's `complete` checks, applied to the bytes in mock storage. */
 export function verifyUpload(asset: Asset, bytes: Uint8Array | undefined): Asset {
@@ -65,8 +62,6 @@ export function verifyUpload(asset: Asset, bytes: Uint8Array | undefined): Asset
 
 export function createMockAssetHandlers(baseUrl: string) {
   const url = (path: string) => `${baseUrl}${path}`;
-  const unauthorized = () => error(401, "unauthorized", "Not signed in.");
-
   return [
     http.get(url("/admin/assets"), ({ request }) => {
       if (!userForAccessToken(request)) return unauthorized();
@@ -77,7 +72,26 @@ export function createMockAssetHandlers(baseUrl: string) {
         .reverse()
         .filter((a) => (kind ? a.kind === kind : true))
         .filter((a) => (status ? a.status === status : true));
-      return Response.json(assets satisfies Asset[]);
+      return Response.json(page(assets, params) satisfies AssetPage);
+    }),
+
+    http.get(url("/admin/assets/:id"), ({ request, params }) => {
+      if (!userForAccessToken(request)) return unauthorized();
+      const asset = mockStore().assets.get(String(params.id));
+      return asset
+        ? Response.json(asset satisfies Asset)
+        : error(404, "not_found", "Asset not found.");
+    }),
+
+    http.patch(url("/admin/assets/:id"), async ({ request, params }) => {
+      if (!userForAccessToken(request)) return unauthorized();
+      const asset = mockStore().assets.get(String(params.id));
+      if (!asset) return error(404, "not_found", "Asset not found.");
+      const altText = ((await request.json()) as AssetUpdate).altText?.trim() || null;
+      if (altText && altText.length > 500) return invalid("altText", "At most 500 characters.");
+      const updated: Asset = { ...asset, altText };
+      mockStore().assets.set(asset.id, updated);
+      return Response.json(updated satisfies Asset);
     }),
 
     http.post(url("/admin/assets/upload-intents"), async ({ request }) => {
@@ -111,13 +125,15 @@ export function createMockAssetHandlers(baseUrl: string) {
         sha256: input.sha256!,
         version,
         replacesAssetId: input.replacesAssetId ?? null,
+        originalFilename: input.originalFilename ?? null,
         durationMs: null,
         width: null,
         height: null,
-        altText: null,
+        altText: input.altText ?? null,
         status: "pendingUpload",
         deliveryUrl: null,
         failureReasons: [],
+        createdAt: new Date().toISOString(),
       };
       const token = randomBytes(16).toString("hex");
       store.assets.set(asset.id, asset);
@@ -139,7 +155,9 @@ export function createMockAssetHandlers(baseUrl: string) {
       const store = mockStore();
       const asset = store.assets.get(String(params.id));
       if (!asset) return error(404, "not_found", "Asset not found.");
-      if (asset.status !== "pendingUpload") return Response.json(asset satisfies Asset);
+      if (asset.status === "ready") return Response.json(asset satisfies Asset);
+      if (asset.status === "failed")
+        return error(409, "conflict", "This upload failed. Start a new upload.");
       const verified = verifyUpload(asset, store.blobs.get(asset.id));
       store.uploadTokens.delete(asset.id);
       if (verified.status !== "ready") store.blobs.delete(asset.id);

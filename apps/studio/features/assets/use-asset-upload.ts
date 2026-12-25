@@ -49,6 +49,7 @@ export function useAssetUpload(kind: AssetKind) {
         byteSize: inspected.file.byteSize,
         sha256: inspected.file.sha256,
         replacesAssetId: replacesAssetId ?? null,
+        originalFilename: fileName.slice(0, 255) || null,
       });
       if (!intent.ok) return fail(intent.message, [], intent.kind === "expired");
       if (abort.signal.aborted) return null;

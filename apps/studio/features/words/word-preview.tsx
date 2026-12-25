@@ -64,7 +64,7 @@ export function WordPreview({
         {visual && <VisualPreview visual={visual} />}
         <div className="min-w-0">
           <p className="text-lg font-semibold text-ink-900">
-            {english || <span className="text-ink-500">No English translation</span>}
+            {english || <span className="text-ink-600">No English translation</span>}
           </p>
           {categoryTitles.length > 0 && (
             <p className="text-xs text-ink-600">{categoryTitles.join(" · ")}</p>

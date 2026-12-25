@@ -23,7 +23,7 @@ export async function LessonsTable({
   const params = await searchParams;
   const categoryId = typeof params.categoryId === "string" ? params.categoryId : "";
   const [lessons, categories] = await Promise.all([
-    settle(listLessons()),
+    settle(listLessons(categoryId ? { categoryId } : {})),
     settle(listCategories()),
   ]);
   if (!lessons.ok) return <ApiErrorView error={lessons.error} title="Could not load lessons" />;
@@ -31,15 +31,8 @@ export async function LessonsTable({
     ? [...categories.data].sort((a, b) => a.sortOrder - b.sortOrder)
     : [];
   const categoryTitle = new Map(categoryList.map((c) => [c.id, c.title]));
-  const order = new Map(categoryList.map((c, i) => [c.id, i]));
-  // The list endpoint has no filters or paging in contract v0.1; filter and sort here.
-  const rows = lessons.data
-    .filter((lesson) => !categoryId || lesson.categoryId === categoryId)
-    .sort(
-      (a, b) =>
-        (order.get(a.categoryId ?? "") ?? 999) - (order.get(b.categoryId ?? "") ?? 999) ||
-        a.title.localeCompare(b.title),
-    );
+  // The API returns lessons in learning order (category, then position in the unit).
+  const rows = lessons.data;
 
   return (
     <div className="flex flex-col gap-4">

@@ -12,17 +12,23 @@ export const MOCK_ACCOUNTS: readonly AdminUser[] = [
     email: "superadmin@mock.kashirwords.test",
     displayName: "Mock Super Admin",
     roles: ["superAdmin"],
+    isActive: true,
+    revision: 1,
   },
   {
     id: "00000000-0000-4000-8000-000000000002",
     email: "editor@mock.kashirwords.test",
     displayName: "Mock Content Editor",
     roles: ["contentEditor"],
+    isActive: true,
+    revision: 1,
   },
   {
     id: "00000000-0000-4000-8000-000000000003",
     email: "publisher@mock.kashirwords.test",
     displayName: "Mock Publisher",
     roles: ["publisher"],
+    isActive: true,
+    revision: 1,
   },
 ];

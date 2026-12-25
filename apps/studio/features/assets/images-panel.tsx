@@ -3,13 +3,12 @@
 import { Button } from "@/components/ui/button";
 import type { Asset } from "@/lib/api/types";
 
+import { AltTextEditor } from "./alt-text-editor";
 import { AssetDetails } from "./asset-details";
 import { AssetUploadButton } from "./asset-upload-button";
 
 /**
- * Images of a word: preview, details, primary selection, upload and replace (new version).
- * Alt text is shown but cannot be edited yet: contract v0.1 has no way to set it
- * (requested in contract/asset-metadata).
+ * Images of a word: preview, details, alt text, primary selection, upload and replace (new version).
  */
 export function ImagesPanel({
   ids,
@@ -49,7 +48,7 @@ export function ImagesPanel({
                       className="max-h-full max-w-full object-contain"
                     />
                   ) : (
-                    <span className="p-1 text-center text-xs text-ink-500">No preview</span>
+                    <span className="p-1 text-center text-xs text-ink-600">No preview</span>
                   )}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -59,12 +58,9 @@ export function ImagesPanel({
                   ) : (
                     <p className="text-xs text-ink-600">Details could not be loaded.</p>
                   )}
-                  <p className="text-xs text-ink-700">
-                    Alt text: {asset?.altText ?? <span className="text-warning-800">none yet</span>}{" "}
-                    <span className="rounded border border-current px-1 text-[10px] text-ink-500 uppercase">
-                      Editing not yet implemented
-                    </span>
-                  </p>
+                  {asset && (
+                    <AltTextEditor asset={asset} name={name.toLowerCase()} onSaved={onUploaded} />
+                  )}
                   <AssetUploadButton
                     kind="image"
                     label={`Replace ${name.toLowerCase()}`}

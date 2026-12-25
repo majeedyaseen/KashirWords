@@ -36,9 +36,13 @@ export function CategoryRowActions({
   }
 
   async function setStatus(status: "archived" | "draft") {
-    const result = await setCategoryStatusAction(category.id, status);
+    const result = await setCategoryStatusAction(
+      { id: category.id, revision: category.revision },
+      status,
+    );
     if (!result.ok) {
       notify({ title: "Could not update category", description: result.message, tone: "danger" });
+      if (result.kind === "conflict") router.refresh();
       return;
     }
     notify({

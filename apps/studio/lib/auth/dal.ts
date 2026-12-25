@@ -18,8 +18,10 @@ export const requireSession = cache(async (): Promise<Session> => {
   return session;
 });
 
+export type CurrentUser = Pick<AdminUser, "id" | "email" | "displayName" | "roles">;
+
 /** The narrow user object that may be passed to Client Components (never the tokens). */
-export async function getCurrentUser(): Promise<AdminUser> {
+export async function getCurrentUser(): Promise<CurrentUser> {
   const { user } = await requireSession();
   return { id: user.id, email: user.email, displayName: user.displayName, roles: user.roles };
 }

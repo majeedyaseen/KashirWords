@@ -7,14 +7,20 @@ import { ApiError } from "./errors";
 import { getApiClient } from "./server";
 import type {
   Asset,
+  AssetPage,
   AssetQuery,
+  AssetUpdate,
   Category,
   CategoryInput,
   DashboardSummary,
+  DuplicateCheckResult,
   LearningPath,
+  LearningPathInput,
   Lesson,
   LessonInput,
+  LessonQuery,
   RewardConfiguration,
+  Script,
   UploadIntent,
   UploadIntentInput,
   Word,
@@ -37,6 +43,9 @@ function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T
   return result.data;
 }
 
+/** The entity's ETag. A stale revision answers 412 (precondition_failed). */
+const ifMatch = (revision: number) => ({ "If-Match": `"${revision}"` });
+
 export async function getDashboard(): Promise<DashboardSummary> {
   const { client, headers } = await authed();
   return unwrap(await client.GET("/admin/dashboard", { headers }));
@@ -57,16 +66,27 @@ export async function createWord(input: WordInput): Promise<Word> {
   return unwrap(await client.POST("/admin/words", { headers, body: input }));
 }
 
-/** `revision` is sent as If-Match; a stale revision answers 412. */
 export async function updateWord(id: string, revision: number, input: WordInput): Promise<Word> {
   const { client, headers } = await authed();
   return unwrap(
     await client.PATCH("/admin/words/{id}", {
       headers,
-      params: { path: { id }, header: { "If-Match": String(revision) } },
+      params: { path: { id }, header: ifMatch(revision) },
       body: input,
     }),
   );
+}
+
+/** Words that already have this written form (same script, case-insensitive), archived included. */
+export async function findWrittenFormDuplicates(
+  script: Script,
+  value: string,
+  excludeId?: string,
+): Promise<DuplicateCheckResult["duplicates"]> {
+  const { client, headers } = await authed();
+  const query = { script, value, ...(excludeId ? { excludeId } : {}) };
+  return unwrap(await client.GET("/admin/words/duplicates", { headers, params: { query } }))
+    .duplicates;
 }
 
 export async function listCategories(): Promise<Category[]> {
@@ -79,20 +99,48 @@ export async function createCategory(input: CategoryInput): Promise<Category> {
   return unwrap(await client.POST("/admin/categories", { headers, body: input }));
 }
 
-export async function updateCategory(id: string, input: CategoryInput): Promise<Category> {
+export async function getCategory(id: string): Promise<Category> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/categories/{id}", { headers, params: { path: { id } } }));
+}
+
+export async function updateCategory(
+  id: string,
+  revision: number,
+  input: CategoryInput,
+): Promise<Category> {
   const { client, headers } = await authed();
   return unwrap(
     await client.PATCH("/admin/categories/{id}", {
       headers,
-      params: { path: { id } },
+      params: { path: { id }, header: ifMatch(revision) },
       body: input,
     }),
   );
 }
 
-export async function listAssets(query: AssetQuery = {}): Promise<Asset[]> {
+/** Every category id exactly once, in the new order; one transaction. */
+export async function reorderCategories(categoryIds: string[]): Promise<Category[]> {
+  const { client, headers } = await authed();
+  return unwrap(await client.POST("/admin/categories/reorder", { headers, body: { categoryIds } }));
+}
+
+export async function listAssets(query: AssetQuery = {}): Promise<AssetPage> {
   const { client, headers } = await authed();
   return unwrap(await client.GET("/admin/assets", { headers, params: { query } }));
+}
+
+export async function getAsset(id: string): Promise<Asset> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/assets/{id}", { headers, params: { path: { id } } }));
+}
+
+/** Metadata that does not change the file (alt text). Assets have no revision. */
+export async function updateAsset(id: string, input: AssetUpdate): Promise<Asset> {
+  const { client, headers } = await authed();
+  return unwrap(
+    await client.PATCH("/admin/assets/{id}", { headers, params: { path: { id } }, body: input }),
+  );
 }
 
 /** Creates the asset record and a presigned upload URL (the file itself never passes through Studio). */
@@ -109,9 +157,14 @@ export async function completeAsset(id: string): Promise<Asset> {
   );
 }
 
-export async function listLessons(): Promise<Lesson[]> {
+export async function listLessons(query: LessonQuery = {}): Promise<Lesson[]> {
   const { client, headers } = await authed();
-  return unwrap(await client.GET("/admin/lessons", { headers }));
+  return unwrap(await client.GET("/admin/lessons", { headers, params: { query } }));
+}
+
+export async function getLesson(id: string): Promise<Lesson> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/lessons/{id}", { headers, params: { path: { id } } }));
 }
 
 export async function createLesson(input: LessonInput): Promise<Lesson> {
@@ -119,11 +172,18 @@ export async function createLesson(input: LessonInput): Promise<Lesson> {
   return unwrap(await client.POST("/admin/lessons", { headers, body: input }));
 }
 
-/** Contract v0.1 has no If-Match for lessons: last write wins (reported as a contract gap). */
-export async function updateLesson(id: string, input: LessonInput): Promise<Lesson> {
+export async function updateLesson(
+  id: string,
+  revision: number,
+  input: LessonInput,
+): Promise<Lesson> {
   const { client, headers } = await authed();
   return unwrap(
-    await client.PATCH("/admin/lessons/{id}", { headers, params: { path: { id } }, body: input }),
+    await client.PATCH("/admin/lessons/{id}", {
+      headers,
+      params: { path: { id }, header: ifMatch(revision) },
+      body: input,
+    }),
   );
 }
 
@@ -132,14 +192,31 @@ export async function listLearningPaths(): Promise<LearningPath[]> {
   return unwrap(await client.GET("/admin/learning-paths", { headers }));
 }
 
-/** Replaces the whole draft structure. The API answers 200 with no body. */
-export async function saveLearningPaths(paths: LearningPath[]): Promise<void> {
+export async function createLearningPath(input: LearningPathInput): Promise<LearningPath> {
   const { client, headers } = await authed();
-  const result = await client.PUT("/admin/learning-paths", { headers, body: paths });
-  if (!result.response.ok) throw ApiError.from(result.response.status, result.error);
+  return unwrap(await client.POST("/admin/learning-paths", { headers, body: input }));
 }
 
-/** The active reward configuration (the contract has no admin list of configurations yet). */
+/** Replaces the path's title, units and lesson order in one transaction. */
+export async function replaceLearningPath(
+  id: string,
+  revision: number,
+  input: LearningPathInput,
+): Promise<LearningPath> {
+  const { client, headers } = await authed();
+  return unwrap(
+    await client.PUT("/admin/learning-paths/{id}", {
+      headers,
+      params: { path: { id }, header: ifMatch(revision) },
+      body: input,
+    }),
+  );
+}
+
+/**
+ * The default reward configuration of the published content. Answers 404 until something is
+ * published; the contract has no admin list of configurations.
+ */
 export async function getActiveRewardConfiguration(): Promise<RewardConfiguration> {
   const { client } = await authed();
   return unwrap(await client.GET("/config/rewards"));
@@ -151,7 +228,7 @@ export async function listAllWords(): Promise<Word[]> {
   let cursor: string | undefined;
   for (let page = 0; page < 50; page++) {
     const result = await listWords({ limit: 200, ...(cursor ? { cursor } : {}) });
-    words.push(...(result.items ?? []));
+    words.push(...result.items);
     if (!result.nextCursor) break;
     cursor = result.nextCursor;
   }

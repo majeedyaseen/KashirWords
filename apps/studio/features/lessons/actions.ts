@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
-import { failureFrom, toFormPath, type ActionResult } from "@/features/shared/action-result";
+import {
+  failureFrom,
+  toFormPath,
+  type ActionResult,
+  type EntityTarget,
+} from "@/features/shared/action-result";
 import { createLesson, updateLesson } from "@/lib/api/admin";
 import type { Lesson } from "@/lib/api/types";
 import { requireSession } from "@/lib/auth/dal";
@@ -10,7 +15,7 @@ import { requireSession } from "@/lib/auth/dal";
 import { lessonFormSchema, lessonInputFrom } from "./lesson-schema";
 
 export async function saveLessonAction(
-  id: string | null,
+  target: EntityTarget | null,
   values: unknown,
 ): Promise<ActionResult<Lesson>> {
   await requireSession();
@@ -23,7 +28,9 @@ export async function saveLessonAction(
   }
   try {
     const input = lessonInputFrom(parsed.data);
-    const saved = id ? await updateLesson(id, input) : await createLesson(input);
+    const saved = target
+      ? await updateLesson(target.id, target.revision, input)
+      : await createLesson(input);
     revalidatePath("/lessons");
     return { ok: true, data: saved };
   } catch (error) {

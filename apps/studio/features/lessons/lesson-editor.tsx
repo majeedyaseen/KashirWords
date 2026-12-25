@@ -4,10 +4,11 @@ import { ApiErrorView } from "@/components/ui/api-error-view";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
   getActiveRewardConfiguration,
+  getLesson,
   listAllWords,
   listCategories,
-  listLessons,
 } from "@/lib/api/admin";
+import { ApiError } from "@/lib/api/errors";
 import { settle } from "@/lib/api/settle";
 
 import { LessonForm } from "./lesson-form";
@@ -21,20 +22,20 @@ export async function LessonEditor({
 }) {
   const id = params ? (await params).id : undefined;
   const requestedCategory = searchParams ? (await searchParams).categoryId : undefined;
-  const [lessons, words, categories, rewards] = await Promise.all([
-    id ? settle(listLessons()) : Promise.resolve(undefined),
+  const [found, words, categories, rewards] = await Promise.all([
+    id ? settle(getLesson(id)) : Promise.resolve(undefined),
     settle(listAllWords()),
     settle(listCategories()),
     settle(getActiveRewardConfiguration()),
   ]);
-  if (lessons && !lessons.ok)
-    return <ApiErrorView error={lessons.error} title="Could not load this lesson" />;
+  if (found && !found.ok) {
+    if (found.error instanceof ApiError && found.error.status === 404) notFound();
+    return <ApiErrorView error={found.error} title="Could not load this lesson" />;
+  }
   if (!words.ok) return <ApiErrorView error={words.error} title="Could not load words" />;
   if (!categories.ok)
     return <ApiErrorView error={categories.error} title="Could not load categories" />;
-  // Contract v0.1 has no GET /admin/lessons/{id}: pick it from the list.
-  const lesson = id ? lessons?.data.find((l) => l.id === id) : undefined;
-  if (id && !lesson) notFound();
+  const lesson = found?.data;
   const sorted = [...categories.data].sort((a, b) => a.sortOrder - b.sortOrder);
   const defaultCategoryId =
     typeof requestedCategory === "string" && sorted.some((c) => c.id === requestedCategory)
@@ -46,7 +47,7 @@ export async function LessonEditor({
       {lesson && (
         <p className="flex flex-wrap items-center gap-2 text-sm text-ink-600">
           <StatusBadge status={lesson.status} />
-          {lesson.revision != null && <span>Revision {lesson.revision}</span>}
+          <span>Revision {lesson.revision}</span>
           {lesson.legacyKey && (
             <span>
               · Legacy key <code className="font-mono">{lesson.legacyKey}</code>

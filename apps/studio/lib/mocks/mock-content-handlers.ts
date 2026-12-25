@@ -1,7 +1,7 @@
 /**
  * MOCK ONLY. Admin content endpoints (dashboard, words, categories) of contracts/openapi.yaml,
  * answered from the in-memory mock store. Mirrors the documented semantics closely enough to
- * exercise the Studio: auth required, If-Match revisions (412), validation (422 with details),
+ * exercise the Studio: auth required, If-Match revisions (412/428), validation (422 with details),
  * duplicate written forms (409), cursor pagination, and a UI-relevant RBAC rule (only
  * Super Admins and Publishers may mark a written form as verified → 403).
  * The real rules live in the backend; this is not a reference implementation.
@@ -10,10 +10,11 @@ import { http } from "msw";
 
 import type {
   AdminUser,
-  ApiErrorBody,
   Category,
   CategoryInput,
+  CategoryReorderRequest,
   DashboardSummary,
+  DuplicateCheckResult,
   ValidationIssue,
   Word,
   WordInput,
@@ -21,68 +22,77 @@ import type {
 } from "@/lib/api/types";
 
 import { mockStore } from "./mock-content-store";
-import { error, userForAccessToken } from "./mock-handlers";
+import { userForAccessToken } from "./mock-handlers";
+import {
+  entity,
+  error,
+  ifMatchFailure,
+  issue,
+  page,
+  resolveStatus,
+  unauthorized,
+  unprocessable,
+} from "./mock-responses";
 
 const LANGUAGE_TAG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 const VERIFIERS = new Set(["superAdmin", "publisher"]);
 
-function unprocessable(details: ValidationIssue[]) {
-  return Response.json(
-    {
-      code: "validation_failed",
-      message: "Some fields are not valid.",
-      details,
-      requestId: "mock",
-    } satisfies ApiErrorBody,
-    { status: 422 },
-  );
-}
-
-function issue(field: string, message: string, entityType: ValidationIssue["entityType"] = "word") {
-  return {
-    severity: "error",
-    code: "invalid_field",
-    message,
-    field,
-    entityType,
-  } satisfies ValidationIssue;
-}
-
-function validateWord(input: Partial<WordInput>): ValidationIssue[] {
+function validateWord(input: Partial<WordInput>, previous?: Word): ValidationIssue[] {
   const store = mockStore();
   const issues: ValidationIssue[] = [];
   const translations = input.translations ?? [];
   if (translations.length === 0)
-    issues.push(issue("translations", "At least one translation is required."));
+    issues.push(issue("translations", "At least one translation is required.", "word"));
   translations.forEach((t, i) => {
     if (!LANGUAGE_TAG.test(t.language ?? ""))
-      issues.push(issue(`translations[${i}].language`, "Use a BCP 47 language tag such as en."));
+      issues.push(
+        issue(`translations[${i}].language`, "Use a BCP 47 language tag such as en.", "word"),
+      );
     if (!t.value?.trim())
-      issues.push(issue(`translations[${i}].value`, "Translation cannot be empty."));
+      issues.push(issue(`translations[${i}].value`, "Translation cannot be empty.", "word"));
   });
   const scripts = new Set<string>();
   (input.writtenForms ?? []).forEach((f, i) => {
     if (!f.value?.trim())
-      issues.push(issue(`writtenForms[${i}].value`, "Written form cannot be empty."));
+      issues.push(issue(`writtenForms[${i}].value`, "Written form cannot be empty.", "word"));
     if (scripts.has(f.script))
-      issues.push(issue(`writtenForms[${i}].script`, "Only one written form per script."));
+      issues.push(issue(`writtenForms[${i}].script`, "Only one written form per script.", "word"));
     scripts.add(f.script);
+    const unchanged = previous?.writtenForms.some(
+      (p) => p.script === f.script && p.value === f.value && p.verificationStatus === "legacy",
+    );
+    if (f.verificationStatus === "legacy" && !unchanged)
+      issues.push(
+        issue(
+          `writtenForms[${i}].verificationStatus`,
+          "legacy is only for spellings imported from the original app.",
+          "word",
+        ),
+      );
   });
   (input.categoryIds ?? []).forEach((id, i) => {
-    if (!store.categories.has(id)) issues.push(issue(`categoryIds[${i}]`, "Unknown category."));
+    if (!store.categories.has(id))
+      issues.push(issue(`categoryIds[${i}]`, "Unknown category.", "word"));
   });
   const readyAsset = (id: string, kind: "audio" | "image") => {
     const asset = store.assets.get(id);
     return asset?.kind === kind && asset.status === "ready";
   };
-  if (input.audioAssetId && !readyAsset(input.audioAssetId, "audio"))
-    issues.push(issue("audioAssetId", "Audio must be a ready audio asset."));
+  // An asset the word already uses may stay whatever its status.
+  if (
+    input.audioAssetId &&
+    input.audioAssetId !== previous?.audioAssetId &&
+    !readyAsset(input.audioAssetId, "audio")
+  )
+    issues.push(issue("audioAssetId", "Audio must be a ready audio asset.", "word"));
   (input.imageAssetIds ?? []).forEach((id, i) => {
-    if (!readyAsset(id, "image"))
-      issues.push(issue(`imageAssetIds[${i}]`, "Images must be ready image assets."));
+    if (!previous?.imageAssetIds?.includes(id) && !readyAsset(id, "image"))
+      issues.push(issue(`imageAssetIds[${i}]`, "Images must be ready image assets.", "word"));
   });
   if (input.primaryImageAssetId && !(input.imageAssetIds ?? []).includes(input.primaryImageAssetId))
-    issues.push(issue("primaryImageAssetId", "The primary image must be one of the images."));
+    issues.push(
+      issue("primaryImageAssetId", "The primary image must be one of the images.", "word"),
+    );
   return issues;
 }
 
@@ -99,7 +109,7 @@ function verificationForbidden(user: AdminUser, input: WordInput, previous?: Wor
 function duplicateOf(input: WordInput, excludeId?: string): Word | undefined {
   const values = input.writtenForms.map((f) => `${f.script}:${f.value.trim().toLowerCase()}`);
   for (const word of mockStore().words.values()) {
-    if (word.id === excludeId || word.status === "archived") continue;
+    if (word.id === excludeId) continue;
     if (
       word.writtenForms.some((f) => values.includes(`${f.script}:${f.value.trim().toLowerCase()}`))
     )
@@ -115,14 +125,6 @@ function matches(word: Word, q: string): boolean {
     word.writtenForms.some((f) => f.value.toLowerCase().includes(needle)) ||
     (word.legacyKey ?? "").toLowerCase().includes(needle)
   );
-}
-
-function sortKey(word: Word): string {
-  return (
-    word.translations.find((t) => t.language === "en")?.value ??
-    word.translations[0]?.value ??
-    ""
-  ).toLowerCase();
 }
 
 function toWord(
@@ -154,24 +156,26 @@ function validateCategory(input: Partial<CategoryInput>): ValidationIssue[] {
 
 export function createMockContentHandlers(baseUrl: string) {
   const url = (path: string) => `${baseUrl}${path}`;
-  const unauthorized = () => error(401, "unauthorized", "Not signed in.");
-
   return [
     http.get(url("/admin/dashboard"), ({ request }) => {
       if (!userForAccessToken(request)) return unauthorized();
       const store = mockStore();
-      const words = [...store.words.values()];
-      const categories = [...store.categories.values()];
+      const groups = [store.words, store.categories, store.lessons, store.learningPaths];
+      const live = (items: Map<string, { status: string }>) =>
+        [...items.values()].filter((i) => i.status !== "archived").length;
       return Response.json({
-        wordCount: words.filter((w) => w.status !== "archived").length,
-        categoryCount: categories.filter((c) => c.status !== "archived").length,
-        lessonCount: [...store.lessons.values()].filter((l) => l.status !== "archived").length,
-        draftChangeCount: store.changed.size,
-        activeVersion: null,
+        wordCount: live(store.words),
+        categoryCount: live(store.categories),
+        lessonCount: live(store.lessons),
+        draftChangeCount: groups.reduce(
+          (sum, items) => sum + [...items.values()].filter((i) => i.status === "draft").length,
+          0,
+        ),
+        activeVersion: store.publications.find((p) => p.isActive)?.version ?? null,
         assetsPendingCount: [...store.assets.values()].filter(
           (a) => a.status === "pendingUpload" || a.status === "processing",
         ).length,
-        recentPublications: [],
+        recentPublications: store.publications.slice(0, 10),
       } satisfies DashboardSummary);
     }),
 
@@ -181,21 +185,34 @@ export function createMockContentHandlers(baseUrl: string) {
       const q = params.get("q");
       const categoryId = params.get("categoryId");
       const status = params.get("status");
-      const limit = Math.min(Math.max(Number(params.get("limit") ?? 50) || 50, 1), 200);
-      const offset =
-        Number(Buffer.from(params.get("cursor") ?? "", "base64url").toString() || 0) || 0;
-
       const all = [...mockStore().words.values()]
         .filter((w) => (q ? matches(w, q) : true))
         .filter((w) => (categoryId ? w.categoryIds.includes(categoryId) : true))
         .filter((w) => (status ? w.status === status : true))
-        .sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
-      const items = all.slice(offset, offset + limit);
-      const next =
-        offset + limit < all.length
-          ? Buffer.from(String(offset + limit)).toString("base64url")
-          : null;
-      return Response.json({ items, nextCursor: next } satisfies WordPage);
+        // Contract order: most recently changed first, then id.
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
+      return Response.json(page(all, params) satisfies WordPage);
+    }),
+
+    http.get(url("/admin/words/duplicates"), ({ request }) => {
+      if (!userForAccessToken(request)) return unauthorized();
+      const params = new URL(request.url).searchParams;
+      const script = params.get("script");
+      const value = params.get("value")?.trim().toLowerCase();
+      if (!script || !value) return error(400, "bad_request", "script and value are required.");
+      const duplicates = [...mockStore().words.values()]
+        .filter((word) => word.id !== params.get("excludeId"))
+        .flatMap((word) =>
+          word.writtenForms
+            .filter((f) => f.script === script && f.value.toLowerCase() === value)
+            .map((f) => ({
+              wordId: word.id,
+              script: f.script,
+              value: f.value,
+              status: word.status,
+            })),
+        );
+      return Response.json({ duplicates } satisfies DuplicateCheckResult);
     }),
 
     http.post(url("/admin/words"), async ({ request }) => {
@@ -211,18 +228,17 @@ export function createMockContentHandlers(baseUrl: string) {
       const word = toWord(input, {
         id: crypto.randomUUID(),
         legacyKey: null,
-        status: "draft",
+        status: resolveStatus(input.status),
         revision: 1,
       });
       mockStore().words.set(word.id, word);
-      mockStore().changed.add(word.id);
-      return Response.json(word satisfies Word, { status: 201 });
+      return entity(word satisfies Word, 201);
     }),
 
     http.get(url("/admin/words/:id"), ({ request, params }) => {
       if (!userForAccessToken(request)) return unauthorized();
       const word = mockStore().words.get(String(params.id));
-      return word ? Response.json(word satisfies Word) : error(404, "not_found", "Word not found.");
+      return word ? entity(word satisfies Word) : error(404, "not_found", "Word not found.");
     }),
 
     http.patch(url("/admin/words/:id"), async ({ request, params }) => {
@@ -230,20 +246,22 @@ export function createMockContentHandlers(baseUrl: string) {
       if (!user) return unauthorized();
       const existing = mockStore().words.get(String(params.id));
       if (!existing) return error(404, "not_found", "Word not found.");
-      if (request.headers.get("if-match") !== String(existing.revision)) {
-        return error(412, "revision_mismatch", "The word was changed by someone else.");
-      }
+      const stale = ifMatchFailure(request, existing.revision);
+      if (stale) return stale;
       const input = (await request.json()) as WordInput;
-      const issues = validateWord(input);
+      const issues = validateWord(input, existing);
       if (issues.length) return unprocessable(issues);
       if (verificationForbidden(user, input, existing))
         return error(403, "forbidden", "Only reviewers can verify written forms.");
       if (duplicateOf(input, existing.id))
         return error(409, "duplicate_word", "A word with the same written form already exists.");
-      const word = toWord(input, { ...existing, revision: existing.revision + 1 });
+      const word = toWord(input, {
+        ...existing,
+        status: resolveStatus(input.status, existing.status),
+        revision: existing.revision + 1,
+      });
       mockStore().words.set(word.id, word);
-      mockStore().changed.add(word.id);
-      return Response.json(word satisfies Word);
+      return entity(word satisfies Word);
     }),
 
     http.get(url("/admin/categories"), ({ request }) => {
@@ -267,17 +285,52 @@ export function createMockContentHandlers(baseUrl: string) {
         themeKey: input.themeKey?.trim() || null,
         illustrationAssetId: input.illustrationAssetId ?? null,
         sortOrder: input.sortOrder,
-        status: input.status ?? "draft",
+        status: resolveStatus(input.status),
+        revision: 1,
       };
       mockStore().categories.set(category.id, category);
-      mockStore().changed.add(category.id);
-      return Response.json(category satisfies Category, { status: 201 });
+      return entity(category satisfies Category, 201);
+    }),
+
+    http.post(url("/admin/categories/reorder"), async ({ request }) => {
+      if (!userForAccessToken(request)) return unauthorized();
+      const { categoryIds } = (await request.json()) as CategoryReorderRequest;
+      const { categories } = mockStore();
+      if (
+        categoryIds.length !== categories.size ||
+        new Set(categoryIds).size !== categories.size ||
+        !categoryIds.every((id) => categories.has(id))
+      )
+        return error(409, "conflict", "The list of categories has changed. Reload and try again.");
+      const ordered = categoryIds.map((id, sortOrder) => {
+        const current = categories.get(id)!;
+        if (current.sortOrder === sortOrder) return current;
+        const moved: Category = {
+          ...current,
+          sortOrder,
+          status: resolveStatus(undefined, current.status),
+          revision: current.revision + 1,
+        };
+        categories.set(id, moved);
+        return moved;
+      });
+      return Response.json(ordered satisfies Category[]);
+    }),
+
+    http.get(url("/admin/categories/:id"), ({ request, params }) => {
+      if (!userForAccessToken(request)) return unauthorized();
+      const category = mockStore().categories.get(String(params.id));
+      return category
+        ? entity(category satisfies Category)
+        : error(404, "not_found", "Category not found.");
     }),
 
     http.patch(url("/admin/categories/:id"), async ({ request, params }) => {
       if (!userForAccessToken(request)) return unauthorized();
       const existing = mockStore().categories.get(String(params.id));
       if (!existing) return error(404, "not_found", "Category not found.");
+      const stale = ifMatchFailure(request, existing.revision);
+      if (stale) return stale;
       const input = (await request.json()) as CategoryInput;
       const issues = validateCategory(input);
       if (issues.length) return unprocessable(issues);
@@ -286,13 +339,13 @@ export function createMockContentHandlers(baseUrl: string) {
         title: input.title.trim(),
         description: input.description?.trim() || null,
         themeKey: input.themeKey?.trim() || null,
-        illustrationAssetId: input.illustrationAssetId ?? existing.illustrationAssetId ?? null,
+        illustrationAssetId: input.illustrationAssetId ?? null,
         sortOrder: input.sortOrder,
-        status: input.status ?? existing.status,
+        status: resolveStatus(input.status, existing.status),
+        revision: existing.revision + 1,
       };
       mockStore().categories.set(category.id, category);
-      mockStore().changed.add(category.id);
-      return Response.json(category satisfies Category);
+      return entity(category satisfies Category);
     }),
   ];
 }

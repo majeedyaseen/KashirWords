@@ -1,37 +1,42 @@
 import { z } from "zod";
 
-import type { Category, LearningPath, LearningPathUnit, Lesson } from "@/lib/api/types";
+import type {
+  Category,
+  LearningPath,
+  LearningPathInput,
+  LearningPathUnit,
+  Lesson,
+} from "@/lib/api/types";
 
 export const LOCATION_KEY = /^[a-z][A-Za-z0-9]*$/;
 
-/** Blocking rules for PUT /admin/learning-paths (UX only; the API is final). */
-export const learningPathsSchema = z.array(
-  z.object({
-    id: z.string().min(1),
-    legacyKey: z.string().nullable().optional(),
-    title: z.string().trim().min(1, "Enter a title."),
-    units: z.array(
-      z.object({
-        id: z.string().min(1),
-        title: z.string().trim().min(1, "Enter a unit title."),
-        categoryId: z.string().min(1, "Choose a category."),
-        locationKey: z
-          .string()
-          .regex(LOCATION_KEY, "Use a camelCase key such as dalLake.")
-          .nullable()
-          .optional(),
-        lessonIds: z.array(z.string()),
-        sortOrder: z.number().int(),
-      }),
-    ),
-  }),
-);
-
-/** `[0].units[1].title` (API) or ["0","units",1,"title"] (zod) → `0.units.1.title` */
-export function pathKey(field: string | (string | number | symbol)[]): string {
-  const text = Array.isArray(field) ? field.map(String).join(".") : field;
-  return text.replace(/\[(\d+)\]/g, ".$1").replace(/^\./, "");
-}
+/** Blocking rules for one learning path (UX only; the API is final). */
+export const learningPathSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Enter a title.")
+    .max(120, "Keep the title under 120 characters."),
+  units: z.array(
+    z.object({
+      /** Absent for a new unit: the API assigns the id. */
+      id: z.string().min(1).optional(),
+      title: z
+        .string()
+        .trim()
+        .min(1, "Enter a unit title.")
+        .max(120, "Keep the title under 120 characters."),
+      categoryId: z.string().min(1, "Choose a category."),
+      locationKey: z
+        .string()
+        .regex(LOCATION_KEY, "Use a camelCase key such as dalLake.")
+        .max(64, "At most 64 characters.")
+        .nullable()
+        .optional(),
+      lessonIds: z.array(z.string()),
+    }),
+  ),
+});
 
 export function sortUnits(paths: LearningPath[]): LearningPath[] {
   return paths.map((path) => ({
@@ -40,22 +45,36 @@ export function sortUnits(paths: LearningPath[]): LearningPath[] {
   }));
 }
 
-/** Units are saved in display order with sort orders 10, 20, 30… */
-export function withSortOrders(paths: LearningPath[]): LearningPath[] {
-  return paths.map((path) => ({
-    ...path,
-    units: path.units.map((unit, index) => ({ ...unit, sortOrder: (index + 1) * 10 })),
-  }));
+/** Units and paths made in the editor have a local id, never sent to the API. */
+const LOCAL = "local:";
+export const isLocal = (id: string) => id.startsWith(LOCAL);
+
+export function newPath(): LearningPath {
+  return { id: LOCAL + crypto.randomUUID(), title: "", units: [], status: "draft", revision: 0 };
 }
 
 export function newUnit(categoryId = ""): LearningPathUnit {
   return {
-    id: crypto.randomUUID(),
+    id: LOCAL + crypto.randomUUID(),
     title: "",
     categoryId,
     locationKey: null,
     lessonIds: [],
     sortOrder: 0,
+  };
+}
+
+/** Unit order is the array order. */
+export function pathInputFrom(path: LearningPath): LearningPathInput {
+  return {
+    title: path.title,
+    units: path.units.map((unit) => ({
+      ...(isLocal(unit.id) ? {} : { id: unit.id }),
+      title: unit.title,
+      categoryId: unit.categoryId,
+      locationKey: unit.locationKey ?? null,
+      lessonIds: unit.lessonIds,
+    })),
   };
 }
 

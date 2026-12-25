@@ -20,11 +20,20 @@ export function assetQueryFrom(params: Record<string, string | string[] | undefi
   const one = (key: string) => (typeof params[key] === "string" ? params[key] : undefined);
   const kind = KINDS.find((k) => k === one("kind"));
   const status = STATUSES.find((s) => s === one("status"));
-  return { ...(kind && { kind }), ...(status && { status }) };
+  const cursor = one("cursor");
+  return { ...(kind && { kind }), ...(status && { status }), ...(cursor && { cursor }) };
+}
+
+function assetsHref(query: AssetQuery, cursor: string | null): string {
+  const params = new URLSearchParams();
+  if (query.kind) params.set("kind", query.kind);
+  if (query.status) params.set("status", query.status);
+  if (cursor) params.set("cursor", cursor);
+  return params.size ? `/assets?${params}` : "/assets";
 }
 
 function Preview({ asset }: { asset: Asset }) {
-  if (!asset.deliveryUrl) return <span className="text-xs text-ink-500">No preview</span>;
+  if (!asset.deliveryUrl) return <span className="text-xs text-ink-600">No preview</span>;
   if (asset.kind === "audio")
     return (
       <audio
@@ -53,6 +62,7 @@ export async function AssetsTable({
   const query = assetQueryFrom(await searchParams);
   const assets = await settle(listAssets(query));
   if (!assets.ok) return <ApiErrorView error={assets.error} title="Could not load assets" />;
+  const { items, nextCursor } = assets.data;
   const filtered = Boolean(query.kind || query.status);
 
   return (
@@ -91,11 +101,12 @@ export async function AssetsTable({
         )}
       </form>
       <p className="text-sm text-ink-600" aria-live="polite">
-        {assets.data.length} {assets.data.length === 1 ? "asset" : "assets"}
+        {items.length} {items.length === 1 ? "asset" : "assets"}
+        {(query.cursor || nextCursor) && " on this page"}
       </p>
       <DataTable
         caption="Assets"
-        rows={assets.data}
+        rows={items}
         rowKey={(asset) => asset.id}
         empty={
           <EmptyState
@@ -127,6 +138,20 @@ export async function AssetsTable({
           },
         ]}
       />
+      <nav aria-label="Pagination" className="flex items-center justify-between text-sm">
+        {query.cursor ? (
+          <Link href={assetsHref(query, null)} className="underline">
+            ← First page
+          </Link>
+        ) : (
+          <span />
+        )}
+        {nextCursor && (
+          <Link href={assetsHref(query, nextCursor)} className="underline">
+            Next page →
+          </Link>
+        )}
+      </nav>
     </div>
   );
 }

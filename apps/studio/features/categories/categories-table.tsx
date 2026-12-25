@@ -14,7 +14,7 @@ export async function CategoriesTable() {
   if (!result.ok) return <ApiErrorView error={result.error} title="Could not load categories" />;
 
   const categories = [...result.data].sort((a, b) => a.sortOrder - b.sortOrder);
-  const nextSortOrder = (categories.at(-1)?.sortOrder ?? 0) + 10;
+  const nextSortOrder = (categories.at(-1)?.sortOrder ?? -1) + 1;
   const newButton = (
     <CategoryFormDialog nextSortOrder={nextSortOrder} trigger={<Button>New category</Button>} />
   );
@@ -52,7 +52,7 @@ export async function CategoriesTable() {
             {
               key: "theme",
               header: "Theme",
-              cell: (row) => row.themeKey ?? <span className="text-ink-500">—</span>,
+              cell: (row) => row.themeKey ?? <span className="text-ink-600">—</span>,
             },
             { key: "status", header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
             {

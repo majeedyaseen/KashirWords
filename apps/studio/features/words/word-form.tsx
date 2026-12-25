@@ -8,7 +8,7 @@ import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-for
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { ConflictDialog } from "@/components/ui/conflict-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { SCRIPT_LABELS, scriptAttributes } from "@/components/ui/script-text";
@@ -322,7 +322,7 @@ export function WordForm({
                   />
                   {category.title}
                   {category.status === "archived" && (
-                    <span className="text-xs text-ink-500">(archived)</span>
+                    <span className="text-xs text-ink-600">(archived)</span>
                   )}
                 </label>
               ))}
@@ -396,26 +396,12 @@ export function WordForm({
         />
       </aside>
 
-      <Dialog open={conflict} onOpenChange={setConflict}>
-        <DialogContent
-          title="This word was changed by someone else"
-          description="Your changes were not saved. Load the latest version to see their changes, then re-apply yours."
-        >
-          <div className="mt-6 flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setConflict(false)}>
-              Keep my edits on screen
-            </Button>
-            <Button
-              onClick={() => {
-                setConflict(false);
-                router.refresh();
-              }}
-            >
-              Load latest version
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <ConflictDialog
+        open={conflict}
+        onOpenChange={setConflict}
+        item="word"
+        onLoadLatest={() => router.refresh()}
+      />
     </form>
   );
 }

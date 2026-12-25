@@ -8,6 +8,7 @@ import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-for
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { ConflictDialog } from "@/components/ui/conflict-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Input, Select } from "@/components/ui/input";
 import { ScriptText } from "@/components/ui/script-text";
@@ -53,6 +54,7 @@ export function LessonForm({
   const notify = useToast();
   const [pending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [conflict, setConflict] = useState(false);
   const wordMap = new Map(words.map((w) => [w.id, w]));
 
   const form = useForm<LessonFormValues>({
@@ -72,7 +74,7 @@ export function LessonForm({
   const values = useWatch({ control }) as LessonFormValues;
   const wordIds = values.wordIds ?? [];
 
-  const revisionKey = lesson ? `${lesson.id}@${lesson.revision ?? 0}` : "new";
+  const revisionKey = lesson ? `${lesson.id}@${lesson.revision}` : "new";
   useEffect(
     () => reset(lessonFormValuesFrom(lesson, { categoryId: defaultCategoryId })),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- revisionKey identifies `lesson`
@@ -89,7 +91,10 @@ export function LessonForm({
   const onSubmit = handleSubmit((submitted) => {
     setServerError(null);
     startTransition(async () => {
-      const result = await saveLessonAction(lesson?.id ?? null, submitted);
+      const result = await saveLessonAction(
+        lesson ? { id: lesson.id, revision: lesson.revision } : null,
+        submitted,
+      );
       if (result.ok) {
         notify({ title: lesson ? "Lesson saved" : "Lesson created as draft", tone: "success" });
         if (lesson) router.refresh();
@@ -98,6 +103,10 @@ export function LessonForm({
       }
       if (result.kind === "expired") {
         router.push("/login?reason=expired");
+        return;
+      }
+      if (result.kind === "conflict") {
+        setConflict(true);
         return;
       }
       setServerError(result.message);
@@ -152,7 +161,7 @@ export function LessonForm({
                 const form = word?.writtenForms[0];
                 return (
                   <li key={id} className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm">
-                    <span className="w-6 text-right text-ink-500 tabular-nums">{index + 1}.</span>
+                    <span className="w-6 text-right text-ink-600 tabular-nums">{index + 1}.</span>
                     <span className="min-w-28 font-medium text-ink-900">{name}</span>
                     {form ? (
                       <span className="flex items-center gap-2 text-ink-700">
@@ -332,7 +341,7 @@ export function LessonForm({
                       {mode === "pictures" ? "Pictures" : "Words"}
                     </label>
                   ))}
-                  <span className="text-xs text-ink-500">
+                  <span className="text-xs text-ink-600">
                     Leave both empty for the app&apos;s default.
                   </span>
                 </div>
@@ -355,11 +364,11 @@ export function LessonForm({
             hint={
               rewards
                 ? undefined
-                : "The reward configuration could not be loaded; the lesson will use the active one."
+                : "Reward values are readable only after the first publish. Until then the lesson uses the default configuration."
             }
           >
             <Select {...register("rewardConfigurationId")}>
-              <option value="">Use the active configuration</option>
+              <option value="">Use the default configuration</option>
               {rewards && (
                 <option value={rewards.id}>
                   Pin to the current configuration ({rewards.id.slice(0, 8)})
@@ -379,7 +388,7 @@ export function LessonForm({
               </div>
               <div>
                 <dt className="text-xs text-ink-600">Review bonus</dt>
-                <dd>{rewards.reviewBonus ?? "—"}</dd>
+                <dd>{rewards.reviewBonus}</dd>
               </div>
               <div>
                 <dt className="text-xs text-ink-600">Stars at accuracy</dt>
@@ -392,7 +401,7 @@ export function LessonForm({
             </dl>
           )}
           <p className="text-xs text-ink-600">
-            Only the active configuration is available: the API has no list of configurations yet.
+            Only the default configuration is available: the API has no list of configurations yet.
           </p>
         </fieldset>
 
@@ -433,6 +442,13 @@ export function LessonForm({
           rewards={rewards}
         />
       </aside>
+
+      <ConflictDialog
+        open={conflict}
+        onOpenChange={setConflict}
+        item="lesson"
+        onLoadLatest={() => router.refresh()}
+      />
     </form>
   );
 }

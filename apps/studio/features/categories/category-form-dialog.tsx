@@ -50,7 +50,10 @@ export function CategoryFormDialog({
   const onSubmit = handleSubmit((values) => {
     setServerError(null);
     startTransition(async () => {
-      const result = await saveCategoryAction(category?.id ?? null, values);
+      const result = await saveCategoryAction(
+        category ? { id: category.id, revision: category.revision } : null,
+        values,
+      );
       if (result.ok) {
         notify({ title: category ? "Category saved" : "Category created", tone: "success" });
         setOpen(false);

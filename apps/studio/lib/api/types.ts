@@ -19,20 +19,21 @@ export type Category = Schemas["Category"];
 export type CategoryInput = Schemas["CategoryInput"];
 export type Publication = Schemas["Publication"];
 
-export type WordPage =
-  paths["/admin/words"]["get"]["responses"]["200"]["content"]["application/json"];
+export type WordPage = Schemas["WordPage"];
 export type WordQuery = NonNullable<paths["/admin/words"]["get"]["parameters"]["query"]>;
-export type DashboardSummary =
-  paths["/admin/dashboard"]["get"]["responses"]["200"]["content"]["application/json"];
+export type DashboardSummary = Schemas["Dashboard"];
+export type DuplicateCheckResult = Schemas["DuplicateCheckResult"];
+export type CategoryReorderRequest = Schemas["CategoryReorderRequest"];
+export type ContentPackage = Schemas["ContentPackage"];
 
 export type Asset = Schemas["Asset"];
 export type AssetStatus = Schemas["AssetStatus"];
 export type AssetKind = Asset["kind"];
 export type AssetQuery = NonNullable<paths["/admin/assets"]["get"]["parameters"]["query"]>;
-export type UploadIntentInput =
-  paths["/admin/assets/upload-intents"]["post"]["requestBody"]["content"]["application/json"];
-export type UploadIntent =
-  paths["/admin/assets/upload-intents"]["post"]["responses"]["201"]["content"]["application/json"];
+export type AssetPage = Schemas["AssetPage"];
+export type AssetUpdate = Schemas["AssetUpdate"];
+export type UploadIntentInput = Schemas["UploadIntentRequest"];
+export type UploadIntent = Schemas["UploadIntent"];
 
 export type Lesson = Schemas["Lesson"];
 export type LessonInput = Schemas["LessonInput"];
@@ -42,4 +43,6 @@ export type Difficulty = ExerciseStep["difficulty"];
 export type Entitlement = NonNullable<Lesson["entitlement"]>;
 export type LearningPath = Schemas["LearningPath"];
 export type LearningPathUnit = LearningPath["units"][number];
+export type LearningPathInput = Schemas["LearningPathInput"];
+export type LessonQuery = NonNullable<paths["/admin/lessons"]["get"]["parameters"]["query"]>;
 export type RewardConfiguration = Schemas["RewardConfiguration"];
