@@ -16,6 +16,7 @@ import { useToast } from "@/components/ui/toast";
 import { VerificationBadge } from "@/components/ui/verification-badge";
 import { AudioPanel } from "@/features/assets/audio-panel";
 import { ImagesPanel } from "@/features/assets/images-panel";
+import { PublishLink } from "@/features/publishing/publish-link";
 import type { Asset, Category, Word } from "@/lib/api/types";
 
 import { findDuplicatesAction, saveWordAction, type DuplicateCandidate } from "./actions";
@@ -373,9 +374,7 @@ export function WordForm({
           <Link href="/words" className="text-sm text-ink-700 underline">
             Back to words
           </Link>
-          <Button variant="ghost" className="ml-auto" notImplemented>
-            Validate and publish
-          </Button>
+          <PublishLink saved={Boolean(word) && !isDirty} />
         </div>
       </div>
 

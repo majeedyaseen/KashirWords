@@ -21,6 +21,7 @@ import type {
   WordPage,
 } from "@/lib/api/types";
 
+import { recordAudit } from "./mock-audit";
 import { mockStore } from "./mock-content-store";
 import { userForAccessToken } from "./mock-handlers";
 import {
@@ -232,6 +233,7 @@ export function createMockContentHandlers(baseUrl: string) {
         revision: 1,
       });
       mockStore().words.set(word.id, word);
+      recordAudit(request, "word.created", "word", word.id, null, word);
       return entity(word satisfies Word, 201);
     }),
 
@@ -261,6 +263,7 @@ export function createMockContentHandlers(baseUrl: string) {
         revision: existing.revision + 1,
       });
       mockStore().words.set(word.id, word);
+      recordAudit(request, "word.updated", "word", word.id, existing, word);
       return entity(word satisfies Word);
     }),
 
@@ -289,6 +292,7 @@ export function createMockContentHandlers(baseUrl: string) {
         revision: 1,
       };
       mockStore().categories.set(category.id, category);
+      recordAudit(request, "category.created", "category", category.id, null, category);
       return entity(category satisfies Category, 201);
     }),
 
@@ -314,6 +318,7 @@ export function createMockContentHandlers(baseUrl: string) {
         categories.set(id, moved);
         return moved;
       });
+      recordAudit(request, "category.reordered", "category", null, null, { categoryIds });
       return Response.json(ordered satisfies Category[]);
     }),
 
@@ -345,6 +350,7 @@ export function createMockContentHandlers(baseUrl: string) {
         revision: existing.revision + 1,
       };
       mockStore().categories.set(category.id, category);
+      recordAudit(request, "category.updated", "category", category.id, existing, category);
       return entity(category satisfies Category);
     }),
   ];

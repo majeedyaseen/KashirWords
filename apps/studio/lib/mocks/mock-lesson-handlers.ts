@@ -15,6 +15,7 @@ import type {
   ValidationIssue,
 } from "@/lib/api/types";
 
+import { recordAudit } from "./mock-audit";
 import { mockStore } from "./mock-content-store";
 import { userForAccessToken } from "./mock-handlers";
 import {
@@ -177,6 +178,7 @@ export function createMockLessonHandlers(baseUrl: string) {
         revision: 1,
       });
       mockStore().lessons.set(lesson.id, lesson);
+      recordAudit(request, "lesson.created", "lesson", lesson.id, null, lesson);
       return entity(lesson satisfies Lesson, 201);
     }),
 
@@ -195,6 +197,7 @@ export function createMockLessonHandlers(baseUrl: string) {
         revision: existing.revision + 1,
       });
       mockStore().lessons.set(lesson.id, lesson);
+      recordAudit(request, "lesson.updated", "lesson", lesson.id, existing, lesson);
       return entity(lesson satisfies Lesson);
     }),
 
@@ -218,6 +221,7 @@ export function createMockLessonHandlers(baseUrl: string) {
       if (issues.length) return unprocessable(issues);
       const path = toLearningPath(input);
       mockStore().learningPaths.set(path.id, path);
+      recordAudit(request, "learningPath.created", "learningPath", path.id, null, path);
       return entity(path satisfies LearningPath, 201);
     }),
 
@@ -232,6 +236,7 @@ export function createMockLessonHandlers(baseUrl: string) {
       if (issues.length) return unprocessable(issues);
       const path = toLearningPath(input, existing);
       mockStore().learningPaths.set(path.id, path);
+      recordAudit(request, "learningPath.updated", "learningPath", path.id, existing, path);
       return entity(path satisfies LearningPath);
     }),
 

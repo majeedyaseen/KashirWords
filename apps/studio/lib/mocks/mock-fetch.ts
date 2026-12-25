@@ -10,6 +10,7 @@ import { createMockAssetHandlers } from "./mock-asset-handlers";
 import { createMockContentHandlers } from "./mock-content-handlers";
 import { createMockLessonHandlers } from "./mock-lesson-handlers";
 import { createMockHandlers } from "./mock-handlers";
+import { createMockPublishingHandlers } from "./mock-publishing-handlers";
 
 export function createMockFetch(
   baseUrl: string,
@@ -20,6 +21,7 @@ export function createMockFetch(
     ...createMockContentHandlers(baseUrl),
     ...createMockAssetHandlers(baseUrl),
     ...createMockLessonHandlers(baseUrl),
+    ...createMockPublishingHandlers(baseUrl),
   ];
 
   return async (input, init) => {

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ApiErrorView } from "@/components/ui/api-error-view";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/states";
@@ -48,6 +50,10 @@ export async function DashboardSummary() {
         <Stat label="Assets awaiting processing" value={count(summary.assetsPendingCount)} />
       </dl>
 
+      <Link href="/publishing" className="self-start text-sm text-ink-700 underline">
+        Check and publish the draft
+      </Link>
+
       <section aria-labelledby="recent-publications">
         <h2 id="recent-publications" className="text-base font-semibold">
           Recent publishing activity
@@ -72,7 +78,7 @@ export async function DashboardSummary() {
           <EmptyState
             className="mt-3"
             title="No publications yet"
-            description="Published content versions will be listed here once publishing is available (milestone S5)."
+            description="Published content versions are listed here."
           />
         )}
       </section>

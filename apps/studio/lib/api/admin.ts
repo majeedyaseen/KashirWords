@@ -10,6 +10,8 @@ import type {
   AssetPage,
   AssetQuery,
   AssetUpdate,
+  AuditPage,
+  AuditQuery,
   Category,
   CategoryInput,
   DashboardSummary,
@@ -19,10 +21,13 @@ import type {
   Lesson,
   LessonInput,
   LessonQuery,
+  Publication,
+  PublishRequest,
   RewardConfiguration,
   Script,
   UploadIntent,
   UploadIntentInput,
+  ValidationReport,
   Word,
   WordInput,
   WordPage,
@@ -233,4 +238,44 @@ export async function listAllWords(): Promise<Word[]> {
     cursor = result.nextCursor;
   }
   return words;
+}
+
+/** Checks the whole draft. Changes nothing. */
+export async function validateContent(): Promise<ValidationReport> {
+  const { client, headers } = await authed();
+  return unwrap(await client.POST("/admin/content/validate", { headers }));
+}
+
+/** Publishes the draft as a new version, or returns the report that explains why it cannot be. */
+export async function publishContent(
+  input: PublishRequest,
+): Promise<{ publication: Publication } | { report: ValidationReport }> {
+  const { client, headers } = await authed();
+  const result = await client.POST("/admin/content/publish", { headers, body: input });
+  // 422 is a ValidationReport when the draft is invalid, and an Error when the request is.
+  if (result.error && "issues" in result.error) return { report: result.error };
+  return { publication: unwrap(result) };
+}
+
+/** Newest first. */
+export async function listPublications(): Promise<Publication[]> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/content/publications", { headers }));
+}
+
+/** Publishes an earlier version again under a new number. The draft does not change. */
+export async function rollbackPublication(version: number, notes: string): Promise<Publication> {
+  const { client, headers } = await authed();
+  return unwrap(
+    await client.POST("/admin/content/publications/{version}/rollback", {
+      headers,
+      params: { path: { version } },
+      body: { notes },
+    }),
+  );
+}
+
+export async function listAuditLog(query: AuditQuery = {}): Promise<AuditPage> {
+  const { client, headers } = await authed();
+  return unwrap(await client.GET("/admin/audit-log", { headers, params: { query } }));
 }

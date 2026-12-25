@@ -18,8 +18,7 @@ export interface NavItem {
 }
 
 const EDITORIAL: readonly Role[] = ALL_ROLES;
-const PUBLISHING: readonly Role[] = ["superAdmin", "publisher"];
-const ADMIN_ONLY: readonly Role[] = ["superAdmin"];
+const REVIEWERS: readonly Role[] = ["superAdmin", "publisher"];
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: "Dashboard", href: "/dashboard", milestone: "S0", implemented: true, roles: ALL_ROLES },
@@ -44,15 +43,16 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Publishing",
     href: "/publishing",
     milestone: "S5",
-    implemented: false,
-    roles: PUBLISHING,
+    implemented: true,
+    // Every role may check the draft and see the history; the page offers publishing by role.
+    roles: EDITORIAL,
   },
   {
     label: "Audit log",
     href: "/audit-log",
     milestone: "S5",
-    implemented: false,
-    roles: ADMIN_ONLY,
+    implemented: true,
+    roles: REVIEWERS,
   },
 ];
 

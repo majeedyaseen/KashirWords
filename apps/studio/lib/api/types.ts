@@ -18,6 +18,12 @@ export type ContentStatus = Schemas["ContentStatus"];
 export type Category = Schemas["Category"];
 export type CategoryInput = Schemas["CategoryInput"];
 export type Publication = Schemas["Publication"];
+export type PublishRequest = Schemas["PublishRequest"];
+export type ValidationReport = Schemas["ValidationReport"];
+export type AuditEntry = Schemas["AuditEntry"];
+export type AuditEntityType = Schemas["AuditEntityType"];
+export type AuditPage = Schemas["AuditPage"];
+export type AuditQuery = NonNullable<paths["/admin/audit-log"]["get"]["parameters"]["query"]>;
 
 export type WordPage = Schemas["WordPage"];
 export type WordQuery = NonNullable<paths["/admin/words"]["get"]["parameters"]["query"]>;

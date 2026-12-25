@@ -14,6 +14,7 @@ import { Input, Select } from "@/components/ui/input";
 import { ScriptText } from "@/components/ui/script-text";
 import { useToast } from "@/components/ui/toast";
 import { VerificationBadge } from "@/components/ui/verification-badge";
+import { PublishLink } from "@/features/publishing/publish-link";
 import type { Category, Lesson, RewardConfiguration, Word } from "@/lib/api/types";
 
 import { saveLessonAction } from "./actions";
@@ -422,9 +423,7 @@ export function LessonForm({
           <Link href="/lessons" className="text-sm text-ink-700 underline">
             Back to lessons
           </Link>
-          <Button variant="ghost" className="ml-auto" notImplemented>
-            Validate and publish
-          </Button>
+          <PublishLink saved={Boolean(lesson) && !isDirty} />
         </div>
       </div>
 

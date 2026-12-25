@@ -5,6 +5,7 @@
  */
 import type {
   Asset,
+  AuditEntry,
   Category,
   ContentPackage,
   LearningPath,
@@ -17,13 +18,23 @@ import type {
 import seedPackage from "./fixtures/seed-package.json";
 import seedPublication from "./fixtures/seed-publication.json";
 
+export type MockSnapshot = Pick<
+  ContentPackage,
+  "words" | "categories" | "lessons" | "learningPaths"
+>;
+
 export interface MockContentStore {
   words: Map<string, Word>;
   categories: Map<string, Category>;
   lessons: Map<string, Lesson>;
   learningPaths: Map<string, LearningPath>;
   rewards: RewardConfiguration;
+  /** Newest first. */
   publications: Publication[];
+  /** What learners got with each version, for rollback. */
+  snapshots: Map<number, MockSnapshot>;
+  /** Newest first. */
+  audit: AuditEntry[];
   /** Legacy recordings have real sizes/SHA-256 but no bytes in the mock. */
   assets: Map<string, Asset>;
   /** Uploaded bytes (mock object storage), by asset id. */
@@ -37,13 +48,28 @@ const byId = <T extends { id: string }>(items: T[]) => new Map(items.map((i) => 
 function seed(): MockContentStore {
   // JSON imports widen enums to string; a unit test keeps the file identical to the contract's.
   const content = structuredClone(seedPackage) as unknown as ContentPackage;
+  const publication = structuredClone(seedPublication) as Publication;
   return {
     words: byId(content.words),
     categories: byId(content.categories),
     lessons: byId(content.lessons),
     learningPaths: byId(content.learningPaths),
     rewards: content.rewardConfigurations[0]!,
-    publications: [structuredClone(seedPublication) as Publication],
+    publications: [publication],
+    snapshots: new Map([[publication.version, structuredClone(content)]]),
+    audit: [
+      {
+        id: crypto.randomUUID(),
+        occurredAt: publication.publishedAt,
+        actor: { type: "command", userId: null, email: null },
+        action: "publication.published",
+        entityType: "publication",
+        entityId: crypto.randomUUID(),
+        before: null,
+        after: { ...publication } as unknown as AuditEntry["after"],
+        requestId: null,
+      },
+    ],
     assets: byId(content.assets),
     blobs: new Map(),
     uploadTokens: new Map(),

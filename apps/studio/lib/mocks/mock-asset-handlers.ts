@@ -19,6 +19,7 @@ import type {
 import { imageDimensions, mp3DurationMs, sniffMime } from "@/lib/assets/media";
 import { ACCEPTED_MIME_TYPES, MAX_ASSET_BYTES, MAX_IMAGE_SIDE } from "@/lib/assets/policy";
 
+import { recordAudit } from "./mock-audit";
 import { mockStore } from "./mock-content-store";
 import { userForAccessToken } from "./mock-handlers";
 import { error, issue, page, unauthorized, unprocessable } from "./mock-responses";
@@ -91,6 +92,7 @@ export function createMockAssetHandlers(baseUrl: string) {
       if (altText && altText.length > 500) return invalid("altText", "At most 500 characters.");
       const updated: Asset = { ...asset, altText };
       mockStore().assets.set(asset.id, updated);
+      recordAudit(request, "asset.updated", "asset", asset.id, asset, updated);
       return Response.json(updated satisfies Asset);
     }),
 
@@ -162,6 +164,14 @@ export function createMockAssetHandlers(baseUrl: string) {
       store.uploadTokens.delete(asset.id);
       if (verified.status !== "ready") store.blobs.delete(asset.id);
       store.assets.set(asset.id, verified);
+      recordAudit(
+        request,
+        verified.status === "ready" ? "asset.verified" : "asset.failed",
+        "asset",
+        asset.id,
+        asset,
+        verified,
+      );
       return Response.json(verified satisfies Asset);
     }),
   ];
