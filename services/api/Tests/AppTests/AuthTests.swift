@@ -209,6 +209,6 @@ struct AuthConfigurationTests {
         #expect(throws: ConfigurationError.missing(key: "JWT_SIGNING_KEY")) { try AppConfig.load(environment: .production) { base[$0] } }
         #expect(throws: ConfigurationError.self) { try AppConfig.load(environment: .development) { ["JWT_SIGNING_KEY": "short"][$0] } }
         let config = try AppConfig.load(environment: .production) { base.merging(["JWT_SIGNING_KEY": String(repeating: "k", count: 32), "ACCESS_TOKEN_TTL_SECONDS": "60"]) { $1 }[$0] }
-        #expect(config.accessTokenTTL == 60 && config.refreshTokenTTL == 1_209_600 && !config.trustProxyHeaders && config.bcryptCost == 12)
+        #expect(config.accessTokenTTL == 60 && config.refreshTokenTTL == 1_209_600 && config.installationRefreshTokenTTL == 34_560_000 && !config.trustProxyHeaders && config.bcryptCost == 12)
     }
 }

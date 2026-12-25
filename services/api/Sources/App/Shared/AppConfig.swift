@@ -12,6 +12,8 @@ struct AppConfig: Sendable, Equatable {
     var jwtSigningKey: String?
     var accessTokenTTL: Int = 900
     var refreshTokenTTL: Int = 1_209_600
+    /// Long, because an installation cannot sign in again: a child may not open the app for months.
+    var installationRefreshTokenTTL: Int = 34_560_000
     var bcryptCost: Int = 12
     /// Trust the last `X-Forwarded-For` address (only behind a proxy that sets it).
     var trustProxyHeaders = false
@@ -85,6 +87,7 @@ struct AppConfig: Sendable, Equatable {
             jwtSigningKey: signingKey,
             accessTokenTTL: try positiveInt("ACCESS_TOKEN_TTL_SECONDS", default: 900, max: 86_400),
             refreshTokenTTL: try positiveInt("REFRESH_TOKEN_TTL_SECONDS", default: 1_209_600, max: 7_776_000),
+            installationRefreshTokenTTL: try positiveInt("INSTALLATION_REFRESH_TOKEN_TTL_SECONDS", default: 34_560_000, max: 157_680_000),
             trustProxyHeaders: value("TRUST_PROXY_HEADERS")?.lowercased() == "true",
             storage: try StorageConfig.load(environment: environment, port: port, value: value)
         )

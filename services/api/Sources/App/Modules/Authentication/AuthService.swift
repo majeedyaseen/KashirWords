@@ -3,7 +3,8 @@ import JWT
 import SQLKit
 import Vapor
 
-/// Admin sign-in, refresh rotation with reuse detection, sign-out and password change.
+/// Sessions: admin sign-in, refresh rotation with reuse detection, sign-out and password change, and
+/// the tokens of learner installations.
 struct AuthService {
     let request: Request
 
@@ -25,7 +26,7 @@ struct AuthService {
         return try await request.db.transaction { database in
             let sql = database.sql
             try await sql.raw("UPDATE users SET last_login_at = now() WHERE id = \(bind: credentials.id.uuid)").run()
-            return try await issue(sql: sql, userID: credentials.id, familyID: .random(), tokenID: UUID())
+            return try await issue(sql: sql, .user(credentials.id), familyID: .random(), tokenID: UUID())
         }
     }
 
@@ -40,17 +41,27 @@ struct AuthService {
         let outcome: RefreshOutcome = try await request.db.transaction { database in
             let repository = AuthRepository(sql: database.sql)
             guard let stored = try await repository.lockToken(hash: hash) else { return .invalid }
+            var unusedReplacement: UUID?
             if stored.revokedReason == AuthRepository.RevocationReason.rotated.rawValue {
-                try await repository.revokeFamily(stored.familyID, .reused)
-                return .reused
+                // An installation cannot sign in again, so losing one answer must not end its session:
+                // until the replacement is used, the old token may be exchanged once more.
+                if case .installation = stored.subject, let replacement = stored.replacedByID, try await repository.lockIfUnused(replacement) {
+                    unusedReplacement = replacement
+                } else {
+                    try await repository.revokeFamily(stored.familyID, .reused)
+                    return .reused
+                }
+            } else if stored.revokedReason != nil {
+                return .invalid
             }
-            // Installation tokens arrive with B4.
-            guard stored.revokedReason == nil, !stored.isExpired, let userID = stored.userID,
-                  try await repository.principal(userID: userID, sessionID: stored.familyID) != nil
-            else { return .invalid }
+            guard !stored.isExpired, try await repository.isLive(stored.subject, sessionID: stored.familyID) else { return .invalid }
             let newID = UUID()
-            let pair = try await issue(sql: database.sql, userID: userID, familyID: stored.familyID, tokenID: newID)
+            let pair = try await issue(sql: database.sql, stored.subject, familyID: stored.familyID, tokenID: newID)
             try await repository.markRotated(stored.id, replacedBy: newID)
+            if let unusedReplacement { try await repository.markRotated(unusedReplacement, replacedBy: newID) }
+            if let installationID = stored.subject.installationID {
+                try await database.sql.raw("UPDATE installations SET last_seen_at = now() WHERE id = \(bind: installationID)").run()
+            }
             return .issued(pair)
         }
         switch outcome {
@@ -96,20 +107,31 @@ struct AuthService {
         }
     }
 
-    private func issue(sql: any SQLDatabase, userID: EntityID, familyID: EntityID, tokenID: UUID) async throws -> TokenPair {
+    /// Starts a session or continues one (`familyID`).
+    func issue(sql: any SQLDatabase, _ subject: AuthRepository.Subject, familyID: EntityID, tokenID: UUID) async throws -> TokenPair {
         // Whole seconds, so the response and the token's `exp` agree.
         let now = Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.down))
         let accessExpiry = now.addingTimeInterval(TimeInterval(config.accessTokenTTL))
-        let refreshExpiry = now.addingTimeInterval(TimeInterval(config.refreshTokenTTL))
         let repository = AuthRepository(sql: sql)
+        let refreshTTL: Int, userAgent: String?, type: AccessTokenClaims.TokenType, id: EntityID, roles: [Role]?, scope: String
+        switch subject {
+        case .user(let userID):
+            refreshTTL = config.refreshTokenTTL
+            userAgent = request.headers.first(name: .userAgent).map { String($0.unicodeScalars.filter { $0 != "\0" }.prefix(512).map(Character.init)) }
+            (type, id, scope) = (.admin, userID, "admin")
+            roles = try await repository.roles(userID: userID).sorted { $0.rawValue < $1.rawValue }
+        case .installation(let installationID):
+            // Nothing about the device is stored.
+            (refreshTTL, userAgent, roles) = (config.installationRefreshTokenTTL, nil, nil)
+            (type, id, scope) = (.installation, installationID, "progress")
+        }
+        let refreshExpiry = now.addingTimeInterval(TimeInterval(refreshTTL))
         let refreshToken = OpaqueToken.generate()
         try await repository.insertToken(
-            id: tokenID, familyID: familyID, userID: userID, hash: OpaqueToken.hash(refreshToken), expiresAt: refreshExpiry,
-            userAgent: request.headers.first(name: .userAgent).map { String($0.unicodeScalars.filter { $0 != "\0" }.prefix(512).map(Character.init)) }
+            id: tokenID, familyID: familyID, subject: subject, hash: OpaqueToken.hash(refreshToken), expiresAt: refreshExpiry, userAgent: userAgent
         )
         let claims = AccessTokenClaims(
-            sub: .init(value: userID.description), typ: .admin, sid: familyID.description,
-            roles: try await repository.roles(userID: userID).sorted { $0.rawValue < $1.rawValue }, scope: "admin",
+            sub: .init(value: id.description), typ: type, sid: familyID.description, roles: roles, scope: scope,
             iat: .init(value: now), exp: .init(value: accessExpiry),
             iss: .init(value: AccessTokenClaims.issuer), aud: .init(value: AccessTokenClaims.audience)
         )

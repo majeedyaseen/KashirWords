@@ -6,13 +6,7 @@ import Vapor
 /// changes take effect immediately instead of when the token expires.
 struct AdminAuthMiddleware: AsyncMiddleware {
     func respond(to request: Request, chainingTo next: any AsyncResponder) async throws -> Response {
-        guard let token = request.headers.bearerAuthorization?.token else { throw APIError.unauthorized() }
-        let claims: AccessTokenClaims
-        do {
-            claims = try await request.application.jwt.keys.verify(token, as: AccessTokenClaims.self)
-        } catch {
-            throw APIError.unauthorized("The access token is invalid or has expired")
-        }
+        let claims = try await request.accessTokenClaims()
         guard claims.typ == .admin, let userID = EntityID(claims.sub.value), let sessionID = EntityID(claims.sid),
               let principal = try await AuthRepository(sql: request.db.sql).principal(userID: userID, sessionID: sessionID)
         else { throw APIError.unauthorized("The session has ended. Sign in again.") }
@@ -36,6 +30,16 @@ struct RequirePermission: AsyncMiddleware {
 private struct AdminPrincipalKey: StorageKey { typealias Value = AdminPrincipal }
 
 extension Request {
+    /// The verified claims of the bearer token. Callers must still check the session in the database.
+    func accessTokenClaims() async throws -> AccessTokenClaims {
+        guard let token = headers.bearerAuthorization?.token else { throw APIError.unauthorized() }
+        do {
+            return try await application.jwt.keys.verify(token, as: AccessTokenClaims.self)
+        } catch {
+            throw APIError.unauthorized("The access token is invalid or has expired")
+        }
+    }
+
     var admin: AdminPrincipal {
         get throws {
             guard let principal = storage[AdminPrincipalKey.self] else { throw APIError.unauthorized() }

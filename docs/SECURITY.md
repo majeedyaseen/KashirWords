@@ -1,7 +1,7 @@
 # Security — Backend
 
-Owner: Backend stream. Describes what the API does **today (B3)**. Items marked *(B4)*–*(B5)* are
-planned, not in place. Decisions: ADR-0013, ADR-0017.
+Owner: Backend stream. Describes what the API does **today (B4)**. Items marked *(B5)* are
+planned, not in place. Decisions: ADR-0013, ADR-0017, ADR-0018.
 
 ## Admin sign-in
 
@@ -47,6 +47,22 @@ per minute per session. `/auth/password`: 5 per minute per user.
   deletes. Entries hold the actor's email; they never hold passwords or tokens.
 - Unexpected errors are described only outside production.
 
+## Learners
+
+- **Anonymous.** An installation is a random ID made on the device. The server keeps the platform, app
+  version, first and last contact, and learning events: lesson and word IDs, right or wrong, times. No
+  name, nickname, avatar, email, address or device details; fields outside the contract are refused.
+- **Purpose:** to restore and reconcile a learner's own progress. Nobody else can read it: there is no
+  public or admin endpoint for it.
+- **Sessions.** An installation token reaches only its own `/progress`; an admin token cannot. Refresh
+  tokens last 400 days and are renewed on use. If an answer is lost, the old token may be exchanged
+  again until its replacement is used. After that, using it ends the session. So a stolen token may go
+  unnoticed until both copies have been used; what it exposes is one learner's anonymous progress.
+- **Trust.** XP is worked out by the server, but the answers come from the app, so progress can be
+  forged by its owner. Do not use it for prizes or rankings.
+- **Deletion.** Deleting an `installations` row deletes everything about it. There is no endpoint or
+  retention period yet; both must be decided before release.
+
 ## Files
 
 - **Uploads** go straight to storage with a URL that is valid for 15 minutes, for one object, and
@@ -71,6 +87,6 @@ working. Defaults in `infra/local-development` are for a stack bound to `127.0.0
 
 ## Not in place yet
 
-Learner installation tokens *(B4)*; CORS, security headers, HTTPS
+Deletion and retention of learner data (undecided); CORS, security headers, HTTPS
 guidance, backups and error monitoring *(B5)*; removal of expired refresh tokens *(B5)*; password
 reset by email and multi-factor sign-in (not planned for v1 — a superAdmin creates a new account).

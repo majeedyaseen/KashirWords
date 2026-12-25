@@ -5,6 +5,8 @@ func routes(_ app: Application) throws {
     try v1.grouped("health").register(collection: HealthController())
     try v1.grouped("auth").register(collection: AuthController())
     try v1.register(collection: PublishedContentController())
+    try v1.register(collection: InstallationController())
+    try v1.grouped("progress").grouped(InstallationAuthMiddleware()).register(collection: ProgressController())
 
     // Everything under /admin needs a valid admin session; each controller adds the permission.
     let admin = v1.grouped("admin").grouped(AdminAuthMiddleware())
