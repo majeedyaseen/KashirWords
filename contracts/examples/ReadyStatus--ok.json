@@ -1,0 +1,16 @@
+{
+  "status": "ready",
+  "version": "local",
+  "checks": [
+    {
+      "name": "database",
+      "status": "up",
+      "durationMs": 3
+    },
+    {
+      "name": "objectStorage",
+      "status": "up",
+      "durationMs": 2
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "entitlements": [
+    {
+      "key": "free",
+      "products": []
+    },
+    {
+      "key": "plus",
+      "products": [
+        {
+          "productId": "com.KashmiriWords.plus.monthly",
+          "displayName": "Kashir Plus Monthly"
+        },
+        {
+          "productId": "com.KashmiriWords.plus.yearly",
+          "displayName": "Kashir Plus Yearly"
+        }
+      ]
+    }
+  ]
+}

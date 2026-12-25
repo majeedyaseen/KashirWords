@@ -1,0 +1,35 @@
+{
+  "title": "In the garden",
+  "categoryId": "136ba0a1-9850-5ac7-8c88-155565da755a",
+  "wordIds": [
+    "910c9ba8-1945-5240-b5a2-c05472e4e571",
+    "231b788d-e59c-5fc5-b41e-1f17d156b6a7",
+    "079abb20-7c2a-5eb2-9faf-ae4dd0745241",
+    "3be34b75-a177-542b-9f82-8876f2510fb9",
+    "aca900b6-ff2c-5d26-aee1-ed13bdfdd680"
+  ],
+  "exerciseSequence": [
+    {
+      "type": "pictureRecognition",
+      "questionCount": 3,
+      "difficulty": "beginner",
+      "answerChoiceCount": 3,
+      "modes": [
+        "pictures"
+      ],
+      "config": {}
+    },
+    {
+      "type": "listenAndIdentify",
+      "questionCount": 3,
+      "difficulty": "beginner",
+      "answerChoiceCount": 3,
+      "config": {
+        "maxReplays": 3
+      }
+    }
+  ],
+  "rewardConfigurationId": null,
+  "entitlement": "free",
+  "status": "draft"
+}

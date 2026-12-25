@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "id": "1b8ba872-fd61-510b-8d87-1f9e59f6a8c6",
+      "legacyKey": "animals.wolf",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Shaal",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Wolf"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "0f530929-323d-5c4f-8628-eae97d9e7838"
+      ],
+      "audioAssetId": "dbe4c351-bed2-55fe-8e7a-c9bdb7ab4591",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🐺"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T10:00:00Z"
+    }
+  ],
+  "nextCursor": null
+}

@@ -1,0 +1,30 @@
+{
+  "id": "17b08c8c-6887-5962-804d-864bfa638a22",
+  "key": "default",
+  "xpPerCorrect": 10,
+  "perfectLessonBonus": 15,
+  "reviewBonus": 5,
+  "replayXpScale": 0,
+  "starThresholds": [
+    {
+      "minimumAccuracy": 0.0,
+      "stars": 1
+    },
+    {
+      "minimumAccuracy": 0.6,
+      "stars": 2
+    },
+    {
+      "minimumAccuracy": 0.85,
+      "stars": 3
+    }
+  ],
+  "dailyGoalOptions": [
+    10,
+    20,
+    40
+  ],
+  "quickChallengeSeconds": 12,
+  "explorerWordCount": 15,
+  "lessonMilestone": 5
+}

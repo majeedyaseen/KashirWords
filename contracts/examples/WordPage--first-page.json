@@ -1,0 +1,69 @@
+{
+  "items": [
+    {
+      "id": "910c9ba8-1945-5240-b5a2-c05472e4e571",
+      "legacyKey": "vegetables.brinjal",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Vaangan",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Brinjal"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "299ee0fe-064b-5e2e-9638-79f7f91fdbd0",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🍆"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T10:00:00Z"
+    },
+    {
+      "id": "231b788d-e59c-5fc5-b41e-1f17d156b6a7",
+      "legacyKey": "vegetables.capsicum",
+      "schemaVersion": 1,
+      "status": "published",
+      "writtenForms": [
+        {
+          "script": "Latn",
+          "value": "Shimla Marchivangun",
+          "verificationStatus": "legacy"
+        }
+      ],
+      "translations": [
+        {
+          "language": "en",
+          "value": "Capsicum"
+        }
+      ],
+      "notes": null,
+      "categoryIds": [
+        "136ba0a1-9850-5ac7-8c88-155565da755a"
+      ],
+      "audioAssetId": "9030c7f7-c234-5a97-8278-c6b1b72ee066",
+      "imageAssetIds": [],
+      "primaryImageAssetId": null,
+      "visual": {
+        "kind": "emoji",
+        "value": "🫑"
+      },
+      "revision": 1,
+      "updatedAt": "2026-12-16T10:00:00Z"
+    }
+  ],
+  "nextCursor": "eyJ1IjoiMjAyNi0xMi0xNlQxMDowMDowMFoifQ"
+}

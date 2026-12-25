@@ -1,0 +1,8 @@
+{
+  "email": "publisher@example.test",
+  "displayName": "Example Publisher",
+  "roles": [
+    "publisher"
+  ],
+  "initialPassword": "example-initial-passphrase"
+}

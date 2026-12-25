@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:progress-dailyGoalMet.v1.schema.json",
+  "title": "dailyGoalMet payload v1",
+  "description": "The daily XP goal was met on a local calendar day. Accepted once per installation and localDate; drives streaks.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "localDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "goalXp": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "localDate",
+    "goalXp"
+  ]
+}

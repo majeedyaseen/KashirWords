@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kashir-words:contracts:schemas:exercise-wordRecognition.schema.json",
+  "title": "ExerciseStep.config for wordRecognition (v1)",
+  "description": "Show a written form; pick the matching translation (or the reverse). Additive changes only within v1; unknown properties are rejected by the backend.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "promptScript": {
+      "type": "string",
+      "enum": [
+        "Arab",
+        "Deva",
+        "Latn"
+      ],
+      "description": "Script shown in the prompt; a word without that form is skipped"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "kashmiriToTranslation",
+        "translationToKashmiri"
+      ]
+    }
+  }
+}
