@@ -23,6 +23,7 @@ protocol ProgressRepository: AnyObject {
         features: FeatureFlags,
         memoryPerfect: Bool,
         totalLessons: Int,
+        contentVersion: Int,
         now: Date,
         calendar: Calendar
     ) throws -> LessonOutcome
@@ -38,24 +39,28 @@ extension ProgressRepository {
         features: FeatureFlags = FeatureFlags(),
         memoryPerfect: Bool = false,
         totalLessons: Int = 12,
+        contentVersion: Int = 0,
         now: Date = Date(),
         calendar: Calendar = .current
     ) throws -> LessonOutcome {
         try recordSession(attemptId: attemptId, lessonId: lessonId, answers: answers, economy: economy, features: features,
-                          memoryPerfect: memoryPerfect, totalLessons: totalLessons, now: now, calendar: calendar)
+                          memoryPerfect: memoryPerfect, totalLessons: totalLessons, contentVersion: contentVersion, now: now, calendar: calendar)
     }
 }
 
-/// SwiftData-backed progress (ADR-0008). On first open it imports the V2 JSON profile, if any.
+/// SwiftData-backed progress (ADR-0010). On first open it imports the V2 JSON profile, if any.
+/// Every finished lesson also queues its progress events, in the same save (ADR-0021).
 @MainActor
 final class SwiftDataProgressRepository: ProgressRepository {
-    private let context: ModelContext
+    let context: ModelContext
     private(set) var profile: LearnerProfile
     /// What happened to the V2 profile file when this store was opened (for diagnostics/tests).
     private(set) var legacyImport: LegacyImport
     /// Attempts already rewarded. An attempt lives only while its lesson is on screen, so this does
-    /// not need to outlast the app; the event queue (M6) stores attempt IDs for the server.
+    /// not need to outlast the app; the queued events carry the attempt ID for the server.
     private var settledAttempts: [UUID: LessonOutcome] = [:]
+    /// Lessons that can be reported in a baseline event; `nil` for all.
+    let knownLessons: Set<UUID>?
 
     enum LegacyImport: Equatable {
         case notNeeded
@@ -66,11 +71,14 @@ final class SwiftDataProgressRepository: ProgressRepository {
     /// - Parameters:
     ///   - storeURL: SQLite location; `nil` keeps the store in memory (tests, previews).
     ///   - legacyProfile: the V2 JSON profile to import when the store is new.
-    init(storeURL: URL?, legacyProfile: LegacyProfileFile?) throws {
-        let configuration = storeURL.map { ModelConfiguration(schema: Schema(versionedSchema: ProgressSchemaV1.self), url: $0) }
-            ?? ModelConfiguration(schema: Schema(versionedSchema: ProgressSchemaV1.self), isStoredInMemoryOnly: true)
+    ///   - knownLessons: the bundled lessons, which every server knows.
+    init(storeURL: URL?, legacyProfile: LegacyProfileFile?, knownLessons: Set<UUID>? = nil) throws {
+        self.knownLessons = knownLessons
+        let schema = Schema(versionedSchema: ProgressSchemaV2.self)
+        let configuration = storeURL.map { ModelConfiguration(schema: schema, url: $0) }
+            ?? ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         let container = try ModelContainer(
-            for: Schema(versionedSchema: ProgressSchemaV1.self),
+            for: schema,
             migrationPlan: ProgressMigrationPlan.self,
             configurations: [configuration]
         )
@@ -95,15 +103,17 @@ final class SwiftDataProgressRepository: ProgressRepository {
             }
             try persist(profile, importedLegacyProfileAt: imported)
         }
+        if try syncState() == nil { try startQueue() }
     }
 
     /// Default on-device location: `Application Support/KashirWords/Progress.store`.
-    static func live() throws -> SwiftDataProgressRepository {
+    static func live(knownLessons: Set<UUID>? = nil) throws -> SwiftDataProgressRepository {
         let directory = try LegacyProfileFile.applicationSupportDirectory()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         return try SwiftDataProgressRepository(
             storeURL: directory.appendingPathComponent("Progress.store"),
-            legacyProfile: LegacyProfileFile(directory: directory)
+            legacyProfile: LegacyProfileFile(directory: directory),
+            knownLessons: knownLessons
         )
     }
 
@@ -137,19 +147,22 @@ final class SwiftDataProgressRepository: ProgressRepository {
         features: FeatureFlags,
         memoryPerfect: Bool,
         totalLessons: Int,
+        contentVersion: Int,
         now: Date,
         calendar: Calendar
     ) throws -> LessonOutcome {
         if let settled = settledAttempts[attemptId] { return settled }
-        var outcome: LessonOutcome?
-        try update { profile in
-            outcome = RewardEngine.settle(
-                profile: &profile, lessonId: lessonId, answers: answers, economy: economy, features: features,
-                memoryPerfect: memoryPerfect, totalLessons: totalLessons, now: now, calendar: calendar
-            )
-        }
-        settledAttempts[attemptId] = outcome!
-        return outcome!
+        var next = profile
+        let outcome = RewardEngine.settle(
+            profile: &next, lessonId: lessonId, answers: answers, economy: economy, features: features,
+            memoryPerfect: memoryPerfect, totalLessons: totalLessons, now: now, calendar: calendar
+        )
+        let events = try ProgressEventFactory(occurredAt: now, contentVersion: contentVersion, mode: next.mode, calendar: calendar)
+            .lesson(attemptId: attemptId, lessonId: lessonId, answers: answers, outcome: outcome)
+        try persist(next) { try self.enqueue(events) }
+        profile = next
+        settledAttempts[attemptId] = outcome
+        return outcome
     }
 
     /// Applies a change to a copy, persists it, and only then publishes it, so a failed save
@@ -157,12 +170,17 @@ final class SwiftDataProgressRepository: ProgressRepository {
     private func update(_ change: (inout LearnerProfile) -> Void) throws {
         var next = profile
         change(&next)
-        try persist(next, importedLegacyProfileAt: nil)
+        try persist(next)
         profile = next
     }
 
-    private func persist(_ profile: LearnerProfile, importedLegacyProfileAt: Date?) throws {
+    /// Publishes a profile that has just been saved.
+    func publish(_ saved: LearnerProfile) { profile = saved }
+
+    /// - Parameter change: further changes that belong to the same save.
+    func persist(_ profile: LearnerProfile, importedLegacyProfileAt: Date? = nil, with change: () throws -> Void = {}) throws {
         do {
+            try change()
             let learner = try Self.fetchLearner(context) ?? {
                 let record = LearnerRecord()
                 context.insert(record)

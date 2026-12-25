@@ -22,6 +22,10 @@
 	<string>1</string>
 	<key>KWAPIBaseURL</key>
 	<string>$(KW_API_BASE_URL)</string>
+	<key>KWContentSync</key>
+	<string>$(KW_CONTENT_SYNC)</string>
+	<key>KWProgressSync</key>
+	<string>$(KW_PROGRESS_SYNC)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>

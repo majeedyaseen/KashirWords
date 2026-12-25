@@ -50,6 +50,7 @@ struct RootView: View {
 
 struct ReadyView: View {
     @ObservedObject var session: LearningSession
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -62,6 +63,9 @@ struct ReadyView: View {
             }
         }
         .environment(\.sheenAccent, SheenPheran(avatarId: session.profile.avatarId).color)
+        .onChange(of: scenePhase, initial: true) {
+            if scenePhase == .active { session.syncProgress() }
+        }
         .onAppear {
             if session.profile.mode == nil && !session.content.features.learnerModePicker {
                 session.setMode(.picture)

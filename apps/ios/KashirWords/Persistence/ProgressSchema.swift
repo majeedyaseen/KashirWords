@@ -1,8 +1,8 @@
 import Foundation
 import SwiftData
 
-/// Local learner progress, stored with SwiftData (ADR-0008). Versioned so later milestones
-/// (event queue, M6) add a `ProgressSchemaV2` with a migration stage instead of editing V1.
+/// Local learner progress, stored with SwiftData (ADR-0010). Never edit a version that has been
+/// used: add a new one with a migration stage.
 enum ProgressSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
     static var models: [any PersistentModel.Type] {
@@ -76,11 +76,57 @@ enum ProgressSchemaV1: VersionedSchema {
     }
 }
 
+/// M6: adds the queue of progress events and the state of their sync. The M1 tables are unchanged.
+enum ProgressSchemaV2: VersionedSchema {
+    static let versionIdentifier = Schema.Version(2, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        ProgressSchemaV1.models + [QueuedEventRecord.self, SyncStateRecord.self]
+    }
+
+    /// An event the server has not answered yet. Written in the same save as the progress it reports.
+    @Model
+    final class QueuedEventRecord {
+        @Attribute(.unique) var eventId: UUID
+        /// Order in which events happened.
+        var sequence: Int
+        var xp: Int
+        var body: Data
+
+        init(eventId: UUID, sequence: Int, xp: Int, body: Data) {
+            self.eventId = eventId
+            self.sequence = sequence
+            self.xp = xp
+            self.body = body
+        }
+    }
+
+    /// One row, created together with the queue.
+    @Model
+    final class SyncStateRecord {
+        @Attribute(.unique) var key: String
+        /// The installation this progress is reported under.
+        var installationId: UUID?
+        /// That installation's server already holds some of this progress.
+        var hasSynced: Bool
+        var nextSequence: Int
+
+        init(key: String = "sync") {
+            self.key = key
+            hasSynced = false
+            nextSequence = 0
+        }
+    }
+}
+
+typealias QueuedEventRecord = ProgressSchemaV2.QueuedEventRecord
+typealias SyncStateRecord = ProgressSchemaV2.SyncStateRecord
 typealias LearnerRecord = ProgressSchemaV1.LearnerRecord
 typealias WordProgressRecord = ProgressSchemaV1.WordProgressRecord
 typealias LessonProgressRecord = ProgressSchemaV1.LessonProgressRecord
 
 enum ProgressMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [ProgressSchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
+    static var schemas: [any VersionedSchema.Type] { [ProgressSchemaV1.self, ProgressSchemaV2.self] }
+    static var stages: [MigrationStage] {
+        [.lightweight(fromVersion: ProgressSchemaV1.self, toVersion: ProgressSchemaV2.self)]
+    }
 }

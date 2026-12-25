@@ -177,17 +177,28 @@ struct LessonAnswer: Equatable, Sendable {
     var wordId: UUID
     var correct: Bool
     var isReview: Bool
+    /// The kind of question, for the progress event; `nil` when the contract has no type for it.
+    var exercise: Contract.ExerciseType?
 
-    init(wordId: UUID, correct: Bool, isReview: Bool = false) {
+    init(wordId: UUID, correct: Bool, isReview: Bool = false, exercise: Contract.ExerciseType? = nil) {
         self.wordId = wordId
         self.correct = correct
         self.isReview = isReview
+        self.exercise = exercise
     }
 }
 
+/// A day as `YYYY-MM-DD` in the learner's time zone. Always Gregorian, as in the contract, whatever
+/// calendar the device shows.
 enum DayStamp {
+    private static func gregorian(_ calendar: Calendar) -> Calendar {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        return gregorian
+    }
+
     static func key(_ date: Date, calendar: Calendar) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        let parts = gregorian(calendar).dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
@@ -198,6 +209,6 @@ enum DayStamp {
         components.year = parts[0]
         components.month = parts[1]
         components.day = parts[2]
-        return calendar.date(from: components)
+        return gregorian(calendar).date(from: components)
     }
 }

@@ -28,6 +28,7 @@ final class LearningSession: ObservableObject {
     let cues: any CuePlaying
     private let store: any ProgressRepository
     private let contentSync: ContentSyncService?
+    private let progressSync: ProgressSyncService?
 
     @Published private(set) var profile: LearnerProfile
     @Published var lastError: String?
@@ -38,15 +39,26 @@ final class LearningSession: ObservableObject {
         entitlements: EntitlementProviding,
         assets: AssetLocating,
         cues: any CuePlaying = CuePlayer(),
-        contentSync: ContentSyncService? = nil
+        contentSync: ContentSyncService? = nil,
+        progressSync: ProgressSyncService? = nil
     ) {
         self.content = content
         self.contentSync = contentSync
+        self.progressSync = progressSync
         self.assets = assets
         self.cues = cues
         self.store = store
         self.entitlements = entitlements
         profile = store.profile
+        progressSync?.onChange = { [weak self] in
+            guard let self, profile != self.store.profile else { return }
+            profile = self.store.profile
+        }
+    }
+
+    /// Sends waiting progress in the background, if this build does and a pause is not running.
+    func syncProgress() {
+        progressSync?.syncIfDue()
     }
 
     func setMode(_ mode: LearnerMode) {
@@ -117,9 +129,11 @@ final class LearningSession: ObservableObject {
                 economy: content.economy(for: lessonId),
                 features: content.features,
                 memoryPerfect: memoryPerfect,
-                totalLessons: content.allLessons.count
+                totalLessons: content.allLessons.count,
+                contentVersion: content.contentVersion
             )
             profile = store.profile
+            syncProgress()
             return outcome
         } catch {
             lastError = error.localizedDescription
@@ -151,12 +165,14 @@ final class AppModel: ObservableObject {
         phase = .loading
         do {
             let content = try container.content.loadActiveContent()
+            let progress = try container.makeProgress()
             let session = LearningSession(
                 content: content,
-                store: try container.makeProgress(),
+                store: progress,
                 entitlements: container.entitlements,
                 assets: container.makeAssetLocator(content),
-                contentSync: container.contentSync
+                contentSync: container.contentSync,
+                progressSync: (progress as? any ProgressSyncStore).flatMap { store in container.makeProgressSync?(store) }
             )
             phase = .ready(session)
             startContentSync(completed: session.profile.completedLessonIds)

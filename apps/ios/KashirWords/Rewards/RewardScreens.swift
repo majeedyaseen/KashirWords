@@ -24,7 +24,7 @@ struct ModeWelcomeView: View {
                 VStack(spacing: KWSpace.m) {
                     ForEach(LearnerMode.allCases) { mode in choice(mode) }
                 }
-                Text("This choice stays on this iPhone. You can change it later.").font(KWType.label)
+                Text("You can change this later.").font(KWType.label)
             }
             .foregroundStyle(KW.ink)
             .padding(.horizontal, KWSpace.xl)
@@ -101,7 +101,7 @@ struct ProfileScreen: View {
                         HStack(spacing: 14) {
                             VStack(alignment: .leading, spacing: 6) {
                                 HeroText(session.profile.nickname.isEmpty ? "Friend" : session.profile.nickname, size: 44)
-                                Text("Progress stays on this iPhone.").font(KWType.label)
+                                Text("Your name stays on this device.").font(KWType.label)
                             }
                             Spacer(minLength: 0)
                             SheenMascot(mood: .happy, size: 116, waves: true, accent: SheenPheran(avatarId: session.profile.avatarId).color)
@@ -330,7 +330,7 @@ struct ParentNotesView: View {
     private var notes: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("These notes stay on this iPhone. No account is required.")
+                Text("No account is required. The name never leaves this device. When sync is on, lesson results are sent without it.")
                     .font(.subheadline)
                     .foregroundStyle(KW.ink.opacity(0.7))
                 Text("\(session.profile.lessonsCompleted) lessons finished, \(session.profile.wordsLearned) words practiced correctly, \(session.profile.totalStars) stars.")

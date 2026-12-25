@@ -193,7 +193,7 @@ final class LessonPlayModel: ObservableObject {
     }
 
     private func record(_ wordId: UUID, correct: Bool, review: Bool = false) {
-        answers.append(LessonAnswer(wordId: wordId, correct: correct, isReview: review))
+        answers.append(LessonAnswer(wordId: wordId, correct: correct, isReview: review, exercise: activity?.type))
     }
 
     private func settle(_ feedback: Feedback) {
