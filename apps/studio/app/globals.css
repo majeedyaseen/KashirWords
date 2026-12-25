@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/*
+ * Studio design tokens (S0 baseline). Neutral "ink" scale for a dense, readable editor UI and
+ * a single chinar-leaf accent. Fonts are system stacks so builds never need network access;
+ * Nastaliq / Devanagari faces for Kashmiri written forms are added with the word editor (S2).
+ */
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-paper: #f7f6f3;
+
+  --color-ink-50: #f6f7f8;
+  --color-ink-100: #eceef1;
+  --color-ink-200: #d5d9df;
+  --color-ink-300: #b2b9c3;
+  --color-ink-400: #8b94a2;
+  --color-ink-500: #6b7482;
+  --color-ink-600: #535b68;
+  --color-ink-700: #3d4450;
+  --color-ink-800: #272c35;
+  --color-ink-900: #171a20;
+  --color-ink-950: #0f1115;
+
+  --color-chinar-300: #f2a07b;
+  --color-chinar-400: #ea7a4b;
+  --color-chinar-600: #c4501f;
+  --color-chinar-700: #a33a16;
+
+  /* Status colours (text on the -50/-100 tints meets WCAG AA). */
+  --color-success-50: #effaf3;
+  --color-success-100: #d9f2e2;
+  --color-success-200: #b4e3c5;
+  --color-success-800: #1d5e37;
+  --color-warning-50: #fff8eb;
+  --color-warning-100: #fdedc8;
+  --color-warning-200: #f8d98f;
+  --color-warning-800: #7a4a06;
+  --color-danger-50: #fdf1f0;
+  --color-danger-100: #fbdedb;
+  --color-danger-200: #f4bab4;
+  --color-danger-700: #b42318;
+  --color-danger-800: #8f1c13;
+
+  --color-mock-400: #f5c542;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/*
+ * Kashmiri written forms (ADR-0004). System font stacks only (no network at build time):
+ * Nastaliq for Perso-Arabic (`ks-Arab`, rendered right-to-left) and a Devanagari face for `ks-Deva`.
+ * macOS ships "Noto Nastaliq Urdu" and "Kohinoor Devanagari"; other platforms fall back.
+ */
+@utility font-nastaliq {
+  font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Gulzar", "Noto Naskh Arabic", serif;
+  line-height: 2.1;
+}
+
+@utility font-devanagari {
+  font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", sans-serif;
+}
