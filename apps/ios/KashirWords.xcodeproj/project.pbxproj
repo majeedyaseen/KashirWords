@@ -17,6 +17,7 @@
 		26D158CCB5383007C01CC2F7 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0CE68D701E30D0E7C027EC5 /* APIClient.swift */; };
 		26F20337534CADDB77C4D51D /* ProgressRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D73AB6EB4C7A8C77FF10726 /* ProgressRepository.swift */; };
 		29575A1CF73E576B065D28BC /* MascotChoreography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E1E04D7FEF360DECDBA6A73 /* MascotChoreography.swift */; };
+		29E9AFCD06409553E15804B9 /* ColourBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDDD52CA0C54961AAAC0E2A7 /* ColourBlock.swift */; };
 		2C1C0BE8992F12264D1FDEE9 /* WordAudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0247A6A8155F2C7B89D6F49D /* WordAudioPlayer.swift */; };
 		2EB1F7EC5C2865F0EDD91E1A /* RewardEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06DE12B7CE5F882A16C12024 /* RewardEngine.swift */; };
 		34205E459611D6B42EF98982 /* ContractModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D54FB65B137ED46B6818EE88 /* ContractModels.swift */; };
@@ -31,6 +32,7 @@
 		547D384723E2D62900CA589E /* SoundResource in Resources */ = {isa = PBXBuildFile; fileRef = 547D384623E2D62900CA589E /* SoundResource */; };
 		5AB27FD45C980D320197B6C9 /* LegacyProfileFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 106921003DD12B1606225AB2 /* LegacyProfileFile.swift */; };
 		61EEB0DEB9DDC4734A878C8F /* ContentPackageMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FCEEBEB177EF8F464A683CE /* ContentPackageMapper.swift */; };
+		6DF42DE60D23D25CA09B7A3B /* RidgeJourney.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F955C74BFACA5C57AA6600 /* RidgeJourney.swift */; };
 		7D422C125FE28C44DC9603B6 /* BadgeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DBCA7A119277464F2C0C7A /* BadgeViews.swift */; };
 		7EB507AB9E08D9BF2B5861C6 /* LessonPlayModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C95E9BAEFD0C5AD66C3E18E2 /* LessonPlayModel.swift */; };
 		7EFDA5B3CC3D8A737C41560B /* AdventureMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 950F1073DE2809AEB08DED57 /* AdventureMapView.swift */; };
@@ -188,11 +190,13 @@
 		C26915CF31ED1AEA0BD2C42B /* Typography.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
 		C4ACC5F62827DEAAD60840CD /* AppContainer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppContainer.swift; sourceTree = "<group>"; };
 		C95E9BAEFD0C5AD66C3E18E2 /* LessonPlayModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LessonPlayModel.swift; sourceTree = "<group>"; };
+		C9F955C74BFACA5C57AA6600 /* RidgeJourney.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RidgeJourney.swift; sourceTree = "<group>"; };
 		D2EFD16E023EE96109FD36CE /* Landmarks.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Landmarks.swift; sourceTree = "<group>"; };
 		D54FB65B137ED46B6818EE88 /* ContractModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContractModels.swift; sourceTree = "<group>"; };
 		D9AEC6C7E9BF7E2AE7D9D494 /* JourneyUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = JourneyUITests.swift; sourceTree = "<group>"; };
 		DB75C2A6DB8B76A9100695B3 /* EnvironmentScene.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EnvironmentScene.swift; sourceTree = "<group>"; };
 		DC74F64167B4FF6265AF9F07 /* Main.storyboard */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.storyboard; path = Main.storyboard; sourceTree = "<group>"; };
+		DDDD52CA0C54961AAAC0E2A7 /* ColourBlock.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ColourBlock.swift; sourceTree = "<group>"; };
 		DF4B899214D67CFA8CE1E2EB /* Shared.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 		DF9F746561C9B0207BC36242 /* ExerciseParts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExerciseParts.swift; sourceTree = "<group>"; };
 		E0B4C561A8C05986234B0FCF /* ExerciseViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExerciseViews.swift; sourceTree = "<group>"; };
@@ -361,6 +365,7 @@
 				A10000000000000000000035 /* WordIllustration.swift */,
 				C26915CF31ED1AEA0BD2C42B /* Typography.swift */,
 				6FF12A134B51C71AFD1FA39D /* Glyphs.swift */,
+				DDDD52CA0C54961AAAC0E2A7 /* ColourBlock.swift */,
 			);
 			name = DesignSystem;
 			path = DesignSystem;
@@ -402,6 +407,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000037 /* JourneyHomeView.swift */,
+				C9F955C74BFACA5C57AA6600 /* RidgeJourney.swift */,
 			);
 			name = Home;
 			path = Home;
@@ -759,6 +765,8 @@
 				8D5FA671DA82328CC28F8B68 /* Cues.swift in Sources */,
 				B9738A27B842DF91C4FAF0D7 /* Achievements.swift in Sources */,
 				7D422C125FE28C44DC9603B6 /* BadgeViews.swift in Sources */,
+				29E9AFCD06409553E15804B9 /* ColourBlock.swift in Sources */,
+				6DF42DE60D23D25CA09B7A3B /* RidgeJourney.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

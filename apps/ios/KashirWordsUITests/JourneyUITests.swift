@@ -19,16 +19,12 @@ final class JourneyUITests: XCTestCase {
         add(shot)
     }
 
-    func testMarkerOpensItsCardAndLockedLessonsExplainThemselves() {
+    func testALessonRowStartsTheLesson() {
         let app = launch("home")
         let current = app.buttons["My family, in progress"]
         XCTAssertTrue(current.waitForExistence(timeout: 10))
+        keep("home")
         current.tap()
-        let play = app.buttons["play-lesson"]
-        XCTAssertTrue(play.waitForExistence(timeout: 5))
-        XCTAssertEqual(play.label, "Continue")
-        keep("card-in-progress")
-        play.tap()
         XCTAssertTrue(app.buttons["Leave lesson"].waitForExistence(timeout: 5))
         keep("lesson")
     }
@@ -39,10 +35,10 @@ final class JourneyUITests: XCTestCase {
         XCTAssertTrue(locked.waitForExistence(timeout: 10))
         locked.tap()
         XCTAssertTrue(app.staticTexts["Finish “My family” to open this one."].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["play-lesson"].exists)
-        keep("card-locked")
-        app.buttons["Close"].tap()
-        XCTAssertTrue(app.buttons["Close"].waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Leave lesson"].exists)
+        keep("locked")
+        locked.tap()
+        XCTAssertTrue(app.staticTexts["Finish “My family” to open this one."].waitForNonExistence(timeout: 5))
     }
 
     func testFinishingALocationOpensTheNextOne() {
@@ -65,7 +61,33 @@ final class JourneyUITests: XCTestCase {
     func testHomePassesTheAccessibilityAudit() throws {
         let app = launch("home")
         XCTAssertTrue(app.buttons["signpost"].waitForExistence(timeout: 10))
-        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .trait, .contrast])
+        let signpost = app.buttons["signpost"].frame
+        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .trait, .contrast]) { issue in
+            // Text that has scrolled under the status bar or the signpost is covered, so its colours
+            // can't be sampled. The ratios are checked in VisualWorldTests.
+            guard issue.auditType == .contrast, let element = issue.element, element.label != app.buttons["signpost"].label else { return false }
+            return element.frame.minY < 62 || element.frame.intersects(signpost)
+        }
+    }
+
+    func testWelcomeNeedsAChoiceAtAnyTextSize() {
+        for size in ["UICTContentSizeCategoryL", "UICTContentSizeCategoryAccessibilityXXXL"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-KWGallery", "welcome", "-UIPreferredContentSizeCategoryName", size]
+            app.launch()
+            let start = app.buttons["Start learning"]
+            XCTAssertTrue(start.waitForExistence(timeout: 10))
+            XCTAssertFalse(start.isEnabled)
+            let pictures = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Pictures'")).firstMatch
+            if !pictures.isHittable { app.swipeUp() }
+            pictures.tap()
+            XCTAssertTrue(start.isEnabled)
+            XCTAssertTrue(start.isHittable)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "welcome-\(size.suffix(4))"
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
     }
 
     func testHomeWorksAtTheLargestTextSize() {
@@ -74,9 +96,7 @@ final class JourneyUITests: XCTestCase {
         keep("large-text-home")
         let marker = app.buttons["My family, in progress"]
         XCTAssertTrue(marker.waitForExistence(timeout: 5))
-        marker.tap()
-        XCTAssertTrue(app.buttons["play-lesson"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["play-lesson"].isHittable)
-        keep("large-text-card")
+        XCTAssertTrue(marker.isHittable)
+        XCTAssertTrue(app.buttons["signpost"].isHittable)
     }
 }

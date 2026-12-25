@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A papier-mâché medal with its own emblem. Badges still to come are grey, like river stone.
+/// A flat disc in the badge's own colour. Badges still to come are an empty outline.
 struct BadgeMedal: View {
     var id: String
     var size: CGFloat = 72
@@ -8,22 +8,20 @@ struct BadgeMedal: View {
 
     var body: some View {
         ZStack {
-            ScallopShape(lobes: 16).fill(earned ? KW.goldDeep : KW.stoneDeep).offset(y: size * 0.05)
-            ScallopShape(lobes: 16).fill(LinearGradient(colors: earned ? [Color(red: 1, green: 0.88, blue: 0.5), KW.gold] : [Color(red: 0.86, green: 0.85, blue: 0.84), Color(red: 0.76, green: 0.75, blue: 0.75)], startPoint: .top, endPoint: .bottom))
-            Circle().inset(by: size * 0.13).fill(LinearGradient(colors: earned ? face : [KW.stone, KW.stoneDeep], startPoint: .top, endPoint: .bottom))
-            Circle().inset(by: size * 0.17).stroke(KW.cream.opacity(0.7), style: StrokeStyle(lineWidth: size * 0.014, dash: [size * 0.05, size * 0.035]))
-            emblem.fill(KW.cream).frame(width: size * 0.42, height: size * 0.38)
+            if earned { Circle().fill(face) } else { Circle().strokeBorder(KW.ink.opacity(0.25), lineWidth: max(2, size * 0.03)) }
+            emblem.fill(KW.ink.opacity(earned ? 1 : 0.35)).frame(width: size * 0.42, height: size * 0.38)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
     }
 
-    private var face: [Color] {
+    private var face: Color {
         switch id {
-        case "first-word", "vocabulary-explorer": return [KW.lake, KW.lakeDeep]
-        case "first-lesson", "five-lessons": return [Color(red: 0.16, green: 0.52, blue: 0.43), KW.pine]
-        case "memory-master": return [Color(red: 0.52, green: 0.44, blue: 0.70), KW.dusk]
-        default: return [KW.chinar, Color(red: 0.55, green: 0.13, blue: 0.10)]
+        case "first-word", "vocabulary-explorer": return BlockTheme(.dalLake).ground
+        case "first-lesson", "five-lessons": return BlockTheme(.flowerMeadows).ground
+        case "memory-master": return BlockTheme(.himalayanAdventure).ground
+        case "kashmiri-champion": return BlockTheme(.chinarGarden).ground
+        default: return BlockTheme(.snowyMountains).ground
         }
     }
 
@@ -55,7 +53,7 @@ struct BadgeShelf: View {
                     Text(badge.title).font(KWType.label)
                     Text(badge.detail).font(KWType.caption)
                     if !earned, badge.target > 1 {
-                        Text("\(badge.progress(in: profile)) of \(badge.target)").font(KWType.counter).foregroundStyle(KW.pineDeep)
+                        Text("\(badge.progress(in: profile)) of \(badge.target)").font(KWType.counter).foregroundStyle(KW.ink)
                     }
                 }
                 .multilineTextAlignment(.center)

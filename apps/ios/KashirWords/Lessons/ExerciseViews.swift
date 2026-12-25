@@ -11,6 +11,10 @@ struct ChoiceExerciseView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var pictures: Bool { question.answer == .picture }
+    /// False while this question slides away and the next one is already in play. It then stays as
+    /// it was answered and takes no taps.
+    private var isCurrent: Bool { model.question?.id == question.id }
+    private var settled: Bool { model.settled || !isCurrent }
 
     var body: some View {
         VStack(spacing: KWSpace.xl) {
@@ -18,13 +22,15 @@ struct ChoiceExerciseView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: KWSpace.m), count: columnCount), spacing: KWSpace.l) {
                 ForEach(Array(question.choices.enumerated()), id: \.element.id) { offset, word in
                     // Once answered, a list folds down to the learner's choice and the right one.
-                    if pictures || !model.settled || word.id == question.word.id || word.id == model.selectedId {
+                    if pictures || !settled || word.id == question.word.id || word.id == model.selectedId {
                         choice(word, position: offset + 1)
                             .transition(.opacity.combined(with: .scale(scale: 0.9)))
                     }
                 }
             }
         }
+        .allowsHitTesting(isCurrent)
+        .accessibilityHidden(!isCurrent)
     }
 
     private var columnCount: Int {
@@ -36,26 +42,24 @@ struct ChoiceExerciseView: View {
     @ViewBuilder private var prompt: some View {
         switch question.prompt {
         case .audio:
-            ListenButton(word: question.word, audio: audio, replaysLeft: model.settled ? nil : replaysLeft) { play(question.word) }
+            ListenButton(word: question.word, audio: audio, replaysLeft: settled ? nil : replaysLeft) { play(question.word) }
                 .padding(.vertical, KWSpace.l)
         case .picture:
-            WordIllustration(word: question.word, size: 150)
+            WordIllustration(word: question.word, size: 220)
                 .padding(.top, KWSpace.xs)
         case .written, .translation:
-            WordFaceView(word: question.word, face: question.prompt, font: KWType.display)
-                .padding(.horizontal, KWSpace.xl)
+            HeroText(question.word.text(for: question.prompt) ?? "")
                 .padding(.vertical, KWSpace.l)
                 .frame(maxWidth: .infinity)
-                .background { PaperPanel() }
                 .accessibilityIdentifier("prompt")
         }
     }
 
     private func choice(_ word: LexiconWord, position: Int) -> some View {
-        let right = model.settled && word.id == question.word.id
-        let wrong = model.settled && word.id == model.selectedId && !right
-        let tone: CardTone = right ? .correct : wrong ? .wrong : model.settled ? .faded : .plain
-        let height: CGFloat = pictures ? 148 : 70
+        let right = settled && word.id == question.word.id
+        let wrong = settled && word.id == model.selectedId && !right
+        let tone: CardTone = right ? .correct : wrong ? .wrong : settled ? .faded : .plain
+        let height: CGFloat = pictures ? 164 : 82
         return Button { model.choose(word.id) } label: {
             // The right card turns over to show the word's other side.
             FlipCard(flipped: right) {
@@ -76,14 +80,14 @@ struct ChoiceExerciseView: View {
         .accessibilityLabel(question.answer.spoken(word, position: position))
         .accessibilityValue(right ? "Correct answer" : wrong ? "Not this one" : "")
         .accessibilityIdentifier("choice-\(position)")
-        .disabled(model.settled)
+        .disabled(settled)
         .opacity(tone == .faded ? 0.5 : 1)
         .modifier(AnswerMotion(kind: right && word.id == model.selectedId ? .right : wrong ? .wrong : .none))
-        .animation(KW.gentle, value: model.settled)
+        .animation(KW.gentle, value: settled)
     }
 
     private func face(_ face: WordFace, _ word: LexiconWord, tone: CardTone, height: CGFloat) -> some View {
-        WordFaceView(word: word, face: face, pictureSize: 96)
+        WordFaceView(word: word, face: face, pictureSize: columnCount == 3 ? 84 : 124)
             .padding(.horizontal, KWSpace.s)
             .padding(.vertical, KWSpace.s)
             .frame(maxWidth: .infinity, minHeight: height)
@@ -142,11 +146,11 @@ struct MatchingExerciseView: View {
     private func target(_ word: LexiconWord, position: Int) -> some View {
         let done = model.matched.contains(word.id)
         return VStack(spacing: KWSpace.s) {
-            WordFaceView(word: word, face: board.targetFace, pictureSize: 88, font: .system(.body, design: .serif, weight: .semibold))
+            WordFaceView(word: word, face: board.targetFace, pictureSize: 88, font: KWType.bodyStrong)
                 .frame(maxWidth: .infinity, minHeight: 94)
             ZStack {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(KW.goldDeep.opacity(done ? 0 : 0.7), style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                    .fill(KW.ink.opacity(done ? 0 : 0.08))
                 if done { piece(word, settled: true).matchedGeometryEffect(id: word.id, in: pieces) }
             }
             .frame(height: 54)
@@ -329,7 +333,7 @@ struct BuildExerciseView: View {
                         .font(KWType.title)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
-                        .foregroundStyle(KW.pineDeep)
+                        .foregroundStyle(KW.ink)
                         .frame(maxWidth: 76, minHeight: 58)
                         .background { CardSurface(tone: model.settled ? .correct : .plain, radius: 14) }
                 }
@@ -363,7 +367,7 @@ struct BuildExerciseView: View {
                     Button("Show me") { withAnimation(KW.gentle) { model.revealWord() } }
                 }
                 .font(KWType.bodyStrong)
-                .foregroundStyle(KW.pineDeep)
+                .foregroundStyle(KW.ink)
                 .frame(minHeight: KWSpace.touch)
             }
         }
@@ -372,29 +376,25 @@ struct BuildExerciseView: View {
 
 // MARK: - Discovery
 
-/// A new word arrives face down, then turns over as its recording plays.
+/// A new word arrives large, on its own, as its recording plays.
 struct DiscoveryView: View {
     var word: LexiconWord
     var audio: WordAudioPlayer.State
     var hasAudio: Bool
     var play: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
 
     var body: some View {
         VStack(spacing: KWSpace.xl) {
-            FlipCard(flipped: revealed) {
-                CardBack().frame(width: 270, height: 300)
-            } back: {
-                VStack(spacing: KWSpace.m) {
-                    if word.visual != nil { WordIllustration(word: word, size: 140).accessibilityHidden(true) }
-                    WordFaceView(word: word, face: .written(nil), font: KWType.display)
-                    WordFaceView(word: word, face: .translation, font: KWType.heading)
-                }
-                .padding(KWSpace.l)
-                .frame(minWidth: 270, minHeight: 300)
-                .background { CardSurface(radius: 24) }
+            VStack(spacing: KWSpace.s) {
+                if word.visual != nil { WordIllustration(word: word, size: 200).accessibilityHidden(true) }
+                HeroText(word.preferredForm ?? "", size: 60)
+                Text(word.english).font(KWType.heading)
             }
-            .overlay { GoldThread(shown: revealed, radius: 24) }
+            .frame(maxWidth: .infinity)
+            .scaleEffect(revealed || reduceMotion ? 1 : 0.8)
+            .opacity(revealed ? 1 : 0)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(word.preferredForm ?? ""). It means \(word.english).")
             .accessibilityIdentifier("new-word")
@@ -403,7 +403,7 @@ struct DiscoveryView: View {
         .task {
             try? await Task.sleep(for: .milliseconds(450))
             guard !Task.isCancelled else { return }
-            withAnimation(.easeInOut(duration: 0.6)) { revealed = true }
+            withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.75)) { revealed = true }
             play()
         }
     }

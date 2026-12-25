@@ -32,9 +32,16 @@ struct PlayLessonView: View {
                 .padding(KWSpace.xl)
             }
         }
+        .environment(\.blockTheme, theme)
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
         .task { await prepare() }
+    }
+
+    private var theme: BlockTheme {
+        let unit = pathLesson.unit
+        let index = session.content.courses.flatMap(\.units).firstIndex { $0.id == unit.id } ?? 0
+        return BlockTheme(.forUnit(sceneKey: unit.sceneKey, legacyKey: unit.legacyKey, index: index))
     }
 
     private func prepare() async {
@@ -90,6 +97,7 @@ struct LessonPlayer: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.blockTheme) private var theme
     @StateObject private var audio = WordAudioPlayer()
     @State private var finish: LessonFinish?
     @State private var confirmExit = false
@@ -171,7 +179,7 @@ struct LessonPlayer: View {
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(KW.ink)
                     .frame(width: KWSpace.touch, height: KWSpace.touch)
-                    .background(Circle().fill(KW.cream).shadow(color: KW.ink.opacity(0.15), radius: 4, y: 2))
+                    .contentShape(Rectangle())
             }
             .accessibilityLabel("Leave lesson")
             progressRibbon
@@ -189,13 +197,13 @@ struct LessonPlayer: View {
     private var progressRibbon: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(KW.cream.opacity(0.85)).overlay(Capsule().strokeBorder(KW.goldDeep.opacity(0.4), lineWidth: 1))
+                Capsule().fill(KW.ink.opacity(0.15))
                 Capsule()
-                    .fill(LinearGradient(colors: [KW.saffron, KW.gold], startPoint: .leading, endPoint: .trailing))
+                    .fill(KW.ink)
                     .frame(width: max(18, geo.size.width * model.progress))
             }
         }
-        .frame(height: 16)
+        .frame(height: 10)
         .frame(height: KWSpace.touch)
         .contentShape(.accessibility, Rectangle())
         .animation(reduceMotion ? nil : KW.gentle, value: model.index)
@@ -205,31 +213,11 @@ struct LessonPlayer: View {
     }
 
     private var guide: some View {
-        HStack(spacing: KWSpace.m) {
-            if !typeSize.isAccessibilitySize { SheenMascot(state: mascot, size: 96) }
-            Text(promptLine)
-                .font(KWType.heading)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, KWSpace.l)
-                .padding(.vertical, KWSpace.m)
-                .background { RoundedRectangle(cornerRadius: 18, style: .continuous).fill(KW.cream).shadow(color: KW.ink.opacity(0.12), radius: 5, y: 3) }
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-        }
-    }
-
-    private var mascot: MascotState {
-        switch model.feedback {
-        case .correct: return model.settled ? .celebrating : .jumping
-        case .finished: return .dancing
-        case .tryAgain, .notQuite: return .encouraging
-        case nil:
-            switch model.activity {
-            case .discover: return .waving
-            case .quick: return .lookingAround
-            default: return .thinking
-            }
-        }
+        Text(promptLine)
+            .font(KWType.heading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var promptLine: String {
@@ -288,8 +276,8 @@ struct LessonPlayer: View {
             if let seconds = quick.seconds, !voiceOver {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(KW.cream)
-                        Capsule().fill(remaining <= 3 ? KW.chinar : KW.lake)
+                        Capsule().fill(KW.ink.opacity(0.15))
+                        Capsule().fill(KW.ink)
                             .frame(width: geo.size.width * CGFloat(remaining) / CGFloat(max(seconds, 1)))
                             .animation(reduceMotion ? nil : .linear(duration: 1), value: remaining)
                     }
@@ -309,10 +297,10 @@ struct LessonPlayer: View {
             if let line = feedbackLine {
                 HStack(spacing: KWSpace.m) {
                     if let word = answeredWord, !typeSize.isAccessibilitySize {
-                        if word.visual != nil { WordIllustration(word: word, size: 52).accessibilityHidden(true) }
+                        if word.visual != nil { WordIllustration(word: word, size: 60).background(word.visual?.kind == .emoji ? Color.clear : theme.ground, in: RoundedRectangle(cornerRadius: 16, style: .continuous)).accessibilityHidden(true) }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(line).font(KWType.label).foregroundStyle(model.feedback == .correct ? KW.pine : KW.saffronDeep)
-                            Text(word.preferredForm ?? "").font(KWType.title)
+                            Text(line).font(KWType.label).foregroundStyle(theme.ground)
+                            Text(word.preferredForm ?? "").font(KWType.display).lineLimit(1).minimumScaleFactor(0.5)
                             Text(word.english).font(KWType.body)
                         }
                         Spacer(minLength: 0)
@@ -320,25 +308,26 @@ struct LessonPlayer: View {
                             Button { play(word) } label: {
                                 Image(systemName: "speaker.wave.2.fill")
                                     .font(.title3.weight(.bold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(KW.ink)
                                     .frame(width: 52, height: 52)
-                                    .background(KW.pine, in: Circle())
+                                    .background(KW.cream, in: Circle())
                             }
                             .accessibilityLabel("Hear \(word.preferredForm ?? "the word") again")
                         }
                     } else {
-                        Text(line).font(KWType.heading).foregroundStyle(model.feedback == .correct ? KW.pine : KW.saffronDeep)
+                        Text(line).font(KWType.heading).foregroundStyle(theme.ground)
                     }
                 }
             }
             Button(continueTitle, action: advance)
-                .buttonStyle(PlayfulButtonStyle(fill: KW.saffronDeep))
+                .buttonStyle(PlayfulButtonStyle(fill: theme.ground, text: KW.ink))
                 .accessibilityIdentifier("continue")
         }
-        .padding(KWSpace.l)
-        .background { PaperPanel() }
-        .padding(.horizontal, KWSpace.m)
+        .foregroundStyle(KW.cream)
+        .padding(.horizontal, 20)
+        .padding(.top, KWSpace.xl)
         .padding(.bottom, KWSpace.s)
+        .background { UnevenRoundedRectangle(topLeadingRadius: 32, topTrailingRadius: 32, style: .continuous).fill(KW.ink).ignoresSafeArea(edges: .bottom) }
     }
 
     private var answeredWord: LexiconWord? {
@@ -383,7 +372,7 @@ struct LessonPlayer: View {
                     .font(KWType.body)
                     .multilineTextAlignment(.center)
                 Button("Keep playing") { confirmExit = false }
-                    .buttonStyle(PlayfulButtonStyle(fill: KW.saffronDeep))
+                    .buttonStyle(PlayfulButtonStyle())
                 Button("Leave") { dismiss() }
                     .font(KWType.bodyStrong)
                     .foregroundStyle(KW.ink)

@@ -10,8 +10,8 @@ enum KW {
     static let chinar = Color(red: 0.73, green: 0.22, blue: 0.16)
     static let gold = Color(red: 0.95, green: 0.72, blue: 0.22)
     static let goldDeep = Color(red: 0.72, green: 0.48, blue: 0.08)
-    static let ink = Color(red: 0.16, green: 0.12, blue: 0.11)
-    static let cream = Color(red: 1.0, green: 0.97, blue: 0.93)
+    static let ink = Color(red: 0.08, green: 0.07, blue: 0.09)
+    static let cream = Color(red: 0.98, green: 0.96, blue: 0.92)
     static let mist = Color(red: 0.93, green: 0.89, blue: 0.84)
     static let blush = Color(red: 0.99, green: 0.86, blue: 0.82)
     static let moss = Color(red: 0.78, green: 0.91, blue: 0.82)
@@ -60,39 +60,34 @@ extension Color {
     }
 }
 
+/// One flat colour with a low ridge at the foot of the screen.
 struct KashmirBackdrop: View {
+    @Environment(\.blockTheme) private var theme
+
     var body: some View {
-        ZStack(alignment: .top) {
-            LinearGradient(
-                colors: [KW.sky, KW.cream, KW.blossom],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            AlpineRange(seed: 43, peaks: 5, baseline: 0.8, height: 0.7, light: Color(red: 0.80, green: 0.87, blue: 0.93), shade: Color(red: 0.69, green: 0.79, blue: 0.88))
-                .frame(height: 210)
-                .mask(LinearGradient(stops: [.init(color: .black, location: 0.3), .init(color: .clear, location: 0.78)], startPoint: .top, endPoint: .bottom))
-                .opacity(0.6)
-                .allowsHitTesting(false)
-        }
-        .ignoresSafeArea()
+        theme.ground
+            .overlay(alignment: .bottom) {
+                RangeShape(seed: theme.seed, rise: 90).fill(KW.ink.opacity(0.06)).frame(height: 230)
+            }
+            .ignoresSafeArea()
     }
 }
 
+/// The one thing to press: a solid block.
 struct PlayfulButtonStyle: ButtonStyle {
-    var fill: Color = KW.saffron
+    var fill: Color = KW.ink
+    var text: Color = KW.cream
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.title3.weight(.bold))
-            .foregroundStyle(Color.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 18)
-            .background(
-                RoundedRectangle(cornerRadius: KW.radiusButton, style: .continuous)
-                    .fill(fill)
-                    .shadow(color: fill.opacity(isEnabled ? 0.32 : 0), radius: configuration.isPressed ? 2 : 10, y: configuration.isPressed ? 1 : 6)
-            )
+            .font(KWType.title)
+            .foregroundStyle(text)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, KWSpace.l)
+            .padding(.vertical, KWSpace.l)
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background(fill, in: RoundedRectangle(cornerRadius: KW.radiusButton, style: .continuous))
             .scaleEffect(configuration.isPressed && isEnabled ? 0.97 : 1)
             .opacity(isEnabled ? 1 : 0.45)
             .animation(KW.press, value: configuration.isPressed)
@@ -100,17 +95,14 @@ struct PlayfulButtonStyle: ButtonStyle {
 }
 
 struct SoftCard<Content: View>: View {
-    var tint: Color = Color.white.opacity(0.92)
+    var tint: Color = .white
     @ViewBuilder var content: () -> Content
 
     var body: some View {
         content()
             .padding(18)
-            .background(
-                RoundedRectangle(cornerRadius: KW.radiusCard, style: .continuous)
-                    .fill(tint)
-                    .shadow(color: KW.ink.opacity(0.08), radius: 14, y: 8)
-            )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(tint, in: RoundedRectangle(cornerRadius: KW.radiusCard, style: .continuous))
     }
 }
 

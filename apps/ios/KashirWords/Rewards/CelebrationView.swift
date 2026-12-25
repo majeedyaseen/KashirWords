@@ -11,13 +11,18 @@ struct CelebrationView: View {
     var onPath: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.blockTheme) private var theme
     @State var page = 0
 
     private var script: CelebrationScript { CelebrationScript(finish) }
+    private var ground: Color {
+        script.pages[page] == .place ? finish.openedPlace.map { BlockTheme($0.kind).ground } ?? theme.ground : theme.ground
+    }
     private var isLastPage: Bool { page + 1 >= script.pages.count }
 
     var body: some View {
         ZStack {
+            if script.pages[page] == .place, let place = finish.openedPlace { RisingRidge(theme: BlockTheme(place.kind)) }
             ConfettiBurst(active: !reduceMotion && page == 0)
             Group {
                 switch script.pages[page] {
@@ -37,19 +42,19 @@ struct CelebrationView: View {
         VStack(spacing: KWSpace.xs) {
             if !isLastPage {
                 Button("Continue") { withAnimation(reduceMotion ? nil : KW.gentle) { page += 1 } }
-                    .buttonStyle(PlayfulButtonStyle(fill: KW.saffronDeep))
+                    .buttonStyle(PlayfulButtonStyle())
                     .accessibilityIdentifier("celebration-continue")
             } else {
                 if let next = finish.next {
                     Button("Next: \(next.lesson.title)", action: onNext)
-                        .buttonStyle(PlayfulButtonStyle(fill: KW.saffronDeep))
+                        .buttonStyle(PlayfulButtonStyle())
                     Button("Back to the path", action: onPath)
                         .font(KWType.bodyStrong)
-                        .foregroundStyle(KW.pineDeep)
+                        .foregroundStyle(KW.ink)
                         .frame(maxWidth: .infinity, minHeight: KWSpace.touch)
                 } else {
                     Button("Back to the path", action: onPath)
-                        .buttonStyle(PlayfulButtonStyle(fill: KW.saffronDeep))
+                        .buttonStyle(PlayfulButtonStyle())
                 }
             }
         }
@@ -58,7 +63,7 @@ struct CelebrationView: View {
         .padding(.vertical, KWSpace.s)
         .padding(.top, KWSpace.m)
         .background {
-            LinearGradient(stops: [.init(color: KW.cream.opacity(0), location: 0), .init(color: KW.cream, location: 0.22)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: ground.opacity(0), location: 0), .init(color: ground, location: 0.22)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea(edges: .bottom)
         }
     }
@@ -82,13 +87,10 @@ private struct SummaryPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: KWSpace.l) {
-                SheenMascot(state: shown.contains(.details) ? .dancing : .celebrating, size: typeSize.isAccessibilitySize ? 96 : 150)
-                    // Headroom for the leap, clear of the camera cutout.
-                    .padding(.top, KWSpace.l)
                 VStack(spacing: KWSpace.xs) {
-                    Text("You did it").font(KWType.display).accessibilityAddTraits(.isHeader)
+                    HeroText("You did it").accessibilityAddTraits(.isHeader)
                     Text(finish.pathFinished ? "You finished the whole path!" : outcome.isPerfect ? "\(finish.lessonTitle), every answer right" : finish.lessonTitle)
-                        .font(KWType.heading).foregroundStyle(KW.pineDeep).multilineTextAlignment(.center)
+                        .font(KWType.heading).foregroundStyle(KW.ink).multilineTextAlignment(.center)
                 }
                 .modifier(Entrance(shown: shown.contains(.title)))
                 RewardStars(earned: outcome.stars, landed: (1...3).filter { shown.contains(.star($0)) }.count)
@@ -112,6 +114,7 @@ private struct SummaryPage: View {
             }
         }
         .scrollIndicators(.hidden)
+        .statusBarScrim()
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture().onEnded { skipped = true })
         .task(id: skipped) { await run() }
@@ -137,7 +140,7 @@ private struct SummaryPage: View {
         VStack(spacing: KWSpace.s) {
             if outcome.xpEarned > 0 {
                 HStack(spacing: KWSpace.s) {
-                    SparkleShape().fill(KW.saffron).frame(width: 30, height: 30)
+                    SparkleShape().fill(KW.ink).frame(width: 30, height: 30)
                         .anchorPreference(key: FlightAnchors.self, value: .center) { [.end: $0] }
                     CountUp(value: shown.contains(.xp) ? Double(outcome.xpEarned) : 0)
                         .font(KWType.display)
@@ -182,13 +185,13 @@ private struct SummaryPage: View {
         let share = { (xp: Int) in min(CGFloat(xp) / CGFloat(max(goal.goal, 1)), 1) }
         return HStack(spacing: KWSpace.l) {
             ZStack {
-                Circle().stroke(KW.pine.opacity(0.18), lineWidth: 7)
+                Circle().stroke(KW.ink.opacity(0.15), lineWidth: 7)
                 Circle().trim(from: 0, to: share(filled ? goal.after : goal.before))
-                    .stroke(KW.pine, style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                    .stroke(KW.ink, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .animation(reduceMotion || skipped ? nil : .easeInOut(duration: 0.9), value: filled)
                 if goal.after >= goal.goal {
-                    CheckGlyph().stroke(KW.pine, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round)).frame(width: 22, height: 20)
+                    CheckGlyph().stroke(KW.ink, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round)).frame(width: 22, height: 20)
                         .scaleEffect(filled ? 1 : 0.01)
                         .animation(reduceMotion || skipped ? nil : KW.bouncy.delay(0.8), value: filled)
                 }
@@ -207,7 +210,7 @@ private struct SummaryPage: View {
 
     private var streakLine: some View {
         HStack(spacing: KWSpace.s) {
-            ChinarLeaf().fill(KW.chinar).frame(width: 24, height: 22)
+            ChinarLeaf().fill(KW.ink).frame(width: 24, height: 22)
             Text("\(outcome.streak) days of learning").font(KWType.bodyStrong)
         }
         .modifier(Entrance(shown: shown.contains(.details)))
@@ -254,13 +257,13 @@ struct RewardStars: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: KWSpace.s) {
             ForEach(1...3, id: \.self) { number in
-                let size: CGFloat = number == 2 ? 88 : 68
+                let size: CGFloat = number == 2 ? 112 : 88
                 let here = number <= min(earned, landed)
                 ZStack {
-                    StarShape().fill(KW.mist).overlay(StarShape().stroke(KW.goldDeep.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round, dash: [5, 3])))
+                    StarShape().fill(KW.ink.opacity(0.14))
                     // The ring of light where the star lands.
                     if !reduceMotion {
-                        Circle().stroke(KW.gold, lineWidth: 5)
+                        Circle().stroke(KW.ink, lineWidth: 5)
                             .keyframeAnimator(initialValue: LandingRing(), trigger: here) { ring, pose in
                                 ring.scaleEffect(pose.scale).opacity(pose.opacity)
                             } keyframes: { _ in
@@ -268,11 +271,7 @@ struct RewardStars: View {
                                 KeyframeTrack(\.opacity) { LinearKeyframe(0, duration: 0.19); LinearKeyframe(0.9, duration: 0.02); LinearKeyframe(0, duration: 0.44) }
                             }
                     }
-                    ZStack {
-                        StarShape().fill(KW.goldDeep).offset(y: 4)
-                        StarShape().fill(LinearGradient(colors: [Color(red: 1, green: 0.90, blue: 0.52), KW.gold], startPoint: .top, endPoint: .bottom))
-                            .overlay(StarShape().stroke(KW.goldDeep, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round)))
-                    }
+                    StarShape().fill(KW.ink)
                     .scaleEffect(here ? 1 : reduceMotion ? 1 : 2.4)
                     .rotationEffect(.degrees(here || reduceMotion ? 0 : -70))
                     .offset(y: here || reduceMotion ? 0 : -90)
@@ -335,7 +334,7 @@ private struct SparkleFlight: View {
         ForEach(0..<9, id: \.self) { index in
             let side = CGFloat(index - 4)
             SparkleShape()
-                .fill(index.isMultiple(of: 3) ? KW.saffron : KW.gold)
+                .fill(KW.ink)
                 .frame(width: 20 - abs(side) * 1.5, height: 20 - abs(side) * 1.5)
                 .modifier(ArcFlight(progress: launched ? 1 : 0, from: CGPoint(x: from.x + side * 24, y: from.y), to: to, bend: side * 34))
                 .animation(.timingCurve(0.45, 0, 0.75, 0.6, duration: 0.65).delay(Double(index) * 0.05), value: launched)
@@ -382,16 +381,15 @@ private struct BadgeRevealPage: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(spacing: KWSpace.xl) {
-                    Text(badges.count == 1 ? "A new badge" : "\(badges.count) new badges").font(KWType.display).accessibilityAddTraits(.isHeader).zIndex(1)
+                    Text(badges.count == 1 ? "A new badge" : "\(badges.count) new badges").font(KWType.heading).accessibilityAddTraits(.isHeader).zIndex(1)
                     ForEach(Array(badges.enumerated()), id: \.element.id) { index, badge in
                         let here = index < revealed
                         VStack(spacing: KWSpace.m) {
-                            BadgeMedal(id: badge.id, size: badges.count == 1 ? 170 : 104)
-                                .background { if here { LightRays().frame(width: badges.count == 1 ? 330 : 190, height: badges.count == 1 ? 330 : 190) } }
+                            BadgeMedal(id: badge.id, size: badges.count == 1 ? 220 : 120)
                                 .rotation3DEffect(.degrees(here || reduceMotion ? 0 : -540), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
                                 .scaleEffect(here || reduceMotion ? 1 : 0.15)
                             VStack(spacing: KWSpace.xs) {
-                                Text(badge.title).font(KWType.title)
+                                Text(badge.title).font(KWType.display)
                                 Text(badge.detail).font(KWType.body)
                             }
                             .multilineTextAlignment(.center)
@@ -418,70 +416,48 @@ private struct BadgeRevealPage: View {
     }
 }
 
-/// Slow rays behind something new.
-private struct LightRays: View {
+/// The new place rises from the foot of the screen, its colour filling the page.
+private struct RisingRidge: View {
+    var theme: BlockTheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var risen = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { context in
-            Canvas { canvas, size in
-                let center = CGPoint(x: size.width / 2, y: size.height / 2), radius = size.width / 2
-                let turn = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 60) * 0.1047
-                for ray in 0..<12 {
-                    let angle = Double(ray) * .pi / 6 + turn
-                    var path = Path()
-                    path.move(to: center)
-                    path.addLine(to: CGPoint(x: center.x + cos(angle - 0.11) * radius, y: center.y + sin(angle - 0.11) * radius))
-                    path.addLine(to: CGPoint(x: center.x + cos(angle + 0.11) * radius, y: center.y + sin(angle + 0.11) * radius))
-                    canvas.fill(path, with: .radialGradient(Gradient(colors: [KW.gold.opacity(0.75), KW.gold.opacity(0)]), center: center, startRadius: radius * 0.3, endRadius: radius))
-                }
-            }
+        GeometryReader { geo in
+            RangeShape(seed: theme.seed, rise: 150).fill(theme.ground)
+                .frame(height: geo.size.height * 0.72)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .offset(y: risen || reduceMotion ? 0 : geo.size.height)
         }
+        .ignoresSafeArea()
         .accessibilityHidden(true)
+        .task { withAnimation(reduceMotion ? nil : .spring(response: 1.1, dampingFraction: 0.82).delay(0.35)) { risen = true } }
     }
 }
 
-/// A postcard of the place that just opened: the mist lifts off it.
 private struct PlaceRevealPage: View {
     var place: LessonFinish.OpenedPlace
     var cues: any CuePlaying
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var reveal = 0.0
 
     var body: some View {
         GeometryReader { geo in
             ScrollView {
-                VStack(spacing: KWSpace.xl) {
-                    Text("A new place is open").font(KWType.display).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
-                    EnvironmentScene(kind: place.kind, reveal: reveal)
-                        .frame(height: min(max(geo.size.height * 0.52, 240), 440))
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .padding(KWSpace.m)
-                        .background { PaperPanel() }
-                        .overlay(alignment: .bottom) {
-                            Text(place.kind.title)
-                                .font(KWType.title).foregroundStyle(KW.cream)
-                                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                                .padding(.horizontal, KWSpace.xl).padding(.vertical, KWSpace.m)
-                                .background { WoodenSign(hanging: false) }
-                                .offset(y: 22)
-                        }
-                        .rotationEffect(.degrees(reduceMotion ? 0 : -3 + 2 * reveal))
-                        .scaleEffect(reduceMotion ? 1 : 0.92 + 0.08 * reveal)
-                    Text("Next you will learn: \(place.unitTitle)").font(KWType.heading).multilineTextAlignment(.center).padding(.top, KWSpace.l)
+                VStack(alignment: .leading, spacing: KWSpace.l) {
+                    Text("A new place is open").font(KWType.display).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: KWSpace.xl)
+                    HeroText(place.kind.title, size: 64, lines: 2)
+                    Text("Next you will learn: \(place.unitTitle)").font(KWType.heading)
                 }
-                .padding(KWSpace.xl)
-                .frame(maxWidth: 560)
-                .frame(maxWidth: .infinity, minHeight: geo.size.height)
+                .padding(20)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
         .task {
-            if reduceMotion { reveal = 1; cues.play(.placeOpened); return }
-            try? await Task.sleep(for: .seconds(0.7))
+            if !reduceMotion { try? await Task.sleep(for: .seconds(0.6)) }
             guard !Task.isCancelled else { return }
             cues.play(.placeOpened)
-            withAnimation(.easeInOut(duration: 1.6)) { reveal = 1 }
         }
     }
 }

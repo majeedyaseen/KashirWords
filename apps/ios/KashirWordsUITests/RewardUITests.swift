@@ -82,7 +82,7 @@ final class RewardUITests: XCTestCase {
                 let fade = app.buttons.matching(NSPredicate(format: "identifier == 'celebration-continue' OR label BEGINSWITH 'Next: '")).firstMatch.frame.minY - 30
                 try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .trait, .contrast]) { issue in
                     guard issue.auditType == .contrast, let frame = issue.element?.frame else { return false }
-                    return frame.minY < fade + 30 && frame.maxY > fade
+                    return (frame.minY < fade + 30 && frame.maxY > fade) || (pass == 1 && frame.minY < 62)
                 }
                 keep("audit-\(page)-\(pass)")
             }
@@ -99,9 +99,11 @@ final class RewardUITests: XCTestCase {
         for _ in 0..<4 where !(sounds.exists && sounds.isHittable) { app.swipeUp() }
         XCTAssertEqual(sounds.value as? String, "1")
         sounds.switches.firstMatch.tap()
-        XCTAssertEqual(sounds.value as? String, "0")
+        expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: sounds)
+        waitForExpectations(timeout: 5)
         keep("switches")
         sounds.switches.firstMatch.tap()
-        XCTAssertEqual(sounds.value as? String, "1")
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: sounds)
+        waitForExpectations(timeout: 5)
     }
 }

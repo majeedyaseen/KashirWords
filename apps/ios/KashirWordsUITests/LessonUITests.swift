@@ -69,6 +69,14 @@ final class LessonUITests: XCTestCase {
             let choice = app.buttons["choice-1"]
             XCTAssertTrue(choice.waitForExistence(timeout: 5), type)
             keep("\(type)-open")
+            let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'choice-'")).allElementsBoundByIndex.map(\.frame)
+            for (index, tile) in tiles.enumerated() {
+                XCTAssertTrue(app.windows.firstMatch.frame.insetBy(dx: 8, dy: 0).contains(tile), "\(type): an answer leaves the screen")
+                // SwiftUI can list a button twice with the same frame; only partial overlaps are wrong.
+                for other in tiles[(index + 1)...] where !tile.insetBy(dx: -1, dy: -1).contains(other) && !other.insetBy(dx: -1, dy: -1).contains(tile) {
+                    XCTAssertFalse(tile.insetBy(dx: 1, dy: 1).intersects(other), "\(type): answers overlap")
+                }
+            }
             choice.tap()
             XCTAssertTrue(settled(app), type)
             XCTAssertTrue(showsRightAnswer(app), type)

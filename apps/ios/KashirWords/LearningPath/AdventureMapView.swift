@@ -205,7 +205,7 @@ private struct LessonCard: View {
                     .frame(minWidth: 88, minHeight: KWSpace.touch)
             } else {
                 Button(playTitle, action: onPlay)
-                    .buttonStyle(PlayfulButtonStyle(fill: KW.saffronDeep))
+                    .buttonStyle(PlayfulButtonStyle())
                     .accessibilityIdentifier("play-lesson")
             }
         }
@@ -227,14 +227,9 @@ private struct LessonCard: View {
 
 // MARK: - Surfaces
 
-/// Handmade-paper panel with a thin gold-thread border.
+/// Flat white panel.
 struct PaperPanel: View {
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        shape.fill(LinearGradient(colors: [Color(red: 1, green: 0.99, blue: 0.96), Color(red: 0.99, green: 0.94, blue: 0.85)], startPoint: .top, endPoint: .bottom))
-            .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(KW.goldDeep.opacity(0.55), style: StrokeStyle(lineWidth: 1.2, dash: [5, 3])).padding(5))
-            .shadow(color: KW.ink.opacity(0.28), radius: 16, y: 8)
-    }
+    var body: some View { RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white) }
 }
 
 /// Carved walnut board hanging from two ropes.

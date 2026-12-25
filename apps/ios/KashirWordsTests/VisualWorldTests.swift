@@ -189,14 +189,12 @@ final class VisualWorldTests: XCTestCase {
             return (max(x, y) + 0.05) / (min(x, y) + 0.05)
         }
         for tone in [CardTone.plain, .selected, .correct, .wrong] {
-            for fill in tone.fill {
-                XCTAssertGreaterThan(ratio(KW.pineDeep, fill), 4.5, "\(tone)")
-                XCTAssertGreaterThan(ratio(KW.ink, fill), 4.5, "\(tone)")
-            }
+            XCTAssertGreaterThan(ratio(KW.ink, tone.fill), 4.5, "\(tone)")
         }
-        for text in [KW.pine, KW.saffronDeep] {
-            XCTAssertGreaterThan(ratio(text, CardTone.plain.fill[1]), 4.5, "feedback line")
-            XCTAssertGreaterThan(ratio(text, .white), 4.5, "white label on a button")
+        XCTAssertGreaterThan(ratio(KW.cream, KW.ink), 4.5, "label on a button")
+        for kind in EnvironmentKind.allCases {
+            // Ink on the page, and the page's colour as text on the ink feedback panel.
+            XCTAssertGreaterThan(ratio(KW.ink, BlockTheme(kind).ground), 6, "\(kind)")
         }
     }
 }

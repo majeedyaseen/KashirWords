@@ -1,17 +1,18 @@
 import SwiftUI
 
-/// Type scale. Display and titles use the serif design (warm, storybook, echoes hand-lettered
-/// Kashmiri signboards); labels and body use rounded for friendliness at small sizes. All styles
-/// are relative to text styles, so they follow Dynamic Type. No font files are bundled.
+/// Type scale: one sans family, black and wide when it speaks, plain when it explains. All
+/// styles are relative to text styles, so they follow Dynamic Type. No font files are bundled.
 enum KWType {
-    static let display = Font.system(.largeTitle, design: .serif, weight: .bold)
-    static let title = Font.system(.title2, design: .serif, weight: .bold)
-    static let heading = Font.system(.title3, design: .serif, weight: .semibold)
-    static let body = Font.system(.body, design: .rounded)
-    static let bodyStrong = Font.system(.body, design: .rounded, weight: .semibold)
-    static let label = Font.system(.subheadline, design: .rounded, weight: .bold)
-    static let caption = Font.system(.caption, design: .rounded, weight: .bold)
-    static let counter = Font.system(.headline, design: .rounded, weight: .heavy).monospacedDigit()
+    static let display = Font.system(.largeTitle, weight: .black).width(.expanded)
+    /// Kashmiri words and answers: the loudest thing after a hero line.
+    static let word = Font.system(.title2, weight: .black).width(.expanded)
+    static let title = Font.system(.title3, weight: .heavy)
+    static let heading = Font.system(.title3, weight: .bold)
+    static let body = Font.system(.body, weight: .medium)
+    static let bodyStrong = Font.system(.body, weight: .bold)
+    static let label = Font.system(.subheadline, weight: .semibold)
+    static let caption = Font.system(.caption, weight: .bold)
+    static let counter = Font.system(.headline, weight: .heavy).monospacedDigit()
 }
 
 /// Spacing scale (points).

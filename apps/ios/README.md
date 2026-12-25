@@ -24,7 +24,7 @@ apps/ios/
 │   ├── Networking/              # HTTPTransport (only URLSession use), APIClient
 │   │   └── Contract/            # Codable models matching contracts/openapi.yaml
 │   ├── Persistence/             # SwiftData progress schema + repository, V2 JSON import
-│   ├── Home/  LearningPath/     # home screen, adventure map, trail, lesson markers (M3)
+│   ├── Home/  LearningPath/     # home (ridge journey); the M3 map, gallery only
 │   ├── Exercises/               # ExerciseEngine (plan), LessonPlayModel (play state), planner (M4)
 │   ├── Lessons/                 # lesson player and one view per exercise family (M4)
 │   ├── Rewards/  Achievements/  # RewardEngine, celebration, badges (M5)
@@ -61,7 +61,7 @@ Release is empty, which turns remote content off. Never put secrets in these fil
 ## Visual world
 
 See [`docs/DESIGN_SYSTEM.md`](../../docs/DESIGN_SYSTEM.md) and
-[ADR-0012](../../docs/DECISIONS/ADR-0012-ios-native-illustrated-world.md). To review the art, run a
+[ADR-0017](../../docs/DECISIONS/ADR-0017-ios-colour-block-interface.md). To review the screens, run a
 Debug build with the launch argument `-KWGallery home` (other pages are listed there).
 `-KWOffline YES` turns content sync off for a Debug run; the UI tests use it.
 

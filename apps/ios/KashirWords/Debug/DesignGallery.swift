@@ -8,7 +8,7 @@ import SwiftUI
 /// whole default lesson; add `-KWMode reader` for Words mode.
 /// `celebration` finishes a lesson that earns badges, meets the goal and opens a place;
 /// `celebration-badges` and `celebration-place` start at those pages, `celebration-replay` earns
-/// nothing. `profile` and `home-rewards` also have badges, streaks and daily goals switched on.
+/// nothing. `welcome` is the first launch. `profile` and `home-rewards` also have badges, streaks and daily goals switched on.
 /// It uses the bundled words with made-up, in-memory progress; nothing is saved.
 struct DesignGallery: View {
     var page: String
@@ -35,6 +35,7 @@ struct DesignGallery: View {
             PlayLessonView(pathLesson: demoUnits[page.hasSuffix("pictureRecognition") ? 0 : 1].lessons[0], session: session, route: .constant(nil))
         case _ where page.hasPrefix("celebration"): if let finish { celebration(finish) }
         case "profile": ProfileScreen(session: session)
+        case "welcome": ModeWelcomeView(session: session)
         default: NavigationStack { JourneyHomeView(session: session) }
         }
     }
@@ -76,6 +77,7 @@ struct DesignGallery: View {
             CelebrationView(finish: finish, cues: session.cues, hear: { _ in {} }, onNext: {}, onPath: {},
                             page: ["celebration-badges": 1, "celebration-place": 2][page] ?? 0)
         }
+        .environment(\.blockTheme, BlockTheme(.village))
     }
 
     private static func demoFinish(page: String, session: LearningSession) -> LessonFinish? {

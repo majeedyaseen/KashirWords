@@ -5,19 +5,19 @@ struct WordFaceView: View {
     var word: LexiconWord
     var face: WordFace
     var pictureSize: CGFloat = 84
-    var font: Font = KWType.title
+    var font: Font = KWType.word
 
     var body: some View {
         switch face {
         case .picture:
             WordIllustration(word: word, size: pictureSize)
         case .audio:
-            Image(systemName: "speaker.wave.2.fill").font(.title2.weight(.bold)).foregroundStyle(KW.pine)
+            Image(systemName: "speaker.wave.2.fill").font(.title2.weight(.bold)).foregroundStyle(KW.ink)
         case .written, .translation:
             let text = word.text(for: face) ?? ""
             Text(text)
                 .font(font)
-                .foregroundStyle(face == .translation ? KW.ink : KW.pineDeep)
+                .foregroundStyle(KW.ink)
                 .multilineTextAlignment(.center)
                 // One line per word at most, so a long word shrinks instead of breaking.
                 .lineLimit(min(text.split(separator: " ").count, 3))
@@ -41,52 +41,34 @@ extension WordFace {
 enum CardTone: Equatable {
     case plain, selected, correct, wrong, faded
 
-    var fill: [Color] {
+    var fill: Color {
         switch self {
-        case .plain, .faded: return [Color(red: 1, green: 0.99, blue: 0.96), Color(red: 0.99, green: 0.95, blue: 0.88)]
-        case .selected: return [Color(red: 1, green: 0.97, blue: 0.86), Color(red: 1, green: 0.91, blue: 0.68)]
-        case .correct: return [Color(red: 0.93, green: 0.98, blue: 0.92), KW.moss]
-        case .wrong: return [Color(red: 1, green: 0.95, blue: 0.92), KW.blush]
-        }
-    }
-
-    var edge: Color {
-        switch self {
-        case .plain, .faded: return Color(red: 0.86, green: 0.76, blue: 0.62)
-        case .selected: return KW.saffron
-        case .correct: return KW.pine
-        case .wrong: return KW.chinar.opacity(0.6)
+        case .plain, .faded: return .white
+        case .selected: return Color(kwHex: "FFE08A")
+        case .correct: return Color(kwHex: "C9F7C5")
+        case .wrong: return Color(kwHex: "FFD9D2")
         }
     }
 }
 
-/// Handmade-paper tile with a thick lower edge, the shared surface of every lesson card.
+/// The flat tile every answer sits on.
 struct CardSurface: View {
     var tone: CardTone = .plain
-    var radius: CGFloat = 20
+    var radius: CGFloat = 22
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        ZStack {
-            shape.fill(tone.edge).offset(y: 4)
-            shape.fill(LinearGradient(colors: tone.fill, startPoint: .top, endPoint: .bottom))
-            shape.strokeBorder(tone.edge, lineWidth: tone == .plain || tone == .faded ? 1 : 2.5)
-        }
-        .shadow(color: KW.ink.opacity(0.12), radius: 6, y: 5)
+        RoundedRectangle(cornerRadius: radius, style: .continuous).fill(tone.fill)
     }
 }
 
-/// Back of memory and discovery cards: walnut with a gold chinar leaf.
+/// Back of a memory card: ink, with the place's own ridge.
 struct CardBack: View {
+    @Environment(\.blockTheme) private var theme
+
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-        ZStack {
-            shape.fill(KW.walnutDeep).offset(y: 4)
-            shape.fill(LinearGradient(colors: [KW.lake, KW.lakeDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
-            RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KW.gold.opacity(0.75), style: StrokeStyle(lineWidth: 1.4, dash: [5, 3])).padding(7)
-            ChinarLeaf().fill(LinearGradient(colors: [KW.gold, KW.saffron], startPoint: .top, endPoint: .bottom)).frame(width: 38, height: 34)
-        }
-        .shadow(color: KW.ink.opacity(0.15), radius: 6, y: 5)
+        KW.ink
+            .overlay(alignment: .bottom) { RangeShape(seed: theme.seed, rise: 30).fill(KW.cream.opacity(0.16)).frame(height: 56) }
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
@@ -133,33 +115,20 @@ private struct FlipSide: ViewModifier, Animatable {
     }
 }
 
-/// Gold thread sewn around a card, then a few sparkles: the mark of a right answer.
+/// An ink line drawn around the right answer.
 struct GoldThread: View {
     var shown: Bool
-    var radius: CGFloat = 20
+    var radius: CGFloat = 22
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: radius - 4, style: .continuous)
-                .inset(by: 6)
-                .trim(from: 0, to: shown ? 1 : 0)
-                .stroke(KW.goldDeep, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [7, 4]))
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.6).delay(0.12), value: shown)
-            GeometryReader { geo in
-                ForEach(0..<4, id: \.self) { index in
-                    let left = index % 2 == 0, top = index < 2
-                    SparkleShape()
-                        .fill(KW.gold)
-                        .frame(width: index % 3 == 0 ? 20 : 14, height: index % 3 == 0 ? 20 : 14)
-                        .scaleEffect(shown ? 1 : 0.01)
-                        .position(x: left ? 4 : geo.size.width - 4, y: top ? 4 : geo.size.height - 2)
-                        .animation(reduceMotion ? nil : KW.bouncy.delay(0.45 + Double(index) * 0.07), value: shown)
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        RoundedRectangle(cornerRadius: radius - 2, style: .continuous)
+            .inset(by: 2)
+            .trim(from: 0, to: shown ? 1 : 0)
+            .stroke(KW.ink, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: shown)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -218,12 +187,9 @@ struct ListenButton: View {
                 if let replaysLeft { Text("\(replaysLeft)").font(KWType.counter) }
             }
             .foregroundStyle(Color.white)
-            .padding(.horizontal, 26)
-            .frame(minHeight: 64)
-            .background {
-                Capsule().fill(KW.pineDeep).offset(y: 4)
-                Capsule().fill(LinearGradient(colors: [Color(red: 0.12, green: 0.45, blue: 0.38), KW.pine], startPoint: .top, endPoint: .bottom))
-            }
+            .padding(.horizontal, 32)
+            .frame(minHeight: 76)
+            .background(KW.ink, in: Capsule())
         }
         .buttonStyle(ChoicePressStyle())
         .disabled(replaysLeft == 0)

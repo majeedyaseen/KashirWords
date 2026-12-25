@@ -3,72 +3,71 @@ import SwiftUI
 struct ModeWelcomeView: View {
     @ObservedObject var session: LearningSession
     @State private var selection: LearnerMode?
-    @Namespace private var modeSpace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack {
-            KashmirBackdrop()
-            VStack(alignment: .leading, spacing: 20) {
-                HStack(alignment: .center, spacing: 8) {
-                    SheenMascot(mood: .happy, size: 132, waves: true)
-                        .modifier(FloatY(active: !reduceMotion, distance: 6))
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Kashir Words")
-                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        Text("Sheen learns Kashmiri with you. This choice stays on this iPhone.")
-                            .font(.body)
-                            .foregroundStyle(KW.ink.opacity(0.72))
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: KWSpace.xl) {
+                HeroText("Kashir\nWords", size: 68, lines: 2)
+                    .accessibilityLabel("Kashir Words")
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, KWSpace.xxl)
+                Text("How do you want to learn?").font(KWType.title)
+                VStack(spacing: KWSpace.m) {
+                    ForEach(LearnerMode.allCases) { mode in choice(mode) }
                 }
-                ForEach(LearnerMode.allCases) { mode in
-                    Button {
-                        withAnimation(reduceMotion ? nil : KW.gentle) {
-                            selection = mode
-                        }
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: mode == .picture ? "photo.on.rectangle.angled" : "textformat.abc")
-                                .font(.title2)
-                                .foregroundStyle(KW.saffronDeep)
-                                .frame(width: 56, height: 56)
-                                .background(KW.blush, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(mode.title)
-                                    .font(.title3.weight(.bold))
-                                Text(mode.detail)
-                                    .font(.body)
-                                    .foregroundStyle(KW.ink.opacity(0.7))
-                            }
-                            Spacer()
-                        }
-                        .padding(16)
-                        .background(
-                            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                .fill(Color.white.opacity(0.94))
-                        )
-                        .overlay {
-                            if selection == mode {
-                                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                    .stroke(KW.pine, lineWidth: 4)
-                                    .matchedGeometryEffect(id: "mode-ring", in: modeSpace)
-                            }
-                        }
-                    }
-                    .buttonStyle(ChoicePressStyle())
-                    .accessibilityAddTraits(selection == mode ? .isSelected : [])
-                }
-                Spacer()
-                Button("Start learning") {
-                    if let selection {
-                        session.setMode(selection)
-                    }
-                }
-                .buttonStyle(PlayfulButtonStyle())
-                .disabled(selection == nil)
+                Text("This choice stays on this iPhone. You can change it later.").font(KWType.label)
             }
-            .padding(24)
+            .foregroundStyle(KW.ink)
+            .padding(.horizontal, KWSpace.xl)
+            .padding(.bottom, KWSpace.xl)
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            Button("Start learning") {
+                if let selection { session.setMode(selection) }
+            }
+            .buttonStyle(PlayfulButtonStyle())
+            .disabled(selection == nil)
+            .padding(.horizontal, KWSpace.xl)
+            .padding(.vertical, KWSpace.s)
+            .background(BlockTheme(.village).ground)
+        }
+        .background { ranges }
+    }
+
+    private func choice(_ mode: LearnerMode) -> some View {
+        let chosen = selection == mode
+        return Button {
+            withAnimation(reduceMotion ? nil : KW.press) { selection = mode }
+        } label: {
+            HStack(spacing: KWSpace.l) {
+                VStack(alignment: .leading, spacing: KWSpace.xs) {
+                    Text(mode.title).font(KWType.word).lineLimit(1).minimumScaleFactor(0.5)
+                    Text(mode.detail).font(KWType.body)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: chosen ? "checkmark.circle.fill" : "circle").font(.title.weight(.bold))
+            }
+            .foregroundStyle(chosen ? KW.cream : KW.ink)
+            .padding(KWSpace.xl)
+            .background(chosen ? KW.ink : .white, in: RoundedRectangle(cornerRadius: KW.radiusCard, style: .continuous))
+        }
+        .buttonStyle(ChoicePressStyle())
+        .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+
+    /// Three places seen one behind the other: the journey ahead.
+    private var ranges: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+                BlockTheme(.snowyMountains).ground
+                RangeShape(seed: 34, rise: 110).fill(BlockTheme(.flowerMeadows).ground).frame(height: geo.size.height * 0.62)
+                RangeShape(seed: 8, rise: 90).fill(BlockTheme(.village).ground).frame(height: geo.size.height * 0.3)
+            }
+        }
+        .ignoresSafeArea()
     }
 }
 
@@ -92,33 +91,31 @@ struct ProfileScreen: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         HStack(spacing: 14) {
-                            SheenMascot(mood: .happy, size: 120, accent: accent(session.profile.avatarId))
                             VStack(alignment: .leading, spacing: 6) {
-                                Text(session.profile.nickname.isEmpty ? "Friend" : session.profile.nickname)
-                                    .font(.system(.title, design: .rounded, weight: .bold))
-                                Text("Progress stays on this iPhone.")
-                                    .font(.subheadline)
-                                    .foregroundStyle(KW.ink.opacity(0.7))
+                                HeroText(session.profile.nickname.isEmpty ? "Friend" : session.profile.nickname, size: 44)
+                                Text("Progress stays on this iPhone.").font(KWType.label)
                             }
+                            Spacer(minLength: 0)
+                            SheenMascot(mood: .happy, size: 104, accent: accent(session.profile.avatarId))
                         }
                         statGrid
                         SoftCard {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text("Nickname")
-                                    .font(.headline)
+                                    .font(KWType.title)
                                 TextField("A name Sheen can say", text: $nicknameDraft)
                                     .textInputAutocapitalization(.words)
                                     .padding(12)
                                     .background(KW.cream, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                                     .onSubmit { session.setNickname(nicknameDraft) }
                                 Button("Save name") { session.setNickname(nicknameDraft) }
-                                    .buttonStyle(PlayfulButtonStyle(fill: KW.pine))
+                                    .buttonStyle(PlayfulButtonStyle())
                             }
                         }
                         SoftCard {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text("Sheen’s pheran")
-                                    .font(.headline)
+                                    .font(KWType.title)
                                 HStack(spacing: 10) {
                                     ForEach(["sheen", "lake", "pine", "chinar"], id: \.self) { id in
                                         Button {
@@ -127,10 +124,11 @@ struct ProfileScreen: View {
                                             Circle()
                                                 .fill(accent(id))
                                                 .frame(width: 44, height: 44)
-                                                .overlay(Circle().stroke(Color.white, lineWidth: session.profile.avatarId == id ? 4 : 0))
-                                                .shadow(color: accent(id).opacity(0.35), radius: 4, y: 2)
+                                                .padding(5)
+                                                .overlay(Circle().strokeBorder(KW.ink, lineWidth: session.profile.avatarId == id ? 3 : 0))
                                         }
                                         .accessibilityLabel("Pheran \(id)")
+                                        .accessibilityAddTraits(session.profile.avatarId == id ? .isSelected : [])
                                         .buttonStyle(ChoicePressStyle())
                                     }
                                 }
@@ -139,7 +137,7 @@ struct ProfileScreen: View {
                         SoftCard {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text("How you learn")
-                                    .font(.headline)
+                                    .font(KWType.title)
                                 ForEach(LearnerMode.allCases) { mode in
                                     Button {
                                         session.setMode(mode)
@@ -147,12 +145,12 @@ struct ProfileScreen: View {
                                         HStack {
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(mode.title).font(.body.weight(.semibold))
-                                                Text(mode.detail).font(.subheadline).foregroundStyle(KW.ink.opacity(0.65))
+                                                Text(mode.detail).font(.subheadline).foregroundStyle(KW.ink.opacity(0.75))
                                             }
                                             Spacer()
                                             if session.profile.mode == mode {
                                                 Image(systemName: "checkmark.circle.fill")
-                                                    .foregroundStyle(KW.pine)
+                                                    .foregroundStyle(KW.ink)
                                             }
                                         }
                                         .padding(12)
@@ -172,10 +170,10 @@ struct ProfileScreen: View {
                             Label("Learning notes for grown-ups", systemImage: "lock.shield")
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .buttonStyle(PlayfulButtonStyle(fill: KW.lakeDeep))
+                        .buttonStyle(PlayfulButtonStyle())
                         VStack(alignment: .leading, spacing: 10) {
                             Text("Say hello")
-                                .font(.headline)
+                                .font(KWType.title)
                             contact("Email", "envelope", "mailto:iamyaseenmajeed@gmail.com?subject=From%20Kashir%20App")
                             contact("LinkedIn", "link", "https://www.linkedin.com/in/yaseenmajeed/")
                             contact("Twitter", "bubble.left", "https://twitter.com/iamyaseenmajeed")
@@ -184,6 +182,7 @@ struct ProfileScreen: View {
                     .padding(20)
                 }
             }
+            .environment(\.blockTheme, BlockTheme(.dalLake))
             .navigationTitle("Profile")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -209,12 +208,14 @@ struct ProfileScreen: View {
 
     private func stat(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(value).font(.title2.weight(.bold)).foregroundStyle(KW.pineDeep)
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(KW.ink.opacity(0.65))
+            Text(value).font(KWType.display).lineLimit(1).minimumScaleFactor(0.5)
+            Text(title).font(KWType.label)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .foregroundStyle(KW.ink)
+        .padding(KWSpace.l)
+        .accessibilityElement(children: .combine)
+        .background(.white, in: RoundedRectangle(cornerRadius: KW.radiusButton, style: .continuous))
     }
 
     /// Every badge, with how far along the ones still to come are.
@@ -233,12 +234,12 @@ struct ProfileScreen: View {
     private var cueBlock: some View {
         SoftCard {
             VStack(alignment: .leading, spacing: KWSpace.s) {
-                Text("Sounds and touch").font(.headline)
+                Text("Sounds and touch").font(KWType.title)
                 Toggle("Little sounds", isOn: $sounds).frame(minHeight: KWSpace.touch)
                 Toggle("Vibration", isOn: $haptics).frame(minHeight: KWSpace.touch)
                 Text("Words are always spoken.").font(.subheadline).foregroundStyle(KW.ink.opacity(0.7))
             }
-            .tint(KW.pine)
+            .tint(KW.ink)
         }
     }
 
@@ -259,7 +260,7 @@ struct ProfileScreen: View {
             Label(title, systemImage: symbol)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
-                .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(.white, in: RoundedRectangle(cornerRadius: KW.radiusChip, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -316,11 +317,11 @@ struct ParentNotesView: View {
                     missed = true
                 }
             }
-            .buttonStyle(PlayfulButtonStyle(fill: KW.pine))
+            .buttonStyle(PlayfulButtonStyle())
             if missed {
                 Text("That sum doesn’t match yet.")
                     .font(.subheadline)
-                    .foregroundStyle(KW.saffronDeep)
+                    .foregroundStyle(KW.ink)
             }
             Spacer()
         }
@@ -336,7 +337,7 @@ struct ParentNotesView: View {
                     .font(.body)
                 ForEach(session.content.courses.flatMap(\.units)) { unit in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(unit.title).font(.headline)
+                        Text(unit.title).font(KWType.title)
                         ForEach(unit.lessons) { lesson in
                             let stat = session.profile.lessonStats[lesson.id]
                             Text("\(lesson.title): \(stat?.stars ?? 0) stars")
