@@ -73,3 +73,15 @@ earned so far, because the new installation starts empty and the old queue may a
 `ProgressSyncTests` covers the rules above with a mock server. `ProgressSyncCheckpointTests` repeats
 them against a real API (checkpoint I-4); it is skipped unless `TEST_RUNNER_KW_CHECKPOINT_API` names
 one. Use a throwaway database.
+
+### Offline matrix (checked in the simulator, iOS M7)
+
+| Situation | Result |
+|---|---|
+| First launch without a server | Opens, a whole lesson can be played, progress is saved |
+| Release build (no server address) | Same; no network connection is opened |
+| Upgrade from V2 without a server | V2 progress is there, new lessons add to it, everything waits |
+| Server back | The queue is sent at the next launch or return; app and server totals agree |
+| Launching again after that | Nothing is counted twice |
+| Damaged progress file | Failure screen, the file is left alone, "Try again" works once it is readable |
+| Lost answers, expired tokens, slow or refusing server | `ProgressSyncTests` and checkpoint I-4 |

@@ -242,7 +242,7 @@ struct JourneyHomeView: View {
     }
 }
 
-private struct DailyGoalSheet: View {
+struct DailyGoalSheet: View {
     @ObservedObject var session: LearningSession
     @Environment(\.dismiss) private var dismiss
 

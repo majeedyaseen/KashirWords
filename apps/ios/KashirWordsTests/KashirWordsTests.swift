@@ -333,9 +333,9 @@ final class KashirWordsTests: XCTestCase {
         XCTAssertEqual(quiet.profile.memoryPerfects, 1)
     }
 
-    func testParentGateAnswerMatchesTheSum() {
+    func testParentGateAsksForAMultiplication() {
         let puzzle = ParentGate.puzzle(seed: 99)
-        XCTAssertEqual(puzzle.answer, puzzle.left + puzzle.right)
+        XCTAssertEqual(puzzle.answer, puzzle.left * puzzle.right)
         XCTAssertGreaterThanOrEqual(puzzle.left, 4)
         XCTAssertGreaterThanOrEqual(puzzle.right, 3)
         XCTAssertEqual(ParentGate.puzzle(seed: 99).left, puzzle.left)

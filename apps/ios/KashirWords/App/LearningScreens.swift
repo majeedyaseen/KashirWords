@@ -25,19 +25,7 @@ struct RootView: View {
                     ProgressView("Opening Kashir Words")
                         .tint(KW.saffron)
                 case .failed(let message):
-                    VStack(spacing: 16) {
-                        SheenMascot(mood: .gentle, size: 140)
-                        Text("Kashir Words could not open the lessons.")
-                            .font(.title3.weight(.semibold))
-                            .multilineTextAlignment(.center)
-                        Text(message)
-                            .font(.body)
-                            .foregroundStyle(KW.ink.opacity(0.7))
-                            .multilineTextAlignment(.center)
-                        Button("Try again", action: model.load)
-                            .buttonStyle(PlayfulButtonStyle())
-                    }
-                    .padding(24)
+                    StartupFailureView(message: message, retry: model.load)
                 case .ready(let session):
                     ReadyView(session: session)
                 }
@@ -45,6 +33,33 @@ struct RootView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(KW.ink)
+    }
+}
+
+/// Shown when the lessons or the saved progress cannot be opened. Nothing is deleted or replaced.
+struct StartupFailureView: View {
+    var message: String
+    var retry: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: KWSpace.l) {
+                SheenMascot(mood: .gentle, size: 140)
+                Text("Kashir Words could not open the lessons.")
+                    .font(.title3.weight(.semibold))
+                Text("Nothing was deleted. Try again, or ask a grown-up for help.")
+                    .font(.body)
+                Button("Try again", action: retry)
+                    .buttonStyle(PlayfulButtonStyle())
+                // For whoever helps: the reason the system gave.
+                Text(message)
+                    .font(.footnote)
+            }
+            .multilineTextAlignment(.center)
+            .padding(KWSpace.xl)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .defaultScrollAnchor(.center)
     }
 }
 
@@ -72,7 +87,7 @@ struct ReadyView: View {
             }
         }
         .alert(
-            "Something went wrong",
+            "That could not be saved",
             isPresented: Binding(
                 get: { session.lastError != nil },
                 set: { if !$0 { session.lastError = nil } }

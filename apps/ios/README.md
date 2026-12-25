@@ -125,6 +125,11 @@ Checkpoint I-4 against a real API with a throwaway database:
 TEST_RUNNER_KW_CHECKPOINT_API=http://localhost:18080/v1 xcodebuild -project apps/ios/KashirWords.xcodeproj -scheme KashirWords -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:KashirWordsTests/ProgressSyncCheckpointTests test
 ```
 
+## Privacy
+
+[`PRIVACY.md`](PRIVACY.md) lists what the app stores and sends, and what is still undecided. Keep it,
+`KashirWords/PrivacyInfo.xcprivacy` and the texts in the app in step.
+
 ## Content preservation
 
 `ContentInventoryTests` asserts the bundled content still matches
