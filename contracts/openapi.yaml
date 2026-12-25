@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Kashir Words API
-  version: 1.0.0-rc.2
+  version: 1.0.0-rc.3
   description: |
     Release candidate of contract v1 (Backend B1, B3). Frozen as 1.0.0 at checkpoint I-1; until
     then changes still go through `contract/*` branches (contracts/README.md).
@@ -370,6 +370,10 @@ paths:
     post:
       tags: [progress]
       summary: Submit progress events; idempotent per eventId. Partial success is normal (per-event results).
+      description: >-
+        Results are in request order. Events are applied in occurredAt order. 422 only when `events`
+        or an `eventId` is unusable; every other problem rejects that one event. 413 above 500 events
+        or 1 MB. On 5xx, 429 or no answer, send the same events again.
       requestBody:
         required: true
         content:
@@ -385,6 +389,7 @@ paths:
         '413': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
         '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Error' }
 
   # ---------- Admin content (Studio, RBAC enforced server-side) ----------
   /admin/words:
@@ -1480,7 +1485,7 @@ components:
         reason:
           type: string
           description: Present when rejected
-          examples: [invalid_payload, unknown_event_type, unsupported_payload_version, unknown_lesson, unknown_content_version, event_id_conflict, already_imported, occurred_in_future]
+          examples: [invalid_event, invalid_payload, unknown_event_type, unsupported_payload_version, unknown_lesson, unknown_content_version, event_id_conflict, already_imported, already_recorded, occurred_in_future]
         xpAwarded: { type: integer, minimum: 0, description: XP the server derived for this event (accepted only) }
     ProgressSyncResponse:
       type: object
@@ -1493,7 +1498,8 @@ components:
       required: [totalXp, currentStreakDays, lessons, achievementKeys]
       properties:
         totalXp: { type: integer, minimum: 0 }
-        currentStreakDays: { type: integer, minimum: 0 }
+        currentStreakDays: { type: integer, minimum: 0, description: 'Days with a finished lesson; one rest day in between keeps the streak' }
+        lastActiveDate: { type: [string, 'null'], format: date, description: Latest local day with a finished lesson. Clients use it to decide in local time whether the streak is still running }
         lessons:
           type: array
           items:

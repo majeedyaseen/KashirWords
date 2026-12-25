@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:kashir-words:contracts:schemas:progress-reviewCompleted.v1.schema.json",
   "title": "reviewCompleted payload v1",
-  "description": "A finished review session. Earns the reward configuration's reviewBonus once per session.",
+  "description": "A finished review session. Earns the reward configuration's reviewBonus; accepted once per installation and reviewSessionId.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

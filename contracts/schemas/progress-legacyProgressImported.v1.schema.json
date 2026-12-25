@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:kashir-words:contracts:schemas:progress-legacyProgressImported.v1.schema.json",
   "title": "legacyProgressImported payload v1",
-  "description": "One-time import of progress recorded by the V2 app before sync existed. Accepted at most once per installation. Contains no personal data: nickname and avatar are never sent.",
+  "description": "One-time import of progress recorded by the V2 app before sync existed. Accepted at most once per installation. A lesson counts as completed when it has completedAt. Contains no personal data: nickname and avatar are never sent.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
