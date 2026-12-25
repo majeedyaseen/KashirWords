@@ -37,9 +37,10 @@ Next.js admin app in [`apps/studio/`](apps/studio/README.md) — a standalone pn
 Status: S4 — sign-in ([ADR-0007](docs/DECISIONS/ADR-0007-studio-session-and-mock-mode.md)),
 dashboard, words, categories, lessons, learning paths
 ([editor workflow](docs/CONTENT_WORKFLOW.md)) and audio/image uploads
-([ADR-0010](docs/DECISIONS/ADR-0010-studio-asset-upload-pipeline.md)). Until the backend
-serves `/auth/*` and `/admin/*`, use the opt-in mock: `STUDIO_API_MODE=mock` (shows a "MOCK DATA"
-banner). Requires Node.js ≥ 24.15 and pnpm 10.
+([ADR-0016](docs/DECISIONS/ADR-0016-studio-asset-upload-pipeline.md)). Works with the local API
+(`STUDIO_API_BASE_URL=http://localhost:8080/v1`), except assets and reward values, which the API
+serves from Backend B3 on. Without a backend, use the opt-in mock: `STUDIO_API_MODE=mock` (shows a
+"MOCK DATA" banner). Requires Node.js ≥ 24.15 and pnpm 10.
 
 ```bash
 cd apps/studio

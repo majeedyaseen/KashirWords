@@ -1,8 +1,10 @@
-# ADR-0010: Studio asset upload pipeline
+# ADR-0016: Studio asset upload pipeline
 
 - Status: Proposed (Studio stream, milestone S3)
 - Date: 2026-12-16
 - Related: master plan §5.5, §6.3, §6.4; `docs/BACKEND_IMPLEMENTATION.md` (assets); ADR-0007
+
+> Renumbered from ADR-0010, which the iOS stream also uses.
 
 ## Context
 
@@ -36,9 +38,8 @@ API tokens in httpOnly cookies on its server (ADR-0007), so the browser cannot c
 ## Consequences
 
 - Large files never hit the Next.js server or Server Action body limits.
-- Alt text cannot be set until the contract adds it (requested on `contract/asset-metadata`:
-  `altText` on upload intents and `PATCH /admin/assets/{id}`); Studio shows it read-only meanwhile.
-- Without `GET /admin/assets/{id}` the word editor filters `GET /admin/assets`; fine for the
-  current library size, to be replaced when the contract change lands.
+- Alt text is metadata, not part of the file: since contract 1.0.0-rc.1 Studio edits it with
+  `PATCH /admin/assets/{id}`, separately from saving the word. Assets have no revision, so the last
+  save wins.
 - Uploaded-but-never-attached assets can exist (e.g. editor abandons the form). Cleanup is a
   backend policy question.

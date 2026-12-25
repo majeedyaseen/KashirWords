@@ -18,7 +18,8 @@ conversion or pronunciation. Every written form is typed by a person from a veri
 
 1. **Find before creating.** Search by English, any written form or legacy key. While editing,
    Studio warns about _possible duplicates_ (same written form in the same script, or same English
-   translation) with links. This is advisory; the API makes the final decision (409).
+   translation) with links. The same written form is refused on save, also
+   when the other word is archived; the same translation is allowed.
 2. **Create** a word with at least one translation (BCP 47 language tag, e.g. `en`). New words are
    drafts; nothing reaches learners until a content version is published.
 3. **Written forms** (ADR-0004): at most one per script — Perso-Arabic (`Arab`, typed right-to-left
@@ -30,8 +31,8 @@ conversion or pronunciation. Every written form is typed by a person from a veri
    - `verified`: confirmed by a reviewer against a verified source.
      Editing the text of a form makes it `unverified` again (reverting to the stored text restores
      its status). **Only Super Admins and Reviewer/Publishers can mark a form verified**, as an explicit
-     action ("Mark verified"); Content Editors see the status but not the button. The backend is
-     expected to enforce the same rule _(pending product-owner confirmation and Backend B2)_.
+     action ("Mark verified"); Content Editors see the status but not the button. The API enforces
+     the same rule.
 5. **Categories** are assigned with checkboxes; notes record source and context for reviewers.
 6. **Saving** sends the word's revision as `If-Match`. If someone else saved in the meantime,
    Studio shows a conflict dialog: load the latest version and re-apply your change. Nothing is
@@ -50,8 +51,8 @@ conversion or pronunciation. Every written form is typed by a person from a veri
   altered in transit) the upload is marked _Failed checks_ with the reason and nothing is attached.
 - **Replace** uploads a _new version_; the old file is kept and never overwritten.
 - **Attach** by saving the word: uploads show "Not saved yet" until you press _Save draft_.
-- **Primary image:** choose which image learners see first. **Alt text** is shown but cannot be
-  edited yet (needs a contract change).
+- **Primary image:** choose which image learners see first. **Alt text** describes
+  the picture for learners who cannot see it; it is saved with the image, separately from the word.
 - The **Assets** page lists every recording and image with status, size, duration or dimensions,
   version, and what it replaces. Filter by kind and status (e.g. _Failed checks_).
 
@@ -59,8 +60,7 @@ conversion or pronunciation. Every written form is typed by a person from a veri
 
 - Create and edit title, description, theme key (a camelCase id the iOS app understands, e.g.
   `dalLake`) and sort order. Lower sort orders come first.
-- **Reorder** with the ↑/↓ buttons. The contract has no bulk reorder, so a move is two updates;
-  if the second fails, reload and check the order.
+- **Reorder** with the ↑/↓ buttons. The whole order is saved in one step.
 - **Archive** (with confirmation) instead of deleting; archived categories can be restored as
   drafts. Category illustrations are not implemented yet.
 
@@ -72,17 +72,18 @@ conversion or pronunciation. Every written form is typed by a person from a veri
   2–6 answer choices (only for types that use them) and optionally pictures and/or words.
 - **Check before publishing** lists problems that do not block saving a draft: no exercises, words
   without a written form, audio or a picture an exercise needs, too many answer choices.
-- **Rewards:** use the active configuration, or pin the lesson to the current one.
-- Lessons have no conflict detection yet (contract v0.1): if two people edit one lesson, the last
-  save wins.
+- **Rewards:** use the default configuration, or pin the lesson to the current one. The values are
+  visible only after the first publish.
+- If someone else saved the lesson in the meantime, Studio shows the same conflict dialog as for
+  words. Categories and learning paths are protected in the same way.
 
 ### Learning paths
 
 - A path is an ordered list of units. Each unit has a title, a category, an optional **map location
-  key** (camelCase, agreed with the iOS stream) and its ordered lessons. A lesson can appear once
-  per path.
-- Nothing is saved until **Save learning paths**, which replaces the whole draft structure. The
-  last save wins here too, so agree who is editing.
+  key** (camelCase, agreed with the iOS stream) and its ordered lessons. A lesson can be in only
+  one unit, across all paths.
+- Nothing is saved until **Save learning paths**, which replaces the path's title, units
+  and lesson order in one step.
 - Removing a unit does not delete its lessons; Studio warns about lessons that are in no unit.
 
 ### Dashboard

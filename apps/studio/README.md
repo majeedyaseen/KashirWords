@@ -7,19 +7,20 @@ Source of truth: [`docs/MASTER_BUILD_PLAN.md`](../../docs/MASTER_BUILD_PLAN.md) 
 mock mode: [ADR-0007](../../docs/DECISIONS/ADR-0007-studio-session-and-mock-mode.md); components:
 [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 
-**Status: milestone S4 (lessons + learning paths).** Sign-in with httpOnly sessions and refresh
+**Status: milestone S4 (lessons + learning paths), on contract 1.0.0-rc.2.** Sign-in with httpOnly sessions and refresh
 rotation, role-aware navigation, the dashboard (real counts), the words list (search, filters,
 pagination), the word editor (written forms per script, verification, translations, categories,
 notes, duplicate warnings, live preview, revision conflicts) and category management (create,
 edit, reorder, archive), and assets: MP3 and image uploads with browser-side type/size/dimension
 checks and SHA-256, direct-to-storage upload with progress, server verification, playback and
-image preview, primary image, replace-as-new-version, and an asset library
-([ADR-0010](../../docs/DECISIONS/ADR-0010-studio-asset-upload-pipeline.md)). Lessons
+image preview, primary image, replace-as-new-version, alt text, and an asset library
+([ADR-0016](../../docs/DECISIONS/ADR-0016-studio-asset-upload-pipeline.md)). Lessons
 have a list and a builder (ordered words, exercise sequence, reward selection, quality warnings,
 preview), and learning paths have an editor for units, lesson order and map location keys.
-Publishing and alt-text editing are shown disabled and labelled "Not yet implemented". The
-real backend does not implement `/auth/*` or `/admin/*` yet,
-so everything has been exercised only against the opt-in mock. Editor workflow:
+Publishing is shown disabled and labelled "Not yet implemented". Sign-in, dashboard, words,
+categories, lessons and learning paths are tested against the real API (Backend B2, see
+[Backend integration tests](#backend-integration-tests)). Assets and reward values have been
+exercised only against the mock: the API serves them from Backend B3 on. Editor workflow:
 [docs/CONTENT_WORKFLOW.md](../../docs/CONTENT_WORKFLOW.md).
 
 ## Requirements
@@ -56,17 +57,27 @@ An invalid configuration is reported with every problem listed.
 ### Mock mode
 
 `STUDIO_API_MODE=mock` answers `/auth/*`, `/admin/dashboard`, `/admin/words*`,
-`/admin/categories*`, `/admin/assets*`, `/admin/lessons*`, `/admin/learning-paths` and
+`/admin/categories*`, `/admin/assets*`, `/admin/lessons*`, `/admin/learning-paths*` and
 `/config/rewards` in-process from `lib/mocks/`, with a "MOCK DATA" banner on every page. Every other
 endpoint answers `501`. It is not a backend integration.
 
 - Fake accounts (password `mock-password`): `superadmin@`, `editor@`,
   `publisher@mock.kashirwords.test`.
-- Data is seeded verbatim from the legacy content (61 words, 12 lessons, 1 path; regenerate with
-  `node scripts/gen-mock-legacy-content.mjs`), lives in memory and resets on restart. Legacy lessons
-  have no exercises because the old app recorded only a count, not types.
+- Data starts as if the canonical seed (`contracts/seed`: 61 words, 12 lessons, 1 path) had just
+  been published as version 1. It lives in memory and resets on restart. After the seed changes, run
+  `node scripts/gen-mock-seed.mjs`; a unit test fails while the copy differs.
 - Uploads go to `app/api/mock-storage/[id]`, an in-memory stand-in for presigned URLs (404 in live
   mode). Legacy recordings have metadata but no playback.
+
+### Backend integration tests
+
+`pnpm test:e2e:backend` drives the Studio UI against a real API, without the mock. It **writes
+data** and expects a freshly seeded database, so never point it at one somebody uses:
+
+1. Start an API with a new, migrated and seeded database (see `infra/local-development/`).
+2. Create `publisher@` and `contentEditor@studio-it.test` with `App create-admin`,
+   all with one throwaway password.
+3. `pnpm build`, then run it with `STUDIO_IT_API_URL` (including `/v1`) and `STUDIO_IT_PASSWORD` set.
 
 ## Scripts
 
@@ -78,6 +89,7 @@ endpoint answers `501`. It is not a backend integration.
 | `pnpm typecheck`                    | `next typegen` + `tsc --noEmit` (strict)                                                                                                        |
 | `pnpm test`                         | Vitest unit/component tests (`tests/unit`)                                                                                                      |
 | `pnpm test:e2e`                     | Playwright against the production build on port 3100 (run `pnpm build` first; first time: `pnpm exec playwright install --only-shell chromium`) |
+| `pnpm test:e2e:backend`             | Playwright against a real API on a throwaway database (see above)                                                                               |
 | `pnpm format` / `pnpm format:check` | Prettier (with Tailwind class sorting)                                                                                                          |
 | `pnpm gen:api`                      | Regenerate `lib/api/schema.d.ts` from `contracts/openapi.yaml`                                                                                  |
 | `pnpm gen:api:check`                | Fail if the committed API types differ from the contract                                                                                        |
@@ -106,6 +118,7 @@ lib/assets/               upload policy, byte-level type/dimension/duration pars
 features/navigation/      navigation model (milestone + roles per section)
 lib/auth/                 session sealing, auth flows, refresh coordinator, DAL, roles
 lib/api/                  generated OpenAPI types, typed client, error mapping
+tests/e2e-backend/        Playwright against a real API (opt-in)
 lib/mocks/                MOCK ONLY: in-process auth + admin API for STUDIO_API_MODE=mock
 scripts/                  mock fixture generator
 lib/env*.ts               server environment schema and accessors
