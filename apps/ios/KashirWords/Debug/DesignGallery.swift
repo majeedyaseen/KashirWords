@@ -2,7 +2,7 @@
 import SwiftUI
 
 /// Debug-only gallery for reviewing art, opened with `-KWGallery <page>`:
-/// `mascot`, `scenes`, `scenes2`, `markers`, `map`, `map-end`, `home`, or `home-finish` (home,
+/// `words` (every word picture), `mascot`, `scenes`, `scenes2`, `markers`, `map`, `map-end`, `home`, or `home-finish` (home,
 /// where opening the next lesson finishes its whole location, to review the map's reveal).
 /// `exercise-<contract type>` plays a lesson made of that one exercise type and `lesson` plays a
 /// whole default lesson; add `-KWMode reader` for Words mode.
@@ -26,6 +26,7 @@ struct DesignGallery: View {
 
     var body: some View {
         switch page {
+        case "words": words
         case "mascot": mascots
         case "scenes": scenes(Array(EnvironmentKind.allCases.prefix(3)))
         case "scenes2": scenes(Array(EnvironmentKind.allCases.suffix(3)))
@@ -44,6 +45,20 @@ struct DesignGallery: View {
         case "welcome": ModeWelcomeView(session: session)
         default: NavigationStack { JourneyHomeView(session: session) }
         }
+    }
+
+    private var words: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 5), spacing: 10) {
+            ForEach(session.content.words.filter { $0.visual?.kind != .numeral }) { word in
+                VStack(spacing: 2) {
+                    WordIllustration(word: word, size: 58)
+                    Text(word.english).font(KWType.caption).lineLimit(1).minimumScaleFactor(0.5)
+                }
+            }
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(KW.meadow)
     }
 
     private var mascots: some View {

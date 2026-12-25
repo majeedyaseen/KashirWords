@@ -83,6 +83,25 @@ final class ContentInventoryTests: XCTestCase {
         }
     }
 
+    /// The inventory keeps the legacy dots, but a learner must see the thing itself.
+    @MainActor
+    func testNoWordIsShownAsAPlainDot() throws {
+        let content = try LegacyContentSource().load(bundle: try appBundle())
+        let dotted = content.words.filter { WordArt.dots.contains($0.visual?.value ?? "") }
+        XCTAssertEqual(dotted.count, 4)
+        for word in dotted {
+            switch WordArt.replacing(word) {
+            case .image(let name)?: XCTAssertNotNil(UIImage(named: name), "\(name) is not in the asset catalog")
+            case .emoji(let value)?: XCTAssertFalse(WordArt.dots.contains(value))
+            case nil: XCTFail("\(word.english) is still a dot")
+            }
+        }
+
+        var edited = try XCTUnwrap(dotted.first)
+        edited.visual = WordVisual(kind: .emoji, value: "🥗")
+        XCTAssertNil(WordArt.replacing(edited), "a picture chosen by an editor wins")
+    }
+
     func testEveryRecordingIsBundledByteIdentical() throws {
         let bundle = try appBundle()
         for expected in Self.expectedWords {
