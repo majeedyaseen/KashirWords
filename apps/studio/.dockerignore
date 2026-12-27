@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env
+.env.*
+coverage/
+test-results/
+playwright-report/
+blob-report/
+tests/
+docs/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+Dockerfile
+.dockerignore

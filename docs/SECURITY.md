@@ -103,7 +103,11 @@ working. Defaults in `infra/local-development` are for a stack bound to `127.0.0
 - **Old sessions.** `cleanup` deletes expired refresh tokens, and used ones after 30 days. An
   installation's used token stays while its replacement is unused (at most 400 days).
 - **Backups** contain account data and learners' progress; protect and expire them like the database.
-- **The container** runs as an ordinary user, with a read-only file system and no extra privileges.
+- **The containers** of the API and Studio run as ordinary users, with a read-only file system and no
+  extra privileges.
+- **Studio** calls the API inside the host and forwards no `X-Forwarded-For`, so the proxy stays the only
+  one that sets it. Anyone can open Studio's sign-in page; the proxy adds HSTS, `nosniff`, no framing and no
+  indexing.
 
 ## Data kept
 

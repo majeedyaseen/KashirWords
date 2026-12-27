@@ -8,7 +8,7 @@ Owner: Backend stream. Other streams may read and request changes (cross-stream 
 | `local-development/postgres-init/` | Creates the disposable `kashir_words_test` database on first start | B0 |
 | `local-development/smoke.sh` | curl smoke test against a running stack | B0 |
 | `docker/` | Shared image tooling, if needed beyond `services/api/Dockerfile` | not yet needed |
-| `deployment/` | Reference deployment: HTTPS proxy, API, PostgreSQL, bucket rules, backup and restore (`docs/DEPLOYMENT.md`) | B5 — no environments exist yet |
+| `deployment/` | Reference deployment: HTTPS proxy, API, Studio, PostgreSQL, bucket rules, backup and restore (`docs/DEPLOYMENT.md`) | B5 — no environments exist yet |
 
 Start the stack from the repository root:
 
