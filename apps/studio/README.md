@@ -55,6 +55,13 @@ An invalid configuration is reported with every problem listed.
 | `STUDIO_API_MODE`                | `live`  | `mock` answers API calls in-process (see Mock mode) |
 | `STUDIO_MOCK_ACCESS_TTL_SECONDS` | `900`   | Mock access-token lifetime                          |
 
+### Container image
+
+`docker build -t kashir-words-studio apps/studio` (from the repository root) builds the image that the
+reference deployment runs, on port 3000. It takes the same variables when it starts and needs none to
+build. Hosting: [docs/DEPLOYMENT.md](../../docs/DEPLOYMENT.md),
+[ADR-0023](../../docs/DECISIONS/ADR-0023-studio-hosting.md).
+
 ### Mock mode
 
 `STUDIO_API_MODE=mock` answers `/auth/*`, `/admin/dashboard`, `/admin/words*`,
