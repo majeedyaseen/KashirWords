@@ -403,7 +403,13 @@ struct LessonPlayer: View {
 
     private func beginStep() {
         replays = 0
-        if let question = model.question, question.prompt == .audio { play(question.word) }
+        guard let word = model.wordSpokenOnArrival else { return }
+        if model.question?.prompt == .audio {
+            play(word)
+        } else if !voiceOver, session.audioURL(for: word) != nil {
+            // VoiceOver is reading the page, so the recording would talk over it. The pause lets the page slide in.
+            play(word, after: .milliseconds(350))
+        }
     }
 
     private func react() {

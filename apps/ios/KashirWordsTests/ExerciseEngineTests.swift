@@ -266,6 +266,17 @@ final class LessonPlayModelTests: XCTestCase {
         ChoiceQuestion(id: UUID().uuidString, type: type, word: a, prompt: prompt, answer: answer, choices: [b, a], isReview: review)
     }
 
+    func testAPageSaysItsWordUnlessThatIsTheAnswer() {
+        let faces: [(WordFace, WordFace, Bool)] = [
+            (.audio, .picture, true), (.written(nil), .picture, true), (.written(nil), .translation, true),
+            (.picture, .written(nil), false), (.translation, .written(nil), false)
+        ]
+        for (prompt, answer, speaks) in faces {
+            let shown = question(.wordRecognition, prompt, answer)
+            XCTAssertEqual(model(.choice(shown)).wordSpokenOnArrival?.id, speaks ? shown.word.id : nil, "\(prompt) to \(answer)")
+        }
+    }
+
     func testChoicesInBothModes() {
         let faces: [(Contract.ExerciseType, WordFace, WordFace)] = [
             (.pictureRecognition, .picture, .written(nil)), (.listenAndIdentify, .audio, .picture), (.listenAndIdentify, .audio, .written(nil)),

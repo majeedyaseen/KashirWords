@@ -97,6 +97,8 @@ foot always starts the next lesson.
 - `Cue` lists every moment that is heard or felt. Sounds are plucked notes on one five-note scale,
   rendered on the device; there are no sound files besides the word recordings.
 - A wrong answer is a soft tap without a sound. A word is spoken just after its cue, not over it.
+- A page that opens with a Kashmiri word, seen or heard, says it. A page that asks for the Kashmiri
+  word stays quiet until it is answered, so the sound never gives the answer away.
 - Both can be switched off in Profile. Words are always spoken.
 - The listen button shows when a recording is playing and when it could not be played.
 
