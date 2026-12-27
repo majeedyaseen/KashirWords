@@ -57,6 +57,15 @@ final class LessonPlayModel: ObservableObject {
         }
     }
 
+    /// The word to say when a question opens: one it already shows or asks about by ear. A question
+    /// that asks for the Kashmiri word stays quiet, because saying it would give the answer away.
+    var wordSpokenOnArrival: LexiconWord? {
+        switch question?.prompt {
+        case .audio, .written: return question?.word
+        case .picture, .translation, nil: return nil
+        }
+    }
+
     private var isUnscored: Bool { if case .discover? = activity { return true } else { return false } }
 
     // MARK: Choice
